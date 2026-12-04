@@ -10,13 +10,13 @@ These tools are a personal and community project by Beau Nelford, FOCUS Technica
 
 The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, and the reference architectures, with the unofficial banner on the landing page.
 
-Version 1.5 was released on December 3, 2026. It has no standalone PDF; use the 1.5 tab in the interactive map.
+Version 1.5 was released on December 3, 2026. It is not yet published on focus.finops.org, so its sheet links to the specification on GitHub.
 
 The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no build step: `index.html` is the landing page, and changes pushed to `main` go live as they are.
 
 ## What is here
 
-- [Schema maps](schema-maps/FOCUS_Schema_Maps.html): interactive HTML, plus PDFs for specification versions 1.0 through 1.4.
+- [Schema maps](schema-maps/FOCUS_Schema_Maps.html): interactive HTML, plus PDFs for specification versions 1.0 through 1.5.
 - [Reference architectures](reference-architectures/focus-reference-architectures.html).
 - [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org, so it covers published versions only (1.0 through 1.4; 1.5 is not on focus.finops.org yet).
 - Later, possibly a column graph.
