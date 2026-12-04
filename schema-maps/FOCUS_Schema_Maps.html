@@ -134,15 +134,17 @@ body.hl-rel .relsvg{display:block}
 .relnote{display:none;background:#f6ecff;border:1px solid #e3d4ff;border-radius:9px;padding:9px 15px;font-size:12px;color:#5a2b86;line-height:1.5}
 body.hl-rel .relnote{display:block}
 .relnote b{color:#7a1fb0}
-.col{cursor:pointer;position:relative}
-/* compare glyph: shown on hover/focus (always on touch screens); opens the diff panel */
-.cmpbtn,.hisbtn{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:center;
+.col{cursor:pointer;position:relative;background-color:#fff}
+/* history and compare glyphs: shown on hover/focus (always on touch screens); open the side panel.
+   The group takes the row's own background and fades in from the left, so a long
+   name fades out under the glyphs instead of being cut mid-letter. */
+.gly{position:absolute;top:0;bottom:0;right:0;display:none;align-items:center;gap:3px;padding:0 5px 0 18px;background:inherit;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px);mask-image:linear-gradient(90deg,transparent,#000 16px)}
+.col:hover .gly,.col:focus-within .gly,.col.sel .gly{display:flex}
+@media (hover:none){.gly{display:flex}}
+.cmpbtn,.hisbtn{display:inline-flex;align-items:center;justify-content:center;
   width:22px;height:18px;border-radius:5px;background:#fff;border:1px solid #bd3bfd;color:#bd3bfd;font-size:12px;font-weight:700;line-height:1;cursor:pointer}
 .cmpbtn:hover,.cmpbtn:focus-visible,.hisbtn:hover,.hisbtn:focus-visible{background:#bd3bfd;color:#fff;outline:none}
-.col:hover .cmpbtn,.col:focus-within .cmpbtn,.col.sel .cmpbtn,.col:hover .hisbtn,.col:focus-within .hisbtn,.col.sel .hisbtn{display:inline-flex}
-@media (hover:none){.cmpbtn,.hisbtn{display:inline-flex}}
-/* history glyph: left of the compare glyph; opens the column's history across every version */
-.hisbtn{right:31px}
 .hisbtn svg{width:12px;height:12px;display:block}
 /* history timeline inside the side panel */
 #dpanel .dphist{flex:1;overflow:auto;padding:16px 16px 24px 20px;font-size:12.5px;line-height:1.45}
@@ -182,7 +184,7 @@ body.hl-rel .relnote{display:block}
   body{padding:0;gap:0;display:block}
   .page{display:block;overflow:visible}
   .sheet{box-shadow:none;border-radius:0}
-  .toolbar,.legend,.changes,#dpanel,.cmpbtn,.hisbtn{display:none!important}
+  .toolbar,.legend,.changes,#dpanel,.gly{display:none!important}
   .col.sel{outline:none}
   .relnote{display:none!important}
   .relsvg{display:none!important}
@@ -221,7 +223,7 @@ body.hl-rel .relnote{display:block}
   <a class="cmplink" href="../spec-compare/focus-spec-compare.html">Spec compare</a>
   <a class="dlall" href="FOCUS_Schema_Maps.pdf" download>&#x2193; Download all (PDF)</a>
 </div>
-<p class="legend">New = added since the previous version &middot; Changed = definition, format, or feature level materially changed &middot; Deprecated = marked for removal &middot; Mandatory = FOCUS requires this column unconditionally (excludes columns required only when a provider supports a given capability) &middot; Joins follow the FOCUS dataset relationships (no enforced keys). A column with several flags shows one stripe per flag. Open &ldquo;What changed&rdquo; under each version for the full list. Click a column to open its definition, or hover and click &#8644; to compare it with the previous version or &#8634; to see its history across every version.</p>
+<p class="legend">New = added since the previous version &middot; Changed = definition, format, or feature level materially changed &middot; Deprecated = marked for removal &middot; Mandatory = FOCUS requires this column unconditionally (excludes columns required only when a provider supports a given capability) &middot; Joins follow the FOCUS dataset relationships (no enforced keys). A column with several flags shows one stripe per flag. Open &ldquo;What changed&rdquo; under each version for the full list. Click a column to open its definition, or hover and click &#8644; to compare it with the previous version or &#8634; to see its history across every version (from the keyboard, press &rarr; on a focused column).</p>
 
 <div class="relnote"><b>About these joins.</b> FOCUS does not define primary or foreign keys. The <b>JOIN&nbsp;KEY</b> (owner side) and <b>JOIN</b> (referencing side) badges mark the columns FOCUS uses to join datasets &mdash; defined from v1.3 in each dataset&rsquo;s join table &mdash; not enforced database keys. Note: Cost and Usage &harr; Contract Commitment joins on Contract Commitment ID, which lives inside the JSON object array in the <b>Contract Applied</b> column (not a scalar column). The v1.4 Invoice Detail and Billing Period joins are multi-column (Invoice Issuer Name + Invoice ID [+ Invoice Detail ID]; Billing Period Start + Invoice Issuer Name). The v1.5 SKU Price dataset (preview) joins Cost and Usage on SKU Price ID within the same Service Provider Name; resolving one price also matches Contract ID (from Contract Applied), Pricing Currency, a single Unit Price Type, and the charge period against SKU Price Effective Start/End. SKU Price can also join Contract Commitment on Contract ID.</div>
 <div class="page" id="v1.0">
@@ -669,18 +671,26 @@ body.hl-rel .relnote{display:block}
  dp.querySelector('.dplinks').addEventListener('click',function(e){if(e.target.closest('.tohist')&&selCol)openHistory(selCol);});
 
  // A column click follows its link to the specification; the ↺ and ⇄ glyphs open the panel.
- // The glyphs are spans (not buttons) because columns are links.
+ // The glyphs are spans (not buttons) because columns are links. They sit outside the
+ // tab order so each column is one Tab stop; → and ← move between a column and its glyphs.
  var HISICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
  document.querySelectorAll('.col').forEach(function(a){
-   var n=a.getAttribute('data-name');
+   var n=a.getAttribute('data-name'),box=document.createElement('span');box.className='gly';
    var hg=document.createElement('span');hg.className='hisbtn';hg.innerHTML=HISICON;
-   hg.setAttribute('role','button');hg.tabIndex=0;hg.title='History across every version';
+   hg.setAttribute('role','button');hg.tabIndex=-1;hg.title='History across every version';
    hg.setAttribute('aria-label','Show the history of '+n+' across every version');
-   a.appendChild(hg);
    var g=document.createElement('span');g.className='cmpbtn';g.textContent='⇄';
-   g.setAttribute('role','button');g.tabIndex=0;g.title='Compare with the previous version';
+   g.setAttribute('role','button');g.tabIndex=-1;g.title='Compare with the previous version';
    g.setAttribute('aria-label','Compare '+n+' with the previous version');
-   a.appendChild(g);
+   box.appendChild(hg);box.appendChild(g);a.appendChild(box);
+   a.setAttribute('aria-keyshortcuts','ArrowRight');
+ });
+ document.addEventListener('keydown',function(e){
+   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+   var t=document.activeElement,a=t&&t.closest&&t.closest('.col');if(!a)return;
+   var stops=[a].concat([].slice.call(a.querySelectorAll('.hisbtn,.cmpbtn'))),i=stops.indexOf(t)+(e.key==='ArrowRight'?1:-1);
+   if(i<0||i>=stops.length)return;
+   e.preventDefault();stops[i].focus();
  });
  function fromGlyph(e){
    var g=e.target.closest&&e.target.closest('.cmpbtn,.hisbtn');if(!g)return;
