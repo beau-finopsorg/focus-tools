@@ -27,7 +27,7 @@ The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no 
 
 - [Schema maps](schema-maps/FOCUS_Schema_Maps.html): interactive HTML, plus PDFs for specification versions 1.0 through 1.5.
 - [Reference architectures](reference-architectures/focus-reference-architectures.html).
-- [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org, so it covers published versions only (1.0 through 1.4; the pages it reads do not include 1.5 yet).
+- [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org and covers 0.5 through 1.5. Version 1.5 is bundled in `spec-compare/data/` from the v1.5 release until that site serves it.
 - [Dataset architecture](dataset-architecture/focus-dataset-architecture.html): the datasets in 1.4 and 1.5, with column counts per dataset and what changed.
 - [Column graph](column-graph/focus-column-graph.html): interactive graph of the rules that connect columns, quoted from the specification. Covers 1.0 through 1.4; 1.5 is not included yet.
 
