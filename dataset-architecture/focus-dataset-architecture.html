@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOCUS Dataset Architecture (1.4 to 1.5) | Unofficial community tool</title>
+<meta name="description" content="Unofficial diagram of the datasets in FOCUS 1.4 and 1.5, with column counts per dataset and what changed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #2B3F50;
+    background: #fff;
+    line-height: 1.5;
+  }
+  a { color: #bd3bfd; text-underline-offset: 2px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ── Standalone page ────────────────────────────────────── */
+  .unofficial-banner {
+    margin: 1rem 0 .5rem;
+    padding: .75rem 1rem;
+    background: #fff8e8;
+    border: 1px solid #e6d19a;
+    border-radius: 6px;
+    color: #3a2a00;
+    font-size: .92rem;
+    line-height: 1.45;
+  }
+  .unofficial-banner p { margin: 0; }
+  .back { margin: .25rem 0 0; font-size: .88rem; }
+  .back a { text-decoration: none; }
+  h1 { font-size: 1.6rem; margin: 1.25rem 0 .25rem; }
+  .lede { color: #5b6b78; margin: 0 0 1.5rem; }
+
+  /* ── Diagram ────────────────────────────────────────────── */
+  .fd-row { display: flex; align-items: stretch; width: 100%; }
+  .fd-block { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .fd-block-old { flex: 0 0 24%; }
+  .fd-block-new { flex: 1; }
+  .fd-ver-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .fd-block-old .fd-ver-label { color: #6B7D8D; }
+  .fd-panel { display: flex; flex: 1; gap: 6px; border-radius: 8px; padding: 6px; }
+  .fd-block-old .fd-panel { flex-direction: column; background: #F5F7FA; border: 1px solid #E2E8F0; }
+  .fd-block-new .fd-panel { background: #EBF8F2; border: 1.5px solid #A8DBC0; }
+
+  .fd-ds {
+    flex: 1;
+    min-width: 0;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #E2E8F0;
+    background: #fff;
+  }
+  .fd-ds-hdr { padding: 8px 10px 6px; flex-shrink: 0; }
+  .fd-ds-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+  .fd-ds-badge { font-size: 11px; font-style: italic; margin-top: 3px; line-height: 1.2; }
+  .fd-ds-body { padding: 8px 10px; font-size: 12px; color: #5b6b78; line-height: 1.5; flex: 1; overflow-wrap: anywhere; }
+  .fd-block-old .fd-ds-body { display: none; }
+
+  /* 1.4 (muted) */
+  .ds-old { background: #8496A8; border-color: #8496A8; justify-content: center; }
+  .ds-old .fd-ds-hdr   { background: #8496A8; }
+  .ds-old .fd-ds-name  { color: #fff; }
+  .ds-old .fd-ds-badge { color: #E4ECF3; }
+
+  /* 1.5 */
+  .ds-cu .fd-ds-hdr   { background: #2B3F50; }
+  .ds-cu .fd-ds-name  { color: #fff; }
+  .ds-cu .fd-ds-badge { color: #B5C8DA; }
+  .ds-cc .fd-ds-hdr   { background: #3C5468; }
+  .ds-cc .fd-ds-name  { color: #fff; }
+  .ds-cc .fd-ds-badge { color: #C4D3E0; }
+  .ds-id .fd-ds-hdr   { background: #00D47E; }
+  .ds-id .fd-ds-name  { color: #0A2A1A; }
+  .ds-id .fd-ds-badge { color: #0A2A1A; }
+  .ds-bp .fd-ds-hdr   { background: #00B368; }
+  .ds-bp .fd-ds-name  { color: #0A2A1A; }
+  .ds-bp .fd-ds-badge { color: #0A2A1A; }
+  .ds-sp .fd-ds-hdr   { background: #bd3bfd; }
+  .ds-sp .fd-ds-name  { color: #fff; }
+  .ds-sp .fd-ds-badge { color: #fff; }
+  .ds-sp { border: 1.5px dashed #bd3bfd; }
+
+  .fd-arrow {
+    flex: 0 0 8%;
+    min-width: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 24px 4px 0;
+  }
+  .fd-arrow-lbl { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.25; }
+  .fd-arrow-glyph { font-size: 28px; font-weight: 700; color: #00B368; line-height: 1; }
+
+  .notes { margin: 1.75rem 0 0; font-size: .92rem; }
+  .notes li { margin: .3rem 0; }
+  footer {
+    border-top: 1px solid #d9dee3;
+    margin: 2.5rem 0 2rem;
+    padding-top: 1rem;
+    font-size: .88rem;
+    color: #5b6b78;
+  }
+  footer p { margin: .35rem 0; }
+
+  @media (max-width: 760px) {
+    .fd-row { flex-direction: column; gap: 14px; }
+    .fd-block-old { flex: none; }
+    .fd-block-old .fd-panel { flex-direction: row; flex-wrap: wrap; }
+    .fd-block-old .fd-ds { flex: 1 1 calc(50% - 6px); }
+    .fd-arrow { flex-direction: row; padding: 0; min-width: 0; gap: 10px; }
+    .fd-arrow-glyph { transform: rotate(90deg); display: inline-block; }
+    .fd-block-new .fd-panel { flex-wrap: wrap; }
+    .fd-block-new .fd-ds { flex: 1 1 calc(50% - 6px); min-width: 140px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice">
+  <p><strong>Unofficial community project.</strong> Prepared by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification is always authoritative.</p>
+</aside>
+<p class="back"><a href="../index.html">&larr; All FOCUS tools</a> &middot; <a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></p>
+
+<main>
+  <h1>FOCUS dataset architecture</h1>
+  <p class="lede">The datasets FOCUS defines in 1.4 and 1.5, with the number of columns each one defines.</p>
+
+  <div class="fd-row" role="img" aria-label="FOCUS 1.4 defines four datasets with 123 columns. FOCUS 1.5 defines five datasets with 150 columns: Cost and Usage grows from 65 to 69 columns, Contract Commitment, Invoice Detail and Billing Period are unchanged, and SKU Price is new as a preview with 23 columns.">
+
+    <div class="fd-block fd-block-old">
+      <span class="fd-ver-label">FOCUS 1.4 &middot; 123 columns</span>
+      <div class="fd-panel">
+        <div class="fd-ds ds-old"><div class="fd-ds-hdr"><div class="fd-ds-name">Cost and Usage</div><div class="fd-ds-badge">65 columns</div></div></div>
+        <div class="fd-ds ds-old"><div class="fd-ds-hdr"><div class="fd-ds-name">Contract Commitment</div><div class="fd-ds-badge">30 columns</div></div></div>
+        <div class="fd-ds ds-old"><div class="fd-ds-hdr"><div class="fd-ds-name">Invoice Detail</div><div class="fd-ds-badge">22 columns</div></div></div>
+        <div class="fd-ds ds-old"><div class="fd-ds-hdr"><div class="fd-ds-name">Billing Period</div><div class="fd-ds-badge">6 columns</div></div></div>
+      </div>
+    </div>
+
+    <div class="fd-arrow" aria-hidden="true">
+      <span class="fd-arrow-lbl">+27<br>columns</span>
+      <span class="fd-arrow-glyph">&#8594;</span>
+      <span class="fd-arrow-lbl">+1<br>dataset</span>
+    </div>
+
+    <div class="fd-block fd-block-new">
+      <span class="fd-ver-label">FOCUS 1.5 &middot; 150 columns</span>
+      <div class="fd-panel">
+        <div class="fd-ds ds-cu">
+          <div class="fd-ds-hdr"><div class="fd-ds-name">Cost and Usage</div><div class="fd-ds-badge">69 columns &middot; +4</div></div>
+          <div class="fd-ds-body">Adds requester attribution (CredentialId, PrincipalId, Requester<wbr>Details) and Allocated<wbr>Service<wbr>Name. Column presence is now stated as operating model conditions.</div>
+        </div>
+        <div class="fd-ds ds-cc">
+          <div class="fd-ds-hdr"><div class="fd-ds-name">Contract Commitment</div><div class="fd-ds-badge">30 columns &middot; unchanged</div></div>
+          <div class="fd-ds-body">Contract terms, periods, and commitment details. Can now join to SKU Price through Contract ID.</div>
+        </div>
+        <div class="fd-ds ds-id">
+          <div class="fd-ds-hdr"><div class="fd-ds-name">Invoice Detail</div><div class="fd-ds-badge">22 columns &middot; unchanged</div></div>
+          <div class="fd-ds-body">Charges as they appear on invoices: payment terms, due dates, PO numbers, and payment currency.</div>
+        </div>
+        <div class="fd-ds ds-bp">
+          <div class="fd-ds-hdr"><div class="fd-ds-name">Billing Period</div><div class="fd-ds-badge">6 columns &middot; unchanged</div></div>
+          <div class="fd-ds-body">An invoice issuer's billing period boundaries and status.</div>
+        </div>
+        <div class="fd-ds ds-sp">
+          <div class="fd-ds-hdr"><div class="fd-ds-name">SKU Price</div><div class="fd-ds-badge">New &middot; preview &middot; 23 columns</div></div>
+          <div class="fd-ds-body">Catalog rates, multipliers, and negotiated unit prices. A preview: its requirements are not evaluated for conformance in 1.5.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <ul class="notes">
+    <li>Counts are the columns each dataset defines. A column that appears in more than one dataset, such as BilledCost or InvoiceIssuerName, is counted once per dataset.</li>
+    <li>SKU Price joins to Cost and Usage through SKU Price ID plus service provider, effective period, contract, pricing currency, and unit price type. See the <a href="https://focus.finops.org/docs/specification/v1-5/datasets/sku-price/">SKU Price dataset</a> in the specification.</li>
+    <li>Sources: the <a href="https://focus.finops.org/docs/specification/v1-4/">FOCUS 1.4</a> and <a href="https://focus.finops.org/docs/specification/v1-5/">FOCUS 1.5</a> specifications.</li>
+  </ul>
+</main>
+
+<footer>
+  <p>Unofficial community project. Found something wrong? Open an issue or pull request in <a href="https://github.com/beau-finopsorg/focus-tools">the focus-tools repository</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>
