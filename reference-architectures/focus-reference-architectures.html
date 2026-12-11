@@ -4,51 +4,42 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FOCUS Reference Architectures — Compose &amp; Validate a Pattern</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="../design/bf.css">
+<script src="../design/bf.js" defer></script>
 <style>
 
-.unofficial-banner{
-  margin: 1rem 16px;
-  padding: .9rem 1.1rem;
-  background: #fff8e8;
-  border: 1px solid #e6d19a;
-  border-radius: 8px;
-  color: #3a2a00;
-  font-size: .95rem;
-  line-height: 1.45;
-}
-.unofficial-banner p{margin:0;}
-
-  :root{
-    --purple:#bd3bfd; --purple-tint:#f3e8ff;
-    --green:#1fa382; --amber:#e8871e; --red:#c0392b;
-    --dark:#2B3F50;
-    --text:rgba(0,0,0,.92); --text-2:rgba(0,0,0,.72); --muted:rgba(0,0,0,.56);
-    --bd-08:rgba(0,0,0,.08); --bd-12:rgba(0,0,0,.12); --bd-24:rgba(0,0,0,.24);
-    --bg:#fff; --tint:rgba(0,0,0,.02); --panel:#f9fafa;
-    --card-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
-    --radius:8px;
+  /* Page tokens, mapped onto ../design/bf.css. Accent is moss (links, selection);
+     verdict colors use the status text tokens so white labels pass 4.5:1.
+     Layer colors, in fixed order: Ingestion --bf-cat-1, Enrichment --bf-cat-4, Metrics --bf-cat-3,
+     Semantic engine --bf-cat-2, Presentation --bf-cat-5, Interchange --bf-cat-6, Buy --bf-cat-8. */
+  .ra .bf-light{
+    --purple:var(--bf-accent-fg); --purple-tint:color-mix(in srgb,var(--bf-accent-fg) 11%,var(--bf-card));
+    --green:var(--bf-ok-fg); --amber:var(--bf-warn-fg); --red:var(--bf-bad-fg);
+    --dark:var(--bf-ink);
+    --text:var(--bf-fg); --text-2:var(--bf-fg-2); --muted:var(--bf-fg-2);
+    --bd-08:var(--bf-line); --bd-12:rgba(0,0,0,.14); --bd-24:rgba(0,0,0,.3);
+    --bg:var(--bf-card); --tint:var(--bf-code-bg); --panel:var(--bf-mist);
+    --card-shadow:0 1px 2px rgba(0,0,0,.06);
+    --radius:var(--bf-r-sm);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{font-family:"IBM Plex Sans",sans-serif;color:var(--text);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
-  a{color:var(--purple);text-decoration:none}a:hover{text-decoration:underline}
-  code,.font-mono{font-family:"IBM Plex Mono",monospace}
-  pre,pre code{font-family:"Source Code Pro",monospace}
+  body.ra{line-height:1.55}
+  .ra .bf-light a{color:var(--purple);text-decoration:none}.ra .bf-light a:hover{text-decoration:underline}
+  code,.font-mono,pre,pre code{font-family:var(--bf-mono)}
 
-  header.site{background:var(--dark);color:#fff;padding:22px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  header.site{background:var(--bf-card);color:var(--text);padding:28px var(--bf-gutter) 24px;display:flex;align-items:flex-end;gap:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--bd-08)}
   header.site .brand{display:flex;align-items:center;gap:14px}
   header.site img{height:30px;display:block}
-  header.site .titles h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
-  header.site .titles p{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.72)}
+  header.site .titles h1{margin:0}
+  header.site .titles p{margin:6px 0 0}
   header.site .spacer{flex:1}
-  .ver-pill{font-size:11.5px;font-weight:500;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:5px 11px;border-radius:999px}
-  .persona-pill{font-size:11px;font-weight:500;background:rgba(189,59,253,.2);border:1px solid rgba(189,59,253,.5);color:#fff;padding:5px 11px;border-radius:999px}
+  .ver-pill,.persona-pill{margin-bottom:6px}
 
-  .layout{display:flex;align-items:flex-start;min-height:calc(100vh - 74px)}
-  aside.panel{width:330px;flex:none;position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto;border-right:1px solid var(--bd-08);background:var(--panel);padding:20px 18px 48px}
+  .layout{display:flex;align-items:flex-start;min-height:calc(100vh - var(--bf-nav-h))}
+  aside.panel{width:330px;flex:none;position:sticky;top:var(--bf-nav-h);align-self:flex-start;height:calc(100vh - var(--bf-nav-h));overflow-y:auto;border-right:1px solid var(--bd-08);background:var(--panel);padding:20px 18px 48px}
   main.stage{flex:1;min-width:0;padding:22px 34px 80px;overflow-x:hidden}
 
   .panel h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:7px}
@@ -125,7 +116,7 @@
   .stage-head .num{font-size:10px;color:#fff;background:var(--dark);border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
   .nodecol{padding:0 6px}
   .node{border:1px solid var(--bd-12);border-radius:var(--radius);background:#fff;padding:10px 11px;cursor:pointer;transition:all .13s ease;position:relative}
-  .node:hover{border-color:var(--purple);box-shadow:0 2px 8px rgba(189,59,253,.12);transform:translateY(-1px)}
+  .node:hover{border-color:var(--purple);box-shadow:0 2px 8px rgba(0,0,0,.08);transform:translateY(-1px)}
   .node .lstripe{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--radius) 0 0 var(--radius)}
   .node .n-name{font-size:12.5px;font-weight:600;line-height:1.3;padding-left:4px}
   .node .n-sub{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35;padding-left:4px}
@@ -138,7 +129,7 @@
   .osi-ribbon b{font-weight:700}
   .stagecol.dim{opacity:.34;filter:grayscale(.4)}
   .stagecol.dim .node{cursor:pointer}
-  .bypass-note{margin:2px 12px 14px;font-size:11.5px;color:#8a5a12;background:#fdf3e3;border:1px solid rgba(232,135,30,.35);border-radius:6px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+  .bypass-note{margin:2px 12px 14px;font-size:11.5px;color:var(--bf-warn-fg);background:var(--bf-warn-bg);border:1px solid color-mix(in srgb,var(--bf-warn) 40%,transparent);border-radius:6px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
   .bypass-note b{color:var(--amber);font-weight:700}
   .pat-card.buy{border-style:dashed;border-color:var(--bd-24)}
   .pat-card.buy .pc-dot{background:var(--dark)}
@@ -168,11 +159,12 @@
   .tag{font-size:10px;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--muted);border:1px solid var(--bd-08);font-weight:500}
   .tag.sel{background:var(--purple-tint);color:var(--purple);border-color:transparent}
 
-  .scrim{position:fixed;inset:0;background:rgba(20,25,30,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .scrim{position:fixed;inset:0;background:rgba(20,25,30,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:var(--bf-z-scrim)}
   .scrim.open{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;right:0;height:100vh;width:480px;max-width:92vw;background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:50;overflow-y:auto}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:480px;max-width:92vw;background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:var(--bf-z-drawer);overflow-y:auto}
+  .drawer:not(.open){box-shadow:none}
   .drawer.open{transform:translateX(0)}
-  .drawer .d-head{position:sticky;top:0;background:var(--dark);color:#fff;padding:20px 24px;z-index:2}
+  .drawer .d-head{position:sticky;top:0;background:var(--dark);color:#fff;padding:20px 24px;z-index:var(--bf-z-sticky)}
   .drawer .d-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.6);font-weight:600;display:flex;align-items:center;gap:8px}
   .drawer .d-eyebrow .sw{width:11px;height:11px;border-radius:3px}
   .drawer .d-title{font-size:20px;font-weight:700;margin:8px 0 0;line-height:1.25}
@@ -202,41 +194,54 @@
   .d-select-btn:hover{filter:brightness(1.05)}
   .d-select-btn.is-sel{background:var(--green);cursor:default}
 
-  footer.site{background:var(--dark);color:rgba(255,255,255,.72);font-size:12px;padding:26px 34px;line-height:1.6}
-  footer.site a{color:#fff}
-  footer.site .fnote{max-width:820px}
 
   @media (max-width:1023px){aside.panel{width:290px}main.stage{padding:20px 20px 60px}}
   @media (max-width:767px){
-    html{font-size:12px}
     .layout{flex-direction:column}
     aside.panel{position:relative;width:100%;height:auto;border-right:none;border-bottom:1px solid var(--bd-08)}
     main.stage{width:100%;padding:18px 16px 60px}
-    header.site{padding:16px}
+    header.site{padding:20px var(--bf-gutter)}
     .drawer{width:100%}
   }
 </style>
 <link rel="stylesheet" href="../assets/value-chain.css">
 </head>
-<body>
-<aside class="unofficial-banner">
-  <p><strong>Unofficial community project.</strong> Prepared by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication.</p>
+<body class="ra">
+<a class="bf-skip" href="#main">Skip to content</a>
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a tool and the specification disagree, the specification is right. <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
 </aside>
+<header class="bf-nav bf-nav--compact">
+  <nav class="bf-wrap bf-nav__in" aria-label="Main">
+    <a class="bf-wordmark" href="../">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
+      <span class="bf-wordmark__name">focus-tools</span> <span>unofficial</span>
+    </a>
+    <span class="bf-nav__title">Reference architectures</span>
+    <ul class="bf-nav__links">
+      <li class="bf-keep"><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li>
+      <li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li>
+      <li><a href="../column-graph/focus-column-graph.html">Column graph</a></li>
+      <li><a href="../reference-architectures/focus-reference-architectures.html" aria-current="page">Architectures</a></li>
+      <li class="bf-keep"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
 
-
-<header class="site">
+<header class="site bf-light">
   <div class="brand">
     <div class="titles">
-      <h1>Reference Architectures</h1>
-      <p>Compose a FOCUS stack from the filters &mdash; and see whether it holds up as a design pattern</p>
+      <nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="../">FOCUS tools</a></li><li aria-current="page">Reference architectures</li></ol></nav>
+      <h1 class="bf-doc__title">Reference Architectures</h1>
+      <p class="bf-lede">Compose a FOCUS stack from the filters &mdash; and see whether it holds up as a design pattern</p>
     </div>
   </div>
   <div class="spacer"></div>
-  <span class="persona-pill">For FinOps data &amp; platform architects</span>
-  <span class="ver-pill">FOCUS v1.4 &middot; June 2026</span>
+  <span class="persona-pill bf-status bf-status--neutral">For FinOps data &amp; platform architects</span>
+  <span class="ver-pill bf-status bf-status--info">FOCUS v1.4 &middot; June 2026</span>
 </header>
 
-<div class="layout">
+<div class="layout bf-light" id="main">
   <!-- ============ LEFT PANEL ============ -->
   <aside class="panel">
     <div class="group">
@@ -274,7 +279,7 @@
 </div>
 
 <div class="scrim" id="scrim"></div>
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+<div class="drawer bf-light" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="d-head">
     <button class="d-close" id="dClose" aria-label="Close">&times;</button>
     <div class="d-eyebrow" id="dEyebrow"></div>
@@ -284,47 +289,40 @@
   <div class="d-body" id="dBody"></div>
 </div>
 
-<footer class="site">
-  <div class="fnote">
-    <p style="margin:0 0 8px">FOCUS (the FinOps Open Cost and Usage Specification) is an open specification that normalizes billing datasets across AI, cloud, SaaS, data center, and other technology vendors to reduce complexity for FinOps Practitioners. These reference architectures are illustrative decision aids for teams building their own stack; vendor names are examples, not endorsements, and the verdicts are internal-consistency heuristics, not FOCUS conformance certification or a fit assessment for your organization.</p>
-    <p style="margin:0 0 8px">The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a> and is licensed under CC BY 4.0. If a tool here and the specification disagree, the specification is right.</p>
-    <p style="margin:0;color:rgba(255,255,255,.5)">Unofficial community project by Beau Nelford. Specification licensed under CC BY 4.0. For specification feedback: <a href="https://focus.finops.org/feedback/" style="color:inherit">focus.finops.org/feedback</a>.</p>
-  </div>
-</footer>
 
 <script>
 /* ============================================================ DATA ============================================================ */
 const LAYERS=[
-  {id:"access",num:1,facet:"Ingestion",name:"Request FOCUS data",color:"#bd3bfd",
+  {id:"access",num:1,facet:"Ingestion",name:"Request FOCUS data",color:"var(--bf-cat-1)",
    sub:"How you obtain conformant FOCUS datasets",
    plain:"How you get your bills out of each provider and into a place you can work with them.",
    desc:"How you obtain conformant FOCUS billing and usage datasets from providers — cloud, SaaS, AI, and data-center vendors — including the file format, delivery mechanism, and cadence."},
-  {id:"enrich",num:2,facet:"Cleaning & modeling",name:"Data enrichment & modeling",color:"#7c5cff",
+  {id:"enrich",num:2,facet:"Cleaning & modeling",name:"Data enrichment & modeling",color:"var(--bf-cat-4)",
    sub:"How raw files become query-ready",
    plain:"Tidying the raw bills and adding your business context (who owns what) so the numbers are trustworthy.",
    desc:"How raw FOCUS files are landed, validated, cleaned, joined to business context, and shaped into query-ready models."},
-  {id:"kpi",num:3,facet:"Metric authoring",name:"KPIs & metric definitions",color:"#1fa382",
+  {id:"kpi",num:3,facet:"Metric authoring",name:"KPIs & metric definitions",color:"var(--bf-cat-3)",
    sub:"Where metrics are defined, once",
    plain:"Writing down the exact definition of each number (like ‘monthly spend’) once, so everyone means the same thing.",
    desc:"Where cost and usage metrics are defined once, unambiguously, so every downstream tool computes them the same way. (How those definitions travel between tools is the separate, cross-cutting Interchange choice below.)"},
-  {id:"semantic",num:4,facet:"Semantic engine",name:"Semantic engine",color:"#0a8fb3",
+  {id:"semantic",num:4,facet:"Semantic engine",name:"Semantic engine",color:"var(--bf-cat-2)",
    sub:"What serves governed metrics",
    plain:"The shared calculator that hands every tool the same official numbers, so your dashboard and your CFO’s report match.",
    desc:"The runtime that resolves metric definitions into governed queries and exposes them through consistent APIs."},
-  {id:"consume",num:5,facet:"Presentation",name:"UI & AI client layer",color:"#e8871e",
+  {id:"consume",num:5,facet:"Presentation",name:"UI & AI client layer",color:"var(--bf-cat-5)",
    sub:"How numbers are consumed",
    plain:"Where people actually see and ask questions of the numbers — dashboards, spreadsheets, or an AI assistant.",
    desc:"How practitioners and agents actually consume the numbers — dashboards, embedded analytics, spreadsheets, and AI clients."}
 ];
 
 /* Cross-cutting aspect (not a linear pipeline stage) */
-const XCUT={id:"interchange",facet:"Interchange & portability",name:"Metric interchange (optional)",color:"#bd3bfd",
+const XCUT={id:"interchange",facet:"Interchange & portability",name:"Metric interchange (optional)",color:"var(--bf-cat-6)",
   sub:"Portable metric definitions across tools",
   plain:"A common file format so a metric you defined in one tool can be reused in another without rewriting it.",
   desc:"An optional, cross-cutting layer: a portable format so a metric defined once can move between authoring tools, semantic engines, BI, and AI without being re-implemented. It is not a pipeline stage and not mutually exclusive with metric authoring — you author metrics AND interchange them."};
 
 /* Build-vs-buy alternative (not a pipeline stage, not in the composer/verdict) */
-const BUYMETA={id:"buy",facet:"Build vs buy",name:"Buy a packaged platform",color:"#2B3F50"};
+const BUYMETA={id:"buy",facet:"Build vs buy",name:"Buy a packaged platform",color:"var(--bf-cat-8)"};
 
 const OPTIONS={
   access:[
@@ -528,13 +526,13 @@ const OPTIONS={
 };
 
 const PATTERNS=[
-  {id:"starter",name:"Starter — Direct Query",color:"#1fa382",tag:"Fastest to stand up; single cloud or PoC.",
+  {id:"starter",name:"Starter — Direct Query",color:"var(--bf-cat-3)",tag:"Fastest to stand up; single cloud or PoC.",
    sel:{access:"csv-download",enrich:"direct-query",kpi:"focus-usecases",semantic:"no-semantic",consume:"bi",osi:false}},
-  {id:"medallion",name:"Medallion Lakehouse",color:"#7c5cff",tag:"Enterprise-grade, auditable, multi-source.",
+  {id:"medallion",name:"Medallion Lakehouse",color:"var(--bf-cat-4)",tag:"Enterprise-grade, auditable, multi-source.",
    sel:{access:"parquet-object",enrich:"medallion",kpi:"metricflow",semantic:"dbt-sl",consume:"bi",osi:false}},
-  {id:"headless",name:"Headless Semantic",color:"#0a8fb3",tag:"One metric definition, many surfaces.",
+  {id:"headless",name:"Headless Semantic",color:"var(--bf-cat-2)",tag:"One metric definition, many surfaces.",
    sel:{access:"parquet-object",enrich:"warehouse",kpi:"metricflow",semantic:"cube",consume:"embedded",osi:true}},
-  {id:"ai-native",name:"AI-Native / Agentic",color:"#e8871e",tag:"Grounded natural-language & agents as the primary surface.",
+  {id:"ai-native",name:"AI-Native / Agentic",color:"var(--bf-cat-5)",tag:"Grounded natural-language & agents as the primary surface.",
    sel:{access:"api-pull",enrich:"medallion",kpi:"metricflow",semantic:"cube",consume:"ai-grounded",osi:true}}
 ];
 
@@ -778,7 +776,7 @@ function openDrawer(layerId,optId){
   const cons=o.cons.map(x=>`<li>${x}</li>`).join("");
   const when=o.when.map(x=>`<li>${x}</li>`).join("");
   const btnLabel=isX?(isSel?'&#10003; OSI enabled':'Enable OSI interchange'):(isSel?'&#10003; Selected for '+L.facet:'Use this for '+L.facet);
-  const topCtl=isBuy?`<div class="focus-note" style="border-left-color:var(--dark);background:#eef1f4"><p>This is an alternative to building the stack, not a step in the composer, so there's nothing to select here. Use it to weigh buying against the build patterns.</p></div>`:`<button class="d-select-btn ${isSel?'is-sel':''}" id="dSelect">${btnLabel}</button>`;
+  const topCtl=isBuy?`<div class="focus-note" style="border-left-color:var(--dark);background:var(--bf-mist)"><p>This is an alternative to building the stack, not a step in the composer, so there's nothing to select here. Use it to weigh buying against the build patterns.</p></div>`:`<button class="d-select-btn ${isSel?'is-sel':''}" id="dSelect">${btnLabel}</button>`;
   $("#dBody").innerHTML=`
     ${topCtl}
     <p class="d-lead" style="margin-top:18px">${o.lead}</p>
@@ -805,12 +803,22 @@ function renderAll(){renderPatternList();renderFacets();renderVerdict();renderPi
 renderAll();
 </script>
 <script src="../assets/value-chain.js"></script>
-<aside class="unofficial-footer">
-  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community project. It is not a FOCUS or FinOps Foundation deliverable.</p>
-  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
-  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>.</p>
-  <p>Found something wrong? Open an issue or pull request in this repository. Corrections are welcome via issues and pull requests.</p>
-</aside>
+
+
+<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p>FOCUS (the FinOps Open Cost and Usage Specification) is an open specification that normalizes billing datasets across AI, cloud, SaaS, data center, and other technology vendors to reduce complexity for FinOps Practitioners. These reference architectures are illustrative decision aids for teams building their own stack; vendor names are examples, not endorsements, and the verdicts are internal-consistency heuristics, not FOCUS conformance certification or a fit assessment for your organization.</p>
+    <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a> and is licensed under CC BY 4.0. If a tool here and the specification disagree, the specification is right.</p>
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+    <div class="bf-footer__row">
+      <a href="../">All FOCUS tools</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools">Source and issues</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
+    </div>
+  </div>
+</footer>
 
 </body>
 </html>

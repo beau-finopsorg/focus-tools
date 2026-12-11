@@ -5,254 +5,228 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOCUSed Spec Compare</title>
 <meta name="description" content="Compare any section of the FinOps Open Cost and Usage Specification (FOCUS) across published versions, with word-level diffs and a structured constraints delta.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
 /* Embed mode (#...&embed=1): the schema maps show this page in a side panel. */
 if(/(^#|&)embed=1(&|$)/.test(location.hash)) document.documentElement.classList.add("embed");
 </script>
 <style>
+/* Page-specific: chrome, type, controls, and tokens come from ../design/bf.css.
+   Status mapping: added = ok, removed = bad, modified = info, reorganized = warn. */
 :root{
-  /* FOCUS brand tokens */
-  --purple:#bd3bfd;
-  --purple-tint:#f3e8ff;
-  --green:#1fa382;
-  --green-ring:#009e76;
-  --dark:#2B3F50;
-  --text:rgba(0,0,0,.92);
-  --text-2:rgba(0,0,0,.72);
-  --text-muted:rgba(0,0,0,.56);
-  --bd-1:rgba(0,0,0,.08);
-  --bd-2:rgba(0,0,0,.12);
-  --bd-3:rgba(0,0,0,.24);
-  --bg:#fff;
-  --bg-tint:rgba(0,0,0,.02);
-  --panel:#f9fafa;
-  --th:#f5f5f5;
-  --td-bd:#e0e0e0;
-  --row-alt:#f9f9f9;
-  /* diff functional colors */
-  --add-bg:#e6f6f1;      /* tint of FOCUS green */
-  --add-bd:#1fa382;
-  --del-bg:#fdecea;      /* functional red, see note in README */
-  --del-bd:#b3261e;
-  --del-text:#b3261e;
-  --shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow:0 1px 2px rgba(0,0,0,.06);
 }
-*{box-sizing:border-box}
-html{font-size:16px}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  font-size:1rem;line-height:1.55;-webkit-font-smoothing:antialiased;
+.site-content{
+  --text:var(--bf-fg);
+  --text-2:var(--bf-fg-2);
+  --text-muted:var(--bf-fg-2);
+  --bd-1:var(--bf-line);
+  --bd-2:rgba(0,0,0,.16);
+  --bd-3:rgba(0,0,0,.3);
+  --bg-tint:var(--bf-mist);
+  --panel:var(--bf-code-bg);
 }
-.site-content a{color:var(--purple);text-decoration:none}
+.site-content a{color:var(--bf-accent-fg)}
 .site-content a:hover{text-decoration:underline}
-code,.mono{font-family:"IBM Plex Mono","Source Code Pro",ui-monospace,monospace}
+code,.mono{font-family:var(--bf-mono)}
 
 /* ---------- layout ---------- */
-.wrap{max-width:1440px;margin:0 auto;padding:0 24px}
-.brandmark{display:flex;align-items:baseline;gap:10px}
-.brandmark .f{font-weight:700;font-size:1.25rem;letter-spacing:.02em}
-.brandmark .tm{font-size:.6rem;vertical-align:super;opacity:.8}
-.brandmark .sep{opacity:.35}
-.brandmark .t{font-weight:500;font-size:1.05rem;opacity:.95}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--bf-gutter)}
 
 /* ---------- controls ---------- */
-.controls{background:var(--bg-tint);border-bottom:1px solid var(--bd-1);padding:16px 0}
-.ctlgrid{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
-.field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.field label{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
-select,input[type=search],button{
-  font-family:inherit;font-size:.9rem;color:var(--text);
-  border:1px solid var(--bd-2);border-radius:8px;background:#fff;padding:9px 11px;
-}
-select{min-width:120px;cursor:pointer}
-input[type=search]{min-width:280px}
-select:focus,input:focus,button:focus{outline:2px solid var(--green-ring);outline-offset:1px}
-.btn{cursor:pointer;font-weight:500;white-space:nowrap;transition:background .12s,border-color .12s}
-.btn:hover{border-color:var(--bd-3);background:var(--bg-tint)}
-.btn.icon{padding:9px 12px;font-size:1rem;line-height:1}
-.seg{display:inline-flex;border:1px solid var(--bd-2);border-radius:8px;overflow:hidden;background:#fff}
-.seg button{border:0;border-radius:0;padding:9px 14px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:500}
-.seg button+button{border-left:1px solid var(--bd-2)}
-.seg button[aria-pressed=true]{background:var(--purple-tint);color:var(--purple);font-weight:600}
-.chk{display:flex;align-items:center;gap:7px;font-size:.85rem;color:var(--text-2);padding-bottom:9px;cursor:pointer;white-space:nowrap}
-.chk input{accent-color:var(--purple);width:15px;height:15px;cursor:pointer}
+.controls{background:var(--bf-card);border-bottom:1px solid var(--bd-1);padding:14px 0}
+.ctlgrid{display:flex;gap:12px 14px;align-items:flex-end;flex-wrap:wrap}
+.field{min-width:0}
+.btn{cursor:pointer;white-space:nowrap}
+.btn.icon{min-height:38px;padding:0 12px;font-size:1rem;line-height:1;border:0;border-radius:var(--bf-r-sm);background:var(--bf-ctl-bg);color:var(--bf-fg);box-shadow:inset 0 0 0 1px var(--bf-line)}
+.btn.icon:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2)}
+.chk{display:flex;align-items:center;gap:7px;font-size:.875rem;color:var(--text-2);padding-bottom:9px;cursor:pointer;white-space:nowrap}
+.chk input{width:15px;height:15px;cursor:pointer}
 .sectionpicker{flex:1 1 340px;min-width:260px}
 .sectionpicker select{width:100%}
+#fromV,#toV{min-width:120px}
 
 /* ---------- status / summary ---------- */
-main{padding:24px 0 64px}
-.badge{display:inline-block;border-radius:999px;padding:3px 11px;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-.b-mod{background:var(--purple-tint);color:#7a1fb0}
-.b-add{background:var(--add-bg);color:#0f6b56}
-.b-del{background:var(--del-bg);color:var(--del-text)}
-.b-same{background:rgba(0,0,0,.06);color:var(--text-muted)}
-.b-moved{background:#fff4e0;color:#8a5a00}
+main.site-content{padding:0 0 64px}
+.badge{display:inline-flex;align-items:center;border-radius:980px;padding:3px 10px;font-size:.75rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;background:var(--bf-st-bg);color:var(--bf-st-fg)}
+.b-mod{--bf-st-fg:var(--bf-info-fg);--bf-st-bg:var(--bf-info-bg)}
+.b-add{--bf-st-fg:var(--bf-ok-fg);--bf-st-bg:var(--bf-ok-bg)}
+.b-del{--bf-st-fg:var(--bf-bad-fg);--bf-st-bg:var(--bf-bad-bg)}
+.b-same{--bf-st-fg:var(--bf-neutral-fg);--bf-st-bg:var(--bf-neutral-bg)}
+.b-moved{--bf-st-fg:var(--bf-warn-fg);--bf-st-bg:var(--bf-warn-bg)}
 
-.summary{border:1px solid var(--bd-1);border-radius:8px;box-shadow:var(--shadow);padding:20px 22px;margin-bottom:22px;background:#fff}
-.summary h1{margin:0 0 4px;font-size:1.5rem;font-weight:700;line-height:1.25}
-.summary .sub{color:var(--text-muted);font-size:.85rem;margin-bottom:14px}
-.summary .sub .mono{font-size:.8rem}
+.summary{border-radius:var(--bf-r-sm);box-shadow:inset 0 0 0 1px var(--bd-1);padding:20px 22px;margin-bottom:22px;background:var(--bf-card)}
+.summary h1{margin:8px 0 4px;font-size:1.6rem;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.summary .sub{color:var(--text-muted);font-size:.875rem;margin-bottom:14px}
+.summary .sub .mono{font-size:.8125rem}
 .statrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
-.stat{font-size:.82rem;color:var(--text-2)}
+.stat{font-size:.8125rem;color:var(--text-2)}
 .stat b{color:var(--text)}
-.plus{color:#0f6b56;font-weight:600}
-.minus{color:var(--del-text);font-weight:600}
-.permalinks{margin-top:14px;padding-top:13px;border-top:1px solid var(--bd-1);font-size:.83rem;display:flex;gap:18px;flex-wrap:wrap}
+.plus{color:var(--bf-ok-fg);font-weight:600}
+.minus{color:var(--bf-bad-fg);font-weight:600}
+.permalinks{margin-top:14px;padding-top:13px;border-top:1px solid var(--bd-1);font-size:.8125rem;display:flex;gap:18px;flex-wrap:wrap}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-bottom:26px}
-.card{border:1px solid var(--bd-1);border-radius:8px;box-shadow:var(--shadow);background:#fff;overflow:hidden}
-.card h2{margin:0;padding:13px 18px;font-size:.78rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-2);background:var(--panel);border-bottom:1px solid var(--bd-1)}
+.card{border-radius:var(--bf-r-sm);box-shadow:inset 0 0 0 1px var(--bd-1);background:var(--bf-card);overflow:hidden}
+.card h2{margin:0;padding:12px 18px;font-size:.8125rem;font-weight:650;color:var(--text-2);background:var(--panel);border-bottom:1px solid var(--bd-1)}
 .card .body{padding:14px 18px}
 .card .body.tight{padding:0}
-table.kv{width:100%;border-collapse:collapse;font-size:.87rem}
-table.kv th,table.kv td{text-align:left;padding:9px 18px;border-bottom:1px solid var(--td-bd);vertical-align:top}
-table.kv thead th{background:var(--th);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+table.kv{width:100%;border-collapse:collapse;font-size:.875rem}
+table.kv th,table.kv td{text-align:left;padding:8px 18px;border-bottom:1px solid var(--bd-1);vertical-align:top}
+table.kv thead th{background:var(--bf-card);font-size:.8125rem;color:var(--text-muted);font-weight:650}
 table.kv tr:last-child td{border-bottom:0}
 table.kv td.k{font-weight:500;width:34%}
-tr.r-add td{background:var(--add-bg)}
-tr.r-del td{background:var(--del-bg)}
-tr.r-mod td{background:var(--purple-tint)}
-td .old{color:var(--del-text);text-decoration:line-through;opacity:.85}
+tr.r-add td{background:var(--bf-ok-bg)}
+tr.r-del td{background:var(--bf-bad-bg)}
+tr.r-mod td{background:var(--bf-info-bg)}
+td .old{color:var(--bf-bad-fg);text-decoration:line-through}
 td .arrow{color:var(--text-muted);padding:0 5px}
-td .new{color:#0f6b56;font-weight:600}
-ul.deltalist{list-style:none;margin:0;padding:0;font-size:.87rem}
+td .new{color:var(--bf-ok-fg);font-weight:600}
+ul.deltalist{list-style:none;margin:0;padding:0;font-size:.875rem}
 ul.deltalist li{padding:7px 0;border-bottom:1px solid var(--bd-1);display:flex;gap:9px;align-items:flex-start}
 ul.deltalist li:last-child{border-bottom:0}
 ul.deltalist .sym{font-weight:700;flex:0 0 auto;width:14px;text-align:center}
-ul.deltalist .sym.a{color:#0f6b56}
-ul.deltalist .sym.d{color:var(--del-text)}
-ul.deltalist .sym.m{color:var(--purple)}
-.nochange{color:var(--text-muted);font-size:.87rem;font-style:italic}
+ul.deltalist .sym.a{color:var(--bf-ok-fg)}
+ul.deltalist .sym.d{color:var(--bf-bad-fg)}
+ul.deltalist .sym.m{color:var(--bf-info-fg)}
+.nochange{color:var(--text-muted);font-size:.875rem;font-style:italic}
 
 /* ---------- diff ---------- */
-.diffwrap{border:1px solid var(--bd-1);border-radius:8px;box-shadow:var(--shadow);background:#fff;overflow:hidden}
-.diffhead{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-bottom:1px solid var(--bd-1);font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
-.diffhead div{padding:11px 18px}
+.diffwrap{border-radius:var(--bf-r-sm);box-shadow:inset 0 0 0 1px var(--bd-1);background:var(--bf-card);overflow:hidden}
+.diffhead{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-bottom:1px solid var(--bd-1);font-size:.8125rem;font-weight:650;color:var(--text-2)}
+.diffhead div{padding:10px 18px}
 .diffhead div+div{border-left:1px solid var(--bd-1)}
 .diffhead.uni{grid-template-columns:1fr}
-.rows{font-size:.92rem}
+.rows{font-size:.9375rem}
 .row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bd-1)}
 .row:last-child{border-bottom:0}
 .row.uni{grid-template-columns:1fr}
 .cell{padding:9px 18px;min-width:0;overflow-wrap:anywhere}
 .cell+.cell{border-left:1px solid var(--bd-1)}
-.cell.empty{background:repeating-linear-gradient(135deg,transparent,transparent 6px,rgba(0,0,0,.025) 6px,rgba(0,0,0,.025) 12px)}
-.cell.del{background:var(--del-bg);box-shadow:inset 3px 0 0 var(--del-bd)}
-.cell.add{background:var(--add-bg);box-shadow:inset 3px 0 0 var(--add-bd)}
-.cell.mod{background:#fff}
-.row.mod .cell:first-child{box-shadow:inset 3px 0 0 var(--purple)}
-.row.mod .cell:last-child{box-shadow:inset 3px 0 0 var(--purple)}
+.cell.empty{background:repeating-linear-gradient(135deg,transparent,transparent 6px,rgba(0,0,0,.03) 6px,rgba(0,0,0,.03) 12px)}
+.cell.del{background:color-mix(in srgb,var(--bf-del-bg) 55%,var(--bf-card));box-shadow:inset 3px 0 0 var(--bf-bad)}
+.cell.add{background:color-mix(in srgb,var(--bf-add-bg) 55%,var(--bf-card));box-shadow:inset 3px 0 0 var(--bf-ok)}
+.cell.mod{background:var(--bf-card)}
+.row.mod .cell:first-child{box-shadow:inset 3px 0 0 var(--bf-info-fg)}
+.row.mod .cell:last-child{box-shadow:inset 3px 0 0 var(--bf-info-fg)}
 .row.hidden{display:none}
-ins{background:#c9ecdf;color:#0b503f;text-decoration:none;border-radius:3px;padding:0 2px;font-weight:600}
-del{background:#fbd9d5;color:var(--del-text);border-radius:3px;padding:0 2px}
+/* Word-level marks: bf-diff-add / bf-diff-del, with status text for contrast. */
+ins.bf-diff-add{color:var(--bf-ok-fg);border-radius:3px;padding:0 2px;font-weight:600}
+del.bf-diff-del{color:var(--bf-bad-fg);border-radius:3px;padding:0 2px}
 .blk-h5,.blk-h6{font-weight:600}
 .blk-h5{font-size:.95rem}
 .blk-h6{font-size:.9rem;color:var(--text-2)}
 .blk-li{padding-left:20px;position:relative}
 .blk-li:before{content:"•";position:absolute;left:6px;color:var(--text-muted)}
-.blk-tr{font-family:"IBM Plex Mono",monospace;font-size:.83rem}
-.blk-pre{font-family:"IBM Plex Mono",monospace;font-size:.83rem;white-space:pre-wrap;background:var(--panel);border-radius:6px;padding:8px 10px}
+.blk-tr{font-family:var(--bf-mono);font-size:.8125rem}
+.blk-pre{font-family:var(--bf-mono);font-size:.8125rem;white-space:pre-wrap;background:var(--panel);border-radius:6px;padding:8px 10px}
 .marker{display:inline-block;width:16px;color:var(--text-muted);font-weight:700;user-select:none}
-.marker.a{color:#0f6b56}.marker.d{color:var(--del-text)}
+.marker.a{color:var(--bf-ok-fg)}.marker.d{color:var(--bf-bad-fg)}
 
 /* ---------- misc ---------- */
-.notice{border:1px solid var(--bd-2);background:var(--panel);border-radius:8px;padding:14px 18px;font-size:.88rem;color:var(--text-2);margin-bottom:20px}
+.notice{box-shadow:inset 0 0 0 1px var(--bd-1);background:var(--panel);border-radius:var(--bf-r-sm);padding:14px 18px;font-size:.875rem;color:var(--text-2);margin-bottom:20px}
 .notice b{color:var(--text)}
 .loading{padding:60px 0;text-align:center;color:var(--text-muted)}
-.spinner{width:26px;height:26px;border:3px solid var(--bd-2);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+.spinner{width:26px;height:26px;border:3px solid var(--bd-2);border-top-color:var(--bf-accent-fg);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.err{border-left:3px solid var(--del-bd);background:var(--del-bg);padding:14px 18px;border-radius:8px;font-size:.9rem}
-footer.site{border-top:1px solid var(--bd-1);background:var(--bg-tint);padding:26px 0;font-size:.8rem;color:var(--text-muted)}
-footer.site p{margin:0 0 6px}
+@media (prefers-reduced-motion: reduce){.spinner{animation-duration:2.4s}}
+.err{border-left:3px solid var(--bf-bad);background:var(--bf-bad-bg);color:var(--bf-fg);padding:14px 18px;border-radius:var(--bf-r-sm);font-size:.9rem}
 .hidden{display:none !important}
+html:not(.bf-js) #boot,html:not(.bf-js) .controls{display:none}
+.sc-source{color:var(--bf-ink-2)}
 
 @media (max-width:1023px){
-  .wrap{padding:0 16px}
   .cards{grid-template-columns:1fr}
-  }
+}
 @media (max-width:767px){
-  html{font-size:12px}
   .row,.diffhead{grid-template-columns:1fr}
   .cell+.cell{border-left:0;border-top:1px solid var(--bd-1)}
   .diffhead div+div{border-left:0;border-top:1px solid var(--bd-1)}
-  input[type=search]{min-width:0;width:100%}
   .field{flex:1 1 100%}
-  .sectionpicker{flex-basis:100%}
+  .field .bf-input,.field .bf-select{width:100%}
+  .field:has(#swap){flex:0 0 auto}
+  .field:has(#swap) > span{display:none}
+  .sectionpicker{flex-basis:100%;min-width:0}
 }
 
-/* ---------- standalone page ---------- */
-.unofficial-banner{margin:1rem 0 .5rem;padding:.75rem 1rem;background:#fff8e8;border:1px solid #e6d19a;border-radius:6px;color:#3a2a00;font-size:.92rem;line-height:1.45}
-.unofficial-banner p{margin:0}
-.back{margin:.25rem 0 0;font-size:.88rem}
-.back a{color:var(--purple);text-decoration:none}
-
 /* ---------- embed mode (schema maps side panel) ---------- */
-html.embed .unofficial-banner,html.embed .back,html.embed .doc-head,html.embed footer.site{display:none}
+html.embed .bf-skip,html.embed .bf-notice,html.embed .bf-nav,html.embed .doc-head,html.embed .bf-footer{display:none}
 html.embed .controls{padding:10px 0}
 html.embed .ctlgrid{gap:8px 10px}
 html.embed .field{flex:0 0 auto}
 html.embed .field:has(#fromV),html.embed .field:has(#toV){flex:1 1 0}
 html.embed .field select{min-width:0;width:100%}
 html.embed .sectionpicker{flex:1 1 100%}
-html.embed .field:has(.seg) label{display:none}
+html.embed .field:has(.bf-seg) > span{display:none}
 html.embed .chk{padding-bottom:0;align-self:center}
-html.embed main{padding-top:0}
 html.embed .app-main{padding-top:14px}
 
-/* ---------- docs shell integration ---------- */
-.site-content.full .wrap{max-width:1440px; padding:0 24px;}
-.doc-head{padding:26px 0 0;}
-.doc-head .doc-eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.08em;
-  text-transform:uppercase;color:#9b2fd6;margin:0 0 6px;}
-.doc-head h1{font-size:1.9rem;font-weight:700;line-height:1.15;margin:0 0 8px;}
-.doc-head .doc-lede{font-size:1.02rem;color:var(--text-muted);margin:0 0 20px;max-width:70ch;}
-footer.site{margin-top:40px;}
+/* ---------- page head ---------- */
+.doc-head{padding:36px 0 0}
+.doc-head .bf-doc__head{margin-bottom:0;border-bottom:0;padding-bottom:24px}
+.app-main{padding-top:24px}
 </style>
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="../design/bf.css">
+<script src="../design/bf.js" defer></script>
 </head>
 <body>
-<main class="site-content full">
-<div class="wrap">
-<aside class="unofficial-banner" role="note">
-  <p><strong>Unofficial community project.</strong> Prepared by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification is always authoritative.</p>
+<a class="bf-skip" href="#main">Skip to content</a>
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a tool and the specification disagree, the specification is right. <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
 </aside>
-<p class="back"><a href="../index.html">&larr; All FOCUS tools</a> &middot; <a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></p>
-</div>
+<header class="bf-nav bf-nav--compact">
+  <nav class="bf-wrap bf-nav__in" aria-label="Main">
+    <a class="bf-wordmark" href="../">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
+      <span class="bf-wordmark__name">focus-tools</span> <span>unofficial</span>
+    </a>
+    <span class="bf-nav__title">Spec compare</span>
+    <ul class="bf-nav__links">
+      <li class="bf-keep"><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li>
+      <li><a href="../spec-compare/focus-spec-compare.html" aria-current="page">Spec compare</a></li>
+      <li><a href="../column-graph/focus-column-graph.html">Column graph</a></li>
+      <li><a href="../reference-architectures/focus-reference-architectures.html">Architectures</a></li>
+      <li class="bf-keep"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
 
+<main id="main" class="site-content full bf-light">
 
 <div class="doc-head">
   <div class="wrap">
-    <p class="doc-eyebrow">FOCUS tools <span style="opacity:.45;margin:0 7px;">/</span> Spec Compare</p>
-    <h1>FOCUSed Spec Compare</h1>
-    <p class="doc-lede">See exactly what changed in the FinOps Open Cost and Usage Specification
-    between any two published versions.</p>
+    <header class="bf-doc__head">
+      <nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="../">FOCUS tools</a></li><li aria-current="page">Spec compare</li></ol></nav>
+      <h1 class="bf-doc__title">FOCUSed Spec Compare</h1>
+      <p class="bf-lede">See exactly what changed in the FinOps Open Cost and Usage Specification
+      between any two published versions.</p>
+    </header>
   </div>
 </div>
 
-<div class="controls">
+<div class="controls" role="toolbar" aria-label="Comparison options">
   <div class="wrap ctlgrid">
-    <div class="field">
+    <div class="field bf-field">
       <label for="fromV">From</label>
-      <select id="fromV"></select>
+      <select class="bf-select" id="fromV"></select>
     </div>
-    <div class="field">
-      <label>&nbsp;</label>
+    <div class="field bf-field">
+      <span aria-hidden="true">&nbsp;</span>
       <button class="btn icon" id="swap" title="Swap versions" aria-label="Swap versions">⇄</button>
     </div>
-    <div class="field">
+    <div class="field bf-field">
       <label for="toV">To</label>
-      <select id="toV"></select>
+      <select class="bf-select" id="toV"></select>
     </div>
-    <div class="field sectionpicker">
+    <div class="field bf-field sectionpicker">
       <label for="sec">Section</label>
-      <select id="sec"></select>
+      <select class="bf-select" id="sec"></select>
     </div>
-    <div class="field">
-      <label>View</label>
-      <div class="seg" role="group" aria-label="Diff view mode">
+    <div class="field bf-field">
+      <span id="viewLbl">View</span>
+      <div class="bf-seg" role="group" aria-labelledby="viewLbl">
         <button id="vSplit" aria-pressed="true">Side&#8209;by&#8209;side</button>
         <button id="vUni" aria-pressed="false">Unified</button>
       </div>
@@ -264,6 +238,7 @@ footer.site{margin-top:40px;}
 </div>
 
 <div class="wrap app-main">
+  <noscript><div class="notice"><b>This tool needs JavaScript.</b> It fetches the specification from focus.finops.org and computes the diff in your browser. You can read every version directly at <a href="https://focus.finops.org/docs/specification/">focus.finops.org/docs/specification</a>.</div></noscript>
   <div id="boot" class="loading"><div class="spinner"></div><div>Loading FOCUS specification versions…</div></div>
   <div id="app" class="hidden">
     <div id="summary"></div>
@@ -273,15 +248,21 @@ footer.site{margin-top:40px;}
   <div id="error" class="hidden"></div>
 </div>
 
-<footer class="site">
-  <div class="wrap">
-    <p>Content is fetched live from the FOCUS WordPress REST API at <span class="mono">focus.finops.org</span>; this page renders a diff and is not itself normative. The published specification is always authoritative.</p>
-    <p>FOCUS™ is a Joint Development Foundation Specification Project, supported by — but not owned or controlled by — the FinOps Foundation, a project of the Linux Foundation. Specification content is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</p>
-    <p>Unofficial community project. Found something wrong? Open an issue or pull request in <a href="https://github.com/beau-finopsorg/focus-tools">the focus-tools repository</a>.</p>
+</main>
+
+<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p class="sc-source">Content is fetched live from the FOCUS WordPress REST API at <span class="mono">focus.finops.org</span>; this page renders a diff and is not itself normative. Specification content is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</p>
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+    <div class="bf-footer__row">
+      <a href="../">All FOCUS tools</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools">Source and issues</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
+    </div>
   </div>
 </footer>
-
-</main>
 
 <script>
 "use strict";
@@ -625,8 +606,8 @@ function wordDiff(aText, bText){
   let left = "", right = "";
   ops.forEach(o => {
     if(o.op === "="){ left += esc(o.a); right += esc(o.b); }
-    else if(o.op === "-"){ if(o.a.trim()) left += "<del>" + esc(o.a) + "</del>"; else left += esc(o.a); }
-    else if(o.op === "+"){ if(o.b.trim()) right += "<ins>" + esc(o.b) + "</ins>"; else right += esc(o.b); }
+    else if(o.op === "-"){ if(o.a.trim()) left += "<del class=\"bf-diff-del\">" + esc(o.a) + "</del>"; else left += esc(o.a); }
+    else if(o.op === "+"){ if(o.b.trim()) right += "<ins class=\"bf-diff-add\">" + esc(o.b) + "</ins>"; else right += esc(o.b); }
   });
   return { left, right };
 }

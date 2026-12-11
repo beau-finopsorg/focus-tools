@@ -5,118 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOCUS Dataset Architecture (1.4 to 1.5) | Unofficial community tool</title>
 <meta name="description" content="Unofficial diagram of the datasets in FOCUS 1.4 and 1.5, with column counts per dataset and what changed.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap">
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: #2B3F50;
-    background: #fff;
-    line-height: 1.5;
-  }
-  a { color: #bd3bfd; text-underline-offset: 2px; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+  /* Page-specific: chrome, type, and tokens come from ../design/bf.css.
+     Dataset colors, in fixed order: Cost and Usage --bf-cat-1, Contract Commitment --bf-cat-3,
+     Invoice Detail --bf-cat-2, Billing Period --bf-cat-4, SKU Price --bf-cat-5. */
+  .da { padding: 40px var(--bf-gutter) 72px; max-width: calc(1100px + 2 * var(--bf-gutter)); margin: 0 auto; }
+  .da .bf-doc__head { margin-bottom: 32px; }
 
-  /* ── Standalone page ────────────────────────────────────── */
-  .unofficial-banner {
-    margin: 1rem 0 .5rem;
-    padding: .75rem 1rem;
-    background: #fff8e8;
-    border: 1px solid #e6d19a;
-    border-radius: 6px;
-    color: #3a2a00;
-    font-size: .92rem;
-    line-height: 1.45;
-  }
-  .unofficial-banner p { margin: 0; }
-  .back { margin: .25rem 0 0; font-size: .88rem; }
-  .back a { text-decoration: none; }
-  h1 { font-size: 1.6rem; margin: 1.25rem 0 .25rem; }
-  .lede { color: #5b6b78; margin: 0 0 1.5rem; }
-
-  /* ── Diagram ────────────────────────────────────────────── */
+  /* Diagram */
   .fd-row { display: flex; align-items: stretch; width: 100%; }
   .fd-block { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
   .fd-block-old { flex: 0 0 24%; }
   .fd-block-new { flex: 1; }
-  .fd-ver-label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .4px;
-    text-transform: uppercase;
-    text-align: center;
-  }
-  .fd-block-old .fd-ver-label { color: #6B7D8D; }
-  .fd-panel { display: flex; flex: 1; gap: 6px; border-radius: 8px; padding: 6px; }
-  .fd-block-old .fd-panel { flex-direction: column; background: #F5F7FA; border: 1px solid #E2E8F0; }
-  .fd-block-new .fd-panel { background: #EBF8F2; border: 1.5px solid #A8DBC0; }
+  .fd-ver-label { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: center; color: var(--bf-fg-2); }
+  .fd-panel { display: flex; flex: 1; gap: 6px; border-radius: var(--bf-r-sm); padding: 6px; }
+  .fd-block-old .fd-panel { flex-direction: column; background: var(--bf-mist); box-shadow: inset 0 0 0 1px var(--bf-line); }
+  .fd-block-new .fd-panel { background: var(--bf-code-bg); box-shadow: inset 0 0 0 1px var(--bf-line); }
 
-  .fd-ds {
-    flex: 1;
-    min-width: 0;
-    border-radius: 5px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid #E2E8F0;
-    background: #fff;
-  }
-  .fd-ds-hdr { padding: 8px 10px 6px; flex-shrink: 0; }
-  .fd-ds-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
-  .fd-ds-badge { font-size: 11px; font-style: italic; margin-top: 3px; line-height: 1.2; }
-  .fd-ds-body { padding: 8px 10px; font-size: 12px; color: #5b6b78; line-height: 1.5; flex: 1; overflow-wrap: anywhere; }
+  .fd-ds { flex: 1; min-width: 0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background: var(--bf-card); box-shadow: inset 0 0 0 1px var(--bf-line); }
+  .fd-ds-hdr { padding: 8px 10px 6px; flex-shrink: 0; background: var(--bf-c); color: var(--bf-black); }
+  .fd-ds-name { font-size: .8125rem; font-weight: 700; line-height: 1.25; }
+  .fd-ds-badge { font-size: .6875rem; margin-top: 3px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .fd-ds-body { padding: 8px 10px; font-size: .75rem; color: var(--bf-fg-2); line-height: 1.5; flex: 1; overflow-wrap: anywhere; }
   .fd-block-old .fd-ds-body { display: none; }
 
-  /* 1.4 (muted) */
-  .ds-old { background: #8496A8; border-color: #8496A8; justify-content: center; }
-  .ds-old .fd-ds-hdr   { background: #8496A8; }
-  .ds-old .fd-ds-name  { color: #fff; }
-  .ds-old .fd-ds-badge { color: #E4ECF3; }
+  /* 1.4 is muted; 1.5 takes the dataset colors. Text on a mark color is ink (4.5:1 or better). */
+  .ds-old { justify-content: center; }
+  .ds-old .fd-ds-hdr { background: var(--bf-neutral-bg); color: var(--bf-fg); }
+  .ds-cu { --bf-c: var(--bf-cat-1); }
+  .ds-cc { --bf-c: var(--bf-cat-3); }
+  .ds-id { --bf-c: var(--bf-cat-2); }
+  .ds-bp { --bf-c: var(--bf-cat-4); }
+  .ds-sp { --bf-c: var(--bf-cat-5); box-shadow: none; border: 1.5px dashed var(--bf-cat-5); }
 
-  /* 1.5 */
-  .ds-cu .fd-ds-hdr   { background: #2B3F50; }
-  .ds-cu .fd-ds-name  { color: #fff; }
-  .ds-cu .fd-ds-badge { color: #B5C8DA; }
-  .ds-cc .fd-ds-hdr   { background: #3C5468; }
-  .ds-cc .fd-ds-name  { color: #fff; }
-  .ds-cc .fd-ds-badge { color: #C4D3E0; }
-  .ds-id .fd-ds-hdr   { background: #00D47E; }
-  .ds-id .fd-ds-name  { color: #0A2A1A; }
-  .ds-id .fd-ds-badge { color: #0A2A1A; }
-  .ds-bp .fd-ds-hdr   { background: #00B368; }
-  .ds-bp .fd-ds-name  { color: #0A2A1A; }
-  .ds-bp .fd-ds-badge { color: #0A2A1A; }
-  .ds-sp .fd-ds-hdr   { background: #bd3bfd; }
-  .ds-sp .fd-ds-name  { color: #fff; }
-  .ds-sp .fd-ds-badge { color: #fff; }
-  .ds-sp { border: 1.5px dashed #bd3bfd; }
+  .fd-arrow { flex: 0 0 8%; min-width: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 24px 4px 0; }
+  .fd-arrow-lbl { font-size: .6875rem; font-weight: 700; text-align: center; line-height: 1.25; color: var(--bf-fg-2); }
+  .fd-arrow-glyph { font-size: 28px; font-weight: 700; color: var(--bf-accent-fg); line-height: 1; }
 
-  .fd-arrow {
-    flex: 0 0 8%;
-    min-width: 60px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 24px 4px 0;
-  }
-  .fd-arrow-lbl { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.25; }
-  .fd-arrow-glyph { font-size: 28px; font-weight: 700; color: #00B368; line-height: 1; }
-
-  .notes { margin: 1.75rem 0 0; font-size: .92rem; }
-  .notes li { margin: .3rem 0; }
-  footer {
-    border-top: 1px solid #d9dee3;
-    margin: 2.5rem 0 2rem;
-    padding-top: 1rem;
-    font-size: .88rem;
-    color: #5b6b78;
-  }
-  footer p { margin: .35rem 0; }
+  .notes { margin: 1.75rem 0 0; padding-left: 1.2em; font-size: .9375rem; color: var(--bf-fg-2); max-width: var(--bf-text); }
+  .notes li { margin: .4rem 0; }
+  .notes a { color: var(--bf-accent-fg); }
 
   @media (max-width: 760px) {
     .fd-row { flex-direction: column; gap: 14px; }
@@ -129,18 +57,41 @@
     .fd-block-new .fd-ds { flex: 1 1 calc(50% - 6px); min-width: 140px; }
   }
 </style>
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="../design/bf.css">
+<script src="../design/bf.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-
-<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice">
-  <p><strong>Unofficial community project.</strong> Prepared by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification is always authoritative.</p>
+<a class="bf-skip" href="#main">Skip to content</a>
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a tool and the specification disagree, the specification is right. <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
 </aside>
-<p class="back"><a href="../index.html">&larr; All FOCUS tools</a> &middot; <a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></p>
+<header class="bf-nav bf-nav--compact">
+  <nav class="bf-wrap bf-nav__in" aria-label="Main">
+    <a class="bf-wordmark" href="../">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
+      <span class="bf-wordmark__name">focus-tools</span> <span>unofficial</span>
+    </a>
+    <span class="bf-nav__title">Dataset architecture</span>
+    <ul class="bf-nav__links">
+      <li class="bf-keep"><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li>
+      <li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li>
+      <li><a href="../column-graph/focus-column-graph.html">Column graph</a></li>
+      <li><a href="../reference-architectures/focus-reference-architectures.html">Architectures</a></li>
+      <li class="bf-keep"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
 
-<main>
-  <h1>FOCUS dataset architecture</h1>
-  <p class="lede">The datasets FOCUS defines in 1.4 and 1.5, with the number of columns each one defines.</p>
+<main id="main" class="bf-light">
+<div class="da">
+  <header class="bf-doc__head">
+    <nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="../">FOCUS tools</a></li><li aria-current="page">Dataset architecture</li></ol></nav>
+    <h1 class="bf-doc__title">FOCUS dataset architecture</h1>
+    <p class="bf-lede">The datasets FOCUS defines in 1.4 and 1.5, with the number of columns each one defines.</p>
+  </header>
 
   <div class="fd-row" role="img" aria-label="FOCUS 1.4 defines four datasets with 123 columns. FOCUS 1.5 defines five datasets with 150 columns: Cost and Usage grows from 65 to 69 columns, Contract Commitment, Invoice Detail and Billing Period are unchanged, and SKU Price is new as a preview with 23 columns.">
 
@@ -193,12 +144,22 @@
     <li>SKU Price joins to Cost and Usage through SKU Price ID plus service provider, effective period, contract, pricing currency, and unit price type. See the <a href="https://focus.finops.org/docs/specification/v1-5/datasets/sku-price/">SKU Price dataset</a> in the specification.</li>
     <li>Sources: the <a href="https://focus.finops.org/docs/specification/v1-4/">FOCUS 1.4</a> and <a href="https://focus.finops.org/docs/specification/v1-5/">FOCUS 1.5</a> specifications.</li>
   </ul>
+</div>
 </main>
 
-<footer>
-  <p>Unofficial community project. Found something wrong? Open an issue or pull request in <a href="https://github.com/beau-finopsorg/focus-tools">the focus-tools repository</a>.</p>
+<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p>Found something wrong? Open an issue or pull request in <a href="https://github.com/beau-finopsorg/focus-tools">the focus-tools repository</a>.</p>
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+    <div class="bf-footer__row">
+      <a href="../">All FOCUS tools</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools">Source and issues</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
+    </div>
+  </div>
 </footer>
 
-</div>
 </body>
 </html>
