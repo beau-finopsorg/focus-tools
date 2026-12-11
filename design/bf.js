@@ -1,4 +1,5 @@
 /* bf.js: beau-finopsorg design system motion, v1.0. No dependencies.
+   Vendored copy; the source is beau-finopsorg/bf-design-system. Change it there first.
    Load with <script src="bf.js" defer></script>. Every effect is opt-in by
    attribute and leaves a still, readable page under reduced motion or no JS.
 
