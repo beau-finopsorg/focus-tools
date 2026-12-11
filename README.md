@@ -10,22 +10,22 @@ These tools are a personal and community project by Beau Nelford, FOCUS Technica
 
 The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, and the reference architectures, with the unofficial banner on the landing page.
 
-Version 1.5 is a Candidate Release, pending ratification on Dec 3, 2026, and may change. It has no standalone PDF; use the 1.5 tab in the interactive map.
+Version 1.5 was ratified on December 3, 2026.
 
 The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no build step: `index.html` is the landing page, and changes pushed to `main` go live as they are.
 
 ## What is here
 
-- [Schema maps](schema-maps/FOCUS_Schema_Maps.html): interactive HTML, plus PDFs for specification versions 1.0 through 1.4. The 1.5 sheet is a candidate / pre-release and may change.
+- [Schema maps](schema-maps/FOCUS_Schema_Maps.html): interactive HTML, plus PDFs for specification versions 1.0 through 1.5.
 - [Reference architectures](reference-architectures/focus-reference-architectures.html).
-- [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org, so it covers published versions only (1.0 through 1.4, not the 1.5 candidate).
+- [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org, so it covers published versions only (1.0 through 1.4; the pages it reads do not include 1.5 yet).
 - Later, possibly a column graph.
 
 If a tool and the specification disagree, the specification wins.
 
 ## Pre-release material
 
-A schema map for specification version 1.5, if included, is a candidate / pre-release. It is marked that way on the page and in the file name. It may change and is not final.
+A schema map for a specification version that is not yet released is a candidate / pre-release. It is marked that way on the page and in the file name. It may change and is not final.
 
 ## Report a tool bug
 
