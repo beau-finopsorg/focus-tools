@@ -59,11 +59,22 @@
   --bf-r: 18px;
   --bf-r-lg: 28px;
   --bf-nav-h: 52px;
+
+  /* Stacking scale (v1.1). Page-owned layers should use these, not raw numbers. */
+  --bf-z-sticky: 10;   /* sticky table headers and columns inside content */
+  --bf-z-nav: 50;
+  --bf-z-notice: 60;
+  --bf-z-scrim: 65;
+  --bf-z-drawer: 70;
+  --bf-z-tooltip: 80;
+  --bf-z-skip: 100;
   --bf-ease: cubic-bezier(.2, .7, .1, 1);
 }
 
-/* Section themes. Every section sets one; components read these, not raw colors. */
-.bf-dark, .bf-light, .bf-alt {
+/* Section themes. Every section sets one; components read these, not raw colors.
+   :root carries the light set too (v1.1), so elements outside any section, such as
+   JS-appended tooltips and panels, and getComputedStyle(document.documentElement), can read them. */
+:root, .bf-dark, .bf-light, .bf-alt {
   --bf-bg: var(--bf-paper);
   --bf-fg: var(--bf-ink);
   --bf-fg-2: var(--bf-ink-2);
@@ -82,9 +93,8 @@
   --bf-code-bg: #f0f0ec;
   --bf-ctl-bg: #fff;
   --bf-ctl-on: var(--bf-moss);
-  background: var(--bf-bg);
-  color: var(--bf-fg);
 }
+.bf-dark, .bf-light, .bf-alt { background: var(--bf-bg); color: var(--bf-fg); }
 .bf-alt { --bf-bg: var(--bf-mist); }
 .bf-dark {
   --bf-bg: var(--bf-black);
@@ -127,7 +137,7 @@ a:hover { text-decoration-thickness: 2px; }
 .bf-light :focus-visible, .bf-alt :focus-visible { outline-color: var(--bf-moss); }
 code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 .bf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.bf-skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: var(--bf-r-sm); background: var(--bf-signal); color: var(--bf-black); font-weight: 600; }
+.bf-skip { position: absolute; left: 12px; top: -60px; z-index: var(--bf-z-skip); padding: 10px 14px; border-radius: var(--bf-r-sm); background: var(--bf-signal); color: var(--bf-black); font-weight: 600; }
 .bf-skip:focus { top: 12px; }
 
 /* ----------------------------------------------------------------- layout */
@@ -164,7 +174,7 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 /* ---------------------------------------------------------------- notice */
 /* Required on every page: the unofficial-project notice. */
 .bf-notice {
-  position: relative; z-index: 60;
+  position: relative; z-index: var(--bf-z-notice);
   padding: 9px var(--bf-gutter);
   background: var(--bf-night);
   color: var(--bf-snow-2);
@@ -175,27 +185,45 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 .bf-notice a { color: var(--bf-signal); }
 
 /* ------------------------------------------------------------------- nav */
+/* The nav is always dark chrome. Its background is opaque so it reads the same
+   over any body or section theme (v1.1; v1.0 was translucent and turned grey on light pages). */
 .bf-nav {
-  position: sticky; top: 0; z-index: 50;
+  position: sticky; top: 0; z-index: var(--bf-z-nav);
   height: var(--bf-nav-h);
-  background: rgba(10, 10, 11, .72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  background: var(--bf-black);
+  color: var(--bf-snow);
+  color-scheme: dark;
   border-bottom: 1px solid transparent;
-  transition: border-color .3s, background .3s;
+  transition: border-color .3s;
 }
-.bf-nav.is-scrolled { border-bottom-color: rgba(255, 255, 255, .1); background: rgba(10, 10, 11, .82); }
+.bf-nav.is-scrolled { border-bottom-color: rgba(255, 255, 255, .1); }
 .bf-nav__in { display: flex; align-items: center; gap: 28px; height: 100%; }
-.bf-nav__links { display: flex; gap: 26px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.bf-nav__links { display: flex; flex: 0 10 auto; gap: 26px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.bf-nav__links li { flex: none; }
 .bf-nav__links a { color: var(--bf-snow-2); text-decoration: none; font-size: .8125rem; transition: color .2s; }
 .bf-nav__links a:hover, .bf-nav__links a[aria-current] { color: var(--bf-snow); }
-.bf-wordmark { display: inline-flex; align-items: center; gap: 9px; color: var(--bf-snow); text-decoration: none; font-weight: 600; font-size: .9375rem; letter-spacing: -.02em; white-space: nowrap; }
+.bf-wordmark { display: inline-flex; align-items: center; gap: 9px; min-width: 0; flex: none; color: var(--bf-snow); text-decoration: none; font-weight: 600; font-size: .9375rem; letter-spacing: -.02em; white-space: nowrap; }
+/* Optional: wrap the repo name in .bf-wordmark__name so it can truncate with an ellipsis. */
+.bf-wordmark:has(.bf-wordmark__name) { flex: 0 1 auto; }
+.bf-wordmark__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bf-wordmark svg { width: 22px; height: 22px; flex: none; }
 .bf-wordmark span { color: var(--bf-snow-2); font-weight: 500; }
+.bf-wordmark span.bf-wordmark__name { color: inherit; font-weight: inherit; }
 @media (max-width: 760px) {
   .bf-nav__in { gap: 16px; }
-  .bf-nav__links { gap: 16px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .bf-nav__links { gap: 16px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .bf-nav__links::-webkit-scrollbar { display: none; }
   .bf-nav__links li:not(.bf-keep) { display: none; }
+  /* bf.js adds .is-overflowing only when the links do not fit; no fade otherwise. */
+  .bf-nav__links.is-overflowing { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+}
+/* Phones: one kept link. Only the first li.bf-keep stays visible, and the wordmark tightens. */
+@media (max-width: 480px) {
+  .bf-nav__in { gap: 12px; }
+  .bf-nav__links li.bf-keep ~ li.bf-keep { display: none; }
+  .bf-nav__links { flex-shrink: 0; }  /* the one kept link stays whole; a .bf-wordmark__name truncates instead */
+  .bf-wordmark { gap: 7px; font-size: .875rem; }
+  .bf-wordmark svg { width: 20px; height: 20px; }
 }
 
 /* --------------------------------------------------------------- buttons */
@@ -297,7 +325,7 @@ a.bf-chip:hover { box-shadow: inset 0 0 0 1px var(--bf-fg-2); text-decoration: n
 .bf-badge { flex: none; display: inline-block; padding: 4px 10px; border-radius: 980px; background: var(--bf-signal); color: var(--bf-black); font-size: .75rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
 
 /* ------------------------------------------------------------- card list */
-.bf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.bf-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .bf-card {
   display: flex; flex-direction: column; gap: 4px; height: 100%;
   padding: 20px 22px; border-radius: var(--bf-r);
@@ -389,7 +417,10 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 .bf-meta dd { margin: 2px 0 0; font-weight: 600; color: var(--bf-fg); font-variant-numeric: tabular-nums; }
 
 /* Prose: long-form typography. Works on all three themes. */
-.bf-prose { font-size: 1.0625rem; line-height: 1.65; color: var(--bf-fg); letter-spacing: -.005em; }
+.bf-prose { font-size: 1.0625rem; line-height: 1.65; color: var(--bf-fg); letter-spacing: -.005em; overflow-wrap: break-word; }
+/* Bare URLs and long identifiers break anywhere rather than widen the page. */
+.bf-prose :where(a, code, .bf-mono) { overflow-wrap: anywhere; }
+.bf-prose :where(pre) code { overflow-wrap: normal; }
 .bf-prose > :first-child { margin-top: 0; }
 .bf-prose :where(p, ul, ol, dl, blockquote, pre, figure, table, .bf-table-wrap, .bf-callout, .bf-panel, .bf-kpis, .bf-steps, .bf-split) { margin: 0 0 1.25em; }
 .bf-prose :where(h2, h3, h4) { color: var(--bf-fg); font-weight: 700; text-wrap: balance; scroll-margin-top: calc(var(--bf-nav-h) + 20px); }
@@ -439,7 +470,10 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 .bf-callout__title { display: block; margin-bottom: .3em; color: var(--bf-c-fg, var(--bf-fg)); font-weight: 700; }
 
 /* Status chips and badges, mapped to ok / warn / bad / info / neutral. */
-.bf-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 980px; background: var(--bf-st-bg, var(--bf-neutral-bg)); color: var(--bf-st-fg, var(--bf-neutral-fg)); font-size: .8125rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.bf-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 980px; background: var(--bf-st-bg, var(--bf-neutral-bg)); color: var(--bf-st-fg, var(--bf-neutral-fg)); font-size: .8125rem; font-weight: 600; line-height: 1.3; white-space: nowrap; max-width: 100%; }
+/* Wrapping variant for narrow cards and cells: text breaks onto more lines, corners soften. */
+.bf-status--wrap { white-space: normal; overflow-wrap: anywhere; border-radius: 10px; align-items: flex-start; text-align: left; }
+.bf-status--wrap.bf-status--dot::before { margin-top: .38em; flex: none; }
 .bf-status--dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .bf-status--ok, .bf-badge--ok { --bf-st-fg: var(--bf-ok-fg); --bf-st-bg: var(--bf-ok-bg); }
 .bf-status--warn, .bf-badge--warn { --bf-st-fg: var(--bf-warn-fg); --bf-st-bg: var(--bf-warn-bg); }
@@ -522,8 +556,12 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 .bf-table thead th { background: var(--bf-card); font-size: .8125rem; font-weight: 650; color: var(--bf-fg-2); white-space: nowrap; }
 .bf-table tbody tr:last-child > * { border-bottom: 0; }
 .bf-table tbody tr:hover > * { background: var(--bf-code-bg); }
-.bf-table--sticky thead th { position: sticky; top: 0; z-index: 1; box-shadow: inset 0 -1px 0 var(--bf-line); }
-.bf-table--zebra tbody tr:nth-child(even) > * { background: color-mix(in srgb, var(--bf-code-bg) 55%, transparent); }
+.bf-table--sticky thead th { position: sticky; top: 0; z-index: var(--bf-z-sticky); box-shadow: inset 0 -1px 0 var(--bf-line); }
+/* Sticky first column: row labels stay visible while a wide table scrolls sideways. */
+.bf-table--sticky-col :where(th, td):first-child { position: sticky; left: 0; z-index: calc(var(--bf-z-sticky) - 1); background: var(--bf-card); box-shadow: inset -1px 0 0 var(--bf-line); }
+.bf-table--sticky-col tbody tr:hover > :first-child { background: var(--bf-code-bg); }
+.bf-table--sticky.bf-table--sticky-col thead th:first-child { z-index: calc(var(--bf-z-sticky) + 1); box-shadow: inset -1px -1px 0 var(--bf-line); }
+.bf-table--zebra tbody tr:nth-child(even) > * { background: color-mix(in srgb, var(--bf-code-bg) 55%, var(--bf-card)); }
 .bf-table--compact { font-size: .8125rem; }
 .bf-table--compact :where(th, td) { padding: 5px 10px; }
 .bf-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -549,12 +587,68 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 
 /* Drawer: a detail panel from the right. Toggle .is-open, or let bf.js do it with
    [data-bf-drawer-open="id"] and [data-bf-drawer-close]. */
-.bf-drawer { position: fixed; z-index: 70; top: 0; right: 0; bottom: 0; width: min(440px, 92vw); display: flex; flex-direction: column; background: var(--bf-bg); color: var(--bf-fg); box-shadow: -1px 0 0 var(--bf-line), -30px 0 80px -30px rgba(0, 0, 0, .45); transform: translateX(105%); visibility: hidden; transition: transform .35s var(--bf-ease), visibility 0s .35s; }
+.bf-drawer { position: fixed; z-index: var(--bf-z-drawer); top: 0; right: 0; bottom: 0; width: min(440px, 92vw); display: flex; flex-direction: column; background: var(--bf-bg); color: var(--bf-fg); box-shadow: -1px 0 0 var(--bf-line), -30px 0 80px -30px rgba(0, 0, 0, .45); transform: translateX(105%); visibility: hidden; transition: transform .35s var(--bf-ease), visibility 0s .35s; }
 .bf-drawer.is-open { transform: none; visibility: visible; transition: transform .35s var(--bf-ease); }
 .bf-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--bf-line); }
 .bf-drawer__body { flex: 1; overflow-y: auto; padding: 18px; }
-.bf-scrim { position: fixed; inset: 0; z-index: 65; background: rgba(10, 10, 11, .45); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.bf-scrim { position: fixed; inset: 0; z-index: var(--bf-z-scrim); background: rgba(10, 10, 11, .45); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .bf-scrim.is-open { opacity: 1; visibility: visible; transition: opacity .3s; }
+
+/* Full-viewport tool: the tool fills the screen under the sticky nav and scrolls
+   inside its panes. The notice scrolls away above it and the required footer
+   follows below it, reached by scrolling the page. Under 960px it returns to normal flow. */
+@media (min-width: 960px) {
+  .bf-tool--fill { height: calc(100svh - var(--bf-nav-h)); min-height: 480px; grid-template-rows: auto minmax(0, 1fr); }
+  .bf-tool--fill:not(:has(> .bf-tool__side)) { grid-template-areas: "bar" "main"; }
+  .bf-tool--fill > .bf-tool__main { overflow: auto; }
+  .bf-tool--fill > .bf-tool__side { position: static; max-height: none; overflow: auto; }
+}
+
+/* Switch: a native checkbox styled as a toggle. Use role="switch" on the input. */
+.bf-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; color: var(--bf-fg); font-size: .9375rem; }
+.bf-switch input {
+  -webkit-appearance: none; appearance: none; flex: none; position: relative;
+  width: 40px; height: 24px; margin: 0; border-radius: 980px; cursor: pointer;
+  background: var(--bf-neutral-bg); box-shadow: inset 0 0 0 1.5px var(--bf-fg-2);
+  transition: background .2s, box-shadow .2s;
+}
+.bf-switch input::before {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--bf-fg-2); transition: transform .2s var(--bf-ease), background .2s;
+}
+.bf-switch input:checked { background: var(--bf-ctl-on); box-shadow: inset 0 0 0 1.5px var(--bf-ctl-on); }
+.bf-switch input:checked::before { transform: translateX(16px); background: var(--bf-btn-fg); }
+.bf-switch input:focus-visible { outline: 2px solid var(--bf-accent-fg); outline-offset: 3px; }
+.bf-switch input:disabled { opacity: .45; cursor: not-allowed; }
+.bf-switch input:disabled + * { opacity: .6; }
+@media (forced-colors: active) { .bf-switch input { -webkit-appearance: auto; appearance: auto; width: auto; height: auto; } .bf-switch input::before { display: none; } }
+
+/* Tooltip: CSS-first. The page sets left and top (fixed or absolute) and toggles .is-open
+   (or wraps a trigger and tip in .bf-tip for hover and focus). Hidden tooltips are
+   display: none, so they never cause overflow. On phones it pins to the screen margins. */
+.bf-tooltip {
+  --bf-fg: var(--bf-snow); --bf-fg-2: var(--bf-snow-2); --bf-line: rgba(255, 255, 255, .14);
+  --bf-accent-fg: var(--bf-signal); --bf-code-bg: #2a2b30;
+  display: none; position: absolute; z-index: var(--bf-z-tooltip);
+  max-width: min(320px, calc(100vw - 2 * var(--bf-gutter)));
+  padding: 10px 12px; border-radius: var(--bf-r-sm);
+  background: var(--bf-graphite); color: var(--bf-snow);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 16px 40px -12px rgba(0, 0, 0, .5);
+  font-size: .8125rem; line-height: 1.45; text-align: left; overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.bf-tooltip.is-open { display: block; }
+.bf-tooltip--interactive { pointer-events: auto; }
+.bf-tip { position: relative; display: inline-block; }
+.bf-tip > .bf-tooltip { bottom: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; }
+.bf-tip:hover > .bf-tooltip, .bf-tip:focus-within > .bf-tooltip { display: block; }
+@media (max-width: 560px) {
+  .bf-tooltip.is-open, .bf-tip:hover > .bf-tooltip, .bf-tip:focus-within > .bf-tooltip {
+    position: fixed; left: var(--bf-gutter) !important; right: var(--bf-gutter) !important; top: auto !important;
+    bottom: calc(var(--bf-gutter) + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto; max-width: none; translate: none;
+  }
+}
 
 /* Categorical marks. .bf-cat-N sets --bf-c for fills, strokes, and borders. */
 .bf-cat-1 { --bf-c: var(--bf-cat-1); } .bf-cat-2 { --bf-c: var(--bf-cat-2); }
@@ -607,7 +701,7 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
   .bf-pan img, .bf-pan__track { transform: none; }
   .bf-progress { display: none; }
   .bf-sheen, .bf-cue::after { animation: none; }
-  .bf-drawer, .bf-scrim { transition: none !important; }
+  .bf-drawer, .bf-scrim, .bf-switch input, .bf-switch input::before { transition: none !important; }
 }
 
 @media print {

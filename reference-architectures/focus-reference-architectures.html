@@ -159,12 +159,12 @@
   .tag{font-size:10px;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--muted);border:1px solid var(--bd-08);font-weight:500}
   .tag.sel{background:var(--purple-tint);color:var(--purple);border-color:transparent}
 
-  .scrim{position:fixed;inset:0;background:rgba(20,25,30,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90}
+  .scrim{position:fixed;inset:0;background:rgba(20,25,30,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:var(--bf-z-scrim)}
   .scrim.open{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;right:0;height:100vh;width:480px;max-width:92vw;background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:100;overflow-y:auto}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:480px;max-width:92vw;background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:var(--bf-z-drawer);overflow-y:auto}
   .drawer:not(.open){box-shadow:none}
   .drawer.open{transform:translateX(0)}
-  .drawer .d-head{position:sticky;top:0;background:var(--dark);color:#fff;padding:20px 24px;z-index:2}
+  .drawer .d-head{position:sticky;top:0;background:var(--dark);color:#fff;padding:20px 24px;z-index:var(--bf-z-sticky)}
   .drawer .d-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.6);font-weight:600;display:flex;align-items:center;gap:8px}
   .drawer .d-eyebrow .sw{width:11px;height:11px;border-radius:3px}
   .drawer .d-title{font-size:20px;font-weight:700;margin:8px 0 0;line-height:1.25}
@@ -215,7 +215,7 @@
   <nav class="bf-wrap bf-nav__in" aria-label="Main">
     <a class="bf-wordmark" href="../">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
-      focus-tools <span>unofficial</span>
+      <span class="bf-wordmark__name">focus-tools</span> <span>unofficial</span>
     </a>
     <span class="bf-nav__title">Reference architectures</span>
     <ul class="bf-nav__links">
@@ -223,7 +223,7 @@
       <li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li>
       <li><a href="../column-graph/focus-column-graph.html">Column graph</a></li>
       <li><a href="../reference-architectures/focus-reference-architectures.html" aria-current="page">Architectures</a></li>
-      <li><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
+      <li class="bf-keep"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
     </ul>
   </nav>
 </header>

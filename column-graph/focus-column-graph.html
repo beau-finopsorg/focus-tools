@@ -22,11 +22,11 @@
     --tx:var(--bf-snow); --tx2:var(--bf-snow-2); --tx3:var(--bf-snow-2);
     --sans:var(--bf-sans); --mono:var(--bf-mono);
   }
-  /* The app fills the viewport under the sticky nav; the page scrolls to the footer. */
+  /* .bf-tool--fill sizes the app to the viewport under the sticky nav; the page scrolls to the footer. */
   #app a{color:var(--purple);text-decoration:none}
   #app a:hover{text-decoration:underline}
 
-  #app{position:relative;height:calc(100svh - var(--bf-nav-h));min-height:520px;display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto 1fr;
+  #app{position:relative;display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto 1fr;
        grid-template-areas:"note note" "head head" "side main"}
   .scope-note{grid-area:note;margin:0;padding:8px 18px;background:var(--bf-warn-bg);color:var(--bf-fg);
               border-bottom:1px solid var(--line2);font-size:12.5px;line-height:1.45}
@@ -102,7 +102,7 @@
           border-left:1px solid var(--line2);transform:translateX(100%);transition:transform .22s ease;
           overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.35)}
   #detail.open{transform:translateX(0)}
-  #detail .dhead{padding:18px 18px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+  #detail .dhead{padding:18px 18px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:var(--bf-z-sticky)}
   #detail .dclose{position:absolute;top:14px;right:14px;color:var(--tx3);cursor:pointer;font-size:20px;line-height:1}
   #detail .dclose:hover{color:var(--tx)}
   #detail h2{margin:0 26px 4px 0;font-size:18px;font-weight:600}
@@ -136,7 +136,7 @@
 
   @media (max-width:1023px){
     #app{grid-template-columns:1fr;grid-template-areas:"note" "head" "main"}
-    #app > aside{position:absolute;z-index:20;left:0;top:0;bottom:0;width:280px;transform:translateX(-100%);transition:transform .2s}
+    #app > aside{position:absolute;z-index:var(--bf-z-drawer);left:0;top:0;bottom:0;width:280px;transform:translateX(-100%);transition:transform .2s}
     #app > aside.open{transform:translateX(0)}
     #app > header .searchwrap #search{width:150px}
     .sidetoggle{display:inline-flex!important}
@@ -157,7 +157,7 @@
   <nav class="bf-wrap bf-nav__in" aria-label="Main">
     <a class="bf-wordmark" href="../">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
-      focus-tools <span>unofficial</span>
+      <span class="bf-wordmark__name">focus-tools</span> <span>unofficial</span>
     </a>
     <span class="bf-nav__title">Column graph</span>
     <ul class="bf-nav__links">
@@ -165,11 +165,11 @@
       <li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li>
       <li><a href="../column-graph/focus-column-graph.html" aria-current="page">Column graph</a></li>
       <li><a href="../reference-architectures/focus-reference-architectures.html">Architectures</a></li>
-      <li><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
+      <li class="bf-keep"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
     </ul>
   </nav>
 </header>
-<div id="app" class="bf-dark">
+<div id="app" class="bf-dark bf-tool bf-tool--fill">
   <p class="scope-note" role="note"><strong>Covers FOCUS 1.0 through 1.4.</strong> It does not yet include 1.5, which adds AllocatedServiceName, CredentialId, PrincipalId, and RequesterDetails to Cost and Usage and the SKU Price dataset as a preview. The <a href="https://focus.finops.org">published specification</a> is always authoritative.</p>
   <header>
     <button class="sidetoggle" id="sidetoggle" title="Filters">☰</button>

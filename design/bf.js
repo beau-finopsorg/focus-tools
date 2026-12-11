@@ -9,6 +9,7 @@
    [data-bf-pan]          inside a pin; writes --bf-pan-max so its image slides fully across
    canvas[data-bf-field]  hero field of drifting words (data-words="A,B,C")
    .bf-nav                gains .is-scrolled once the page moves
+   .bf-nav__links         gains .is-overflowing only when its links do not fit (drives the fade)
 
    v1.1 doc and tool helpers (each optional; pages stay usable without JS):
    details.bf-sidenav     closed on screens under 1000px, opened again when wider
@@ -73,6 +74,16 @@
     measurePans(); update();
 
     docHelpers();
+
+    // Nav fade only when the links overflow.
+    var navLinks = [].slice.call(document.querySelectorAll('.bf-nav__links'));
+    function checkNav() { navLinks.forEach(function (ul) { ul.classList.toggle('is-overflowing', ul.scrollWidth > ul.clientWidth + 1); }); }
+    if (navLinks.length) {
+      checkNav();
+      window.addEventListener('resize', checkNav);
+      window.addEventListener('load', checkNav);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkNav);
+    }
 
     document.querySelectorAll('canvas[data-bf-field]').forEach(field);
   });
