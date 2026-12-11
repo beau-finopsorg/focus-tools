@@ -8,7 +8,7 @@ These tools are a personal and community project by Beau Nelford, FOCUS Technica
 
 ## Website
 
-The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, and the reference architectures, with the unofficial banner on the landing page.
+The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, the reference architectures, the dataset architecture, and the column graph, with the unofficial banner on the landing page.
 
 Version 1.5 was ratified on December 3, 2026.
 
@@ -19,7 +19,8 @@ The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no 
 - [Schema maps](schema-maps/FOCUS_Schema_Maps.html): interactive HTML, plus PDFs for specification versions 1.0 through 1.5.
 - [Reference architectures](reference-architectures/focus-reference-architectures.html).
 - [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org, so it covers published versions only (1.0 through 1.4; the pages it reads do not include 1.5 yet).
-- Later, possibly a column graph.
+- [Dataset architecture](dataset-architecture/focus-dataset-architecture.html): the datasets in 1.4 and 1.5, with column counts per dataset and what changed.
+- [Column graph](column-graph/focus-column-graph.html): interactive graph of the rules that connect columns, quoted from the specification. Covers 1.0 through 1.4; 1.5 is not included yet.
 
 If a tool and the specification disagree, the specification wins.
 
