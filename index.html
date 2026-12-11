@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOCUS tools | Unofficial community project</title>
-<meta name="description" content="Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, and reference architectures.">
+<meta name="description" content="Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a dataset architecture diagram, and a column graph.">
 <meta name="theme-color" content="#0a0a0b">
 <meta property="og:title" content="FOCUS tools (unofficial)">
 <meta property="og:description" content="Every column. Every version. At a glance. Unofficial community tools for the FinOps Open Cost and Usage Specification.">
@@ -47,7 +47,7 @@
       <li class="bf-keep"><a href="#maps">Schema maps</a></li>
       <li><a href="#compare">Spec compare</a></li>
       <li><a href="#architectures">Architectures</a></li>
-      <li><a href="#pdfs">PDFs</a></li>
+      <li><a href="#graph">Column graph</a></li>
       <li class="bf-keep"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
     </ul>
   </nav>
@@ -198,7 +198,44 @@
     </div>
   </section>
 
-  <section class="bf-alt bf-section--tight" aria-label="FOCUS 1.5 status">
+  <section class="bf-dark bf-section" id="graph" aria-labelledby="graph-title">
+    <div class="bf-wrap">
+      <div class="bf-center">
+        <span class="bf-eyebrow" data-bf-reveal>Column graph</span>
+        <h2 class="bf-h1" id="graph-title" data-bf-reveal>See how columns<br>depend on each other.</h2>
+        <p class="bf-lede" data-bf-reveal>An interactive graph of the rules that connect columns, each one quoted from the specification. Click a column to see every rule that touches it.</p>
+        <div class="bf-actions" data-bf-reveal>
+          <a class="bf-btn" href="column-graph/focus-column-graph.html">Open the column graph</a>
+        </div>
+      </div>
+      <div class="shot-compare bf-grow" data-bf-scrub>
+        <div class="bf-frame" style="background:#22303c">
+          <img src="assets/home/graph.webp" width="2695" height="2028" loading="lazy" alt="The column graph for FOCUS 1.4: columns as colored nodes by dataset, joined by lines for the rules that connect them.">
+        </div>
+      </div>
+      <p class="bf-caption">Covers 1.0 through 1.4. FOCUS 1.5 is not included yet.</p>
+    </div>
+  </section>
+
+  <section class="bf-alt bf-section" id="datasets" aria-labelledby="datasets-title">
+    <div class="bf-wrap">
+      <div class="bf-center">
+        <span class="bf-eyebrow" data-bf-reveal>Dataset architecture</span>
+        <h2 class="bf-h1" id="datasets-title" data-bf-reveal>Four datasets became five.</h2>
+        <p class="bf-lede" data-bf-reveal>How the datasets changed from 1.4 to 1.5, with the columns each one defines, including the new SKU Price preview.</p>
+        <div class="bf-actions" data-bf-reveal>
+          <a class="bf-btn" href="dataset-architecture/focus-dataset-architecture.html">Open the dataset architecture</a>
+        </div>
+      </div>
+      <div class="shot-ra" data-bf-reveal>
+        <div class="bf-frame">
+          <img src="assets/home/datasets.webp" width="2168" height="615" loading="lazy" alt="FOCUS 1.4 with four datasets and 123 columns beside FOCUS 1.5 with five datasets and 150 columns, adding the SKU Price preview.">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bf-light bf-section--tight" aria-label="FOCUS 1.5 status">
     <div class="bf-wrap bf-wrap--text">
       <div class="bf-callout" data-bf-reveal>
         <span class="bf-badge">New</span>
