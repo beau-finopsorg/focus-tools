@@ -2,20 +2,20 @@
    FOCUS Value Chain: shared, reusable diagram
    Markup: <figure class="focus-vc" data-focus-value-chain
              data-variant="full|compact" data-tone="light|dark"></figure>
-   assets/value-chain.js fills it. Self-contained colors so it
-   works on any page regardless of that page's :root variables.
+   assets/value-chain.js fills it. Colors come from the bf tokens
+   (../design/bf.css); the fallbacks are the bf light-theme values.
    ============================================================ */
 .focus-vc{
-  --vc-purple:#bd3bfd; --vc-purple-dk:#9b2fd6; --vc-purple-tint:#f3e8ff;
+  --vc-purple:var(--bf-accent-fg,#3b6a00); --vc-purple-dk:var(--bf-accent-fg,#3b6a00); --vc-purple-tint:color-mix(in srgb,var(--vc-purple) 11%,var(--vc-card));
   --vc-ink:rgba(0,0,0,.92); --vc-ink-2:rgba(0,0,0,.72); --vc-ink-3:rgba(0,0,0,.56);
   --vc-line:rgba(0,0,0,.12); --vc-card:#fff; --vc-panel:#f9fafa;
   --vc-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
-  margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--vc-ink);
+  margin:0; font-family:var(--bf-sans,system-ui,sans-serif); color:var(--vc-ink);
 }
 .focus-vc[data-tone="dark"]{
   --vc-ink:#fff; --vc-ink-2:rgba(255,255,255,.8); --vc-ink-3:rgba(255,255,255,.62);
   --vc-line:rgba(255,255,255,.18); --vc-card:rgba(255,255,255,.06); --vc-panel:rgba(255,255,255,.04);
-  --vc-shadow:none; --vc-purple-tint:rgba(189,59,253,.18);
+  --vc-shadow:none; --vc-purple-tint:color-mix(in srgb,var(--vc-purple) 18%,transparent);
 }
 .focus-vc *{box-sizing:border-box}
 .focus-vc .vc-head{margin:0 0 12px}
@@ -33,11 +33,11 @@
   border-top:2px solid var(--vc-purple); border-right:2px solid var(--vc-purple);
   transform:translateY(-50%) rotate(45deg);
 }
-.focus-vc .vc-kicker{display:block; font-family:"IBM Plex Mono",monospace; font-size:.66rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--vc-ink-3)}
+.focus-vc .vc-kicker{display:block; font-family:var(--bf-mono,ui-monospace,monospace); font-size:.66rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--vc-ink-3)}
 .focus-vc .vc-kicker::before{content:counter(vc) " · "}
 .focus-vc .vc-name{display:block; margin:3px 0 4px; font-size:.95rem; font-weight:700; line-height:1.2}
 .focus-vc .vc-desc{display:block; font-size:.8rem; line-height:1.45; color:var(--vc-ink-2)}
-.focus-vc .vc-desc code{font-family:"IBM Plex Mono",monospace; font-size:.74rem}
+.focus-vc .vc-desc code{font-family:var(--bf-mono,ui-monospace,monospace); font-size:.74rem}
 .focus-vc li.vc-focus{border-color:var(--vc-purple); background:var(--vc-purple-tint)}
 .focus-vc li.vc-focus .vc-name{color:var(--vc-purple-dk)}
 .focus-vc[data-tone="dark"] li.vc-focus .vc-name{color:#fff}
@@ -52,11 +52,11 @@
   clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%);
 }
 .focus-vc[data-variant="compact"] li:first-child{padding-left:14px; clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
-.focus-vc[data-variant="compact"] li.vc-focus{background:var(--vc-purple); border-color:var(--vc-purple); color:#fff}
+.focus-vc[data-variant="compact"] li.vc-focus{background:var(--vc-purple); border-color:var(--vc-purple); color:var(--bf-btn-fg,#fff)}
 .focus-vc[data-variant="compact"] .vc-kicker,.focus-vc[data-variant="compact"] .vc-desc{display:none}
 .focus-vc[data-variant="compact"] .vc-name{margin:0; font-size:inherit; font-weight:inherit}
 .focus-vc[data-variant="compact"] .vc-head{margin-bottom:8px}
-.focus-vc[data-variant="compact"] .vc-title{font-size:.72rem; font-family:"IBM Plex Mono",monospace; letter-spacing:.05em; text-transform:uppercase; color:var(--vc-ink-3); font-weight:600}
+.focus-vc[data-variant="compact"] .vc-title{font-size:.72rem; font-family:var(--bf-mono,ui-monospace,monospace); letter-spacing:.05em; text-transform:uppercase; color:var(--vc-ink-3); font-weight:600}
 .focus-vc[data-variant="compact"] .vc-sub{display:none}
 .focus-vc[data-variant="compact"] .vc-note{margin-top:8px; font-size:.78rem}
 
@@ -75,5 +75,5 @@
 @media print{ .focus-vc[data-variant="full"] li{box-shadow:none} }
 .focus-vc .vc-caption{display:block; margin-top:8px; font-size:.8rem; color:var(--vc-ink-3)}
 .focus-vc .vc-caption a{color:var(--vc-purple)}
-.focus-vc[data-variant="compact"] li.vc-focus .vc-name{color:#fff}
+.focus-vc[data-variant="compact"] li.vc-focus .vc-name{color:var(--bf-btn-fg,#fff)}
 @media (max-width:640px){ .focus-vc[data-variant="compact"] .vc-name{display:inline} }
