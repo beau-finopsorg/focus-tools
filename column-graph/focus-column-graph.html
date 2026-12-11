@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOCUS Column Graph (1.0 to 1.4) | Unofficial community tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#bd3bfd; --green:#1fa382; --amber:#f5a623; --cyan:#38bdf8;
+    --dark:#2B3F50; --canvas:#22323f; --panel:#1b2833; --panel2:#243542;
+    --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.16);
+    --tx:rgba(255,255,255,.95); --tx2:rgba(255,255,255,.66); --tx3:rgba(255,255,255,.42);
+    --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:var(--sans);background:var(--dark);color:var(--tx);overflow:hidden}
+  a{color:var(--purple);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  #app{display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto 1fr;height:100vh;
+       grid-template-areas:"note note" "head head" "side main"}
+  .scope-note{grid-area:note;margin:0;padding:8px 18px;background:#fff8e8;color:#3a2a00;
+              border-bottom:1px solid #e6d19a;font-size:12.5px;line-height:1.45}
+  .scope-note a{color:#7a1fb8;text-decoration:underline}
+  header .back{color:var(--tx2);font-size:13px;white-space:nowrap}
+  header .back:hover{color:var(--tx)}
+  header{grid-area:head;display:flex;align-items:center;gap:18px;padding:12px 18px;
+         background:var(--dark);border-bottom:1px solid var(--line2);flex-wrap:wrap}
+  header .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+  header .brand b{font-weight:700;font-size:17px;letter-spacing:.2px}
+  header .brand .tm{color:var(--purple);font-weight:700}
+  header .brand span{color:var(--tx2);font-size:12.5px}
+  header .spacer{flex:1}
+  .verbar{display:flex;align-items:center;gap:6px}
+  .verbar .lbl{color:var(--tx3);font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin-right:2px}
+  .vpill{font:600 12px/1 var(--mono);color:var(--tx2);background:transparent;border:1px solid var(--line2);
+         padding:6px 10px;border-radius:999px;cursor:pointer;transition:.12s}
+  .vpill:hover{border-color:var(--purple);color:var(--tx)}
+  .vpill.on{background:#f3e8ff;color:#7a1fb8;border-color:#f3e8ff}
+  .searchwrap{position:relative}
+  #search{width:230px;background:var(--panel);border:1px solid var(--line2);color:var(--tx);
+          padding:8px 30px 8px 12px;border-radius:8px;font:400 13px var(--sans);outline:none}
+  #search:focus{border-color:var(--purple)}
+  #search::placeholder{color:var(--tx3)}
+  .searchwrap .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--tx3);cursor:pointer;display:none;font-size:15px}
+  .stat{color:var(--tx2);font:500 12px var(--mono)}
+  .stat b{color:var(--tx)}
+
+  aside{grid-area:side;background:var(--panel);border-right:1px solid var(--line2);overflow-y:auto;padding:16px 14px}
+  aside h3{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--tx3);margin:20px 0 9px}
+  aside h3:first-child{margin-top:2px}
+  .row{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:7px;cursor:pointer;user-select:none}
+  .row:hover{background:var(--panel2)}
+  .row .sw{width:12px;height:12px;border-radius:3px;flex:none}
+  .row .sw.line{height:0;border-top-width:3px;border-top-style:solid;border-radius:0}
+  .row .nm{font-size:13px;color:var(--tx);flex:1}
+  .row .ct{font:500 11px var(--mono);color:var(--tx3)}
+  .row.off{opacity:.4}
+  .row.off .nm{text-decoration:line-through}
+  select#concept{width:100%;background:var(--panel2);color:var(--tx);border:1px solid var(--line2);
+                 border-radius:8px;padding:8px 10px;font:400 13px var(--sans);outline:none;cursor:pointer}
+  select#concept:focus{border-color:var(--purple)}
+  .hint{font-size:11.5px;color:var(--tx3);line-height:1.5;margin:8px 6px 0}
+  .btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);
+       color:var(--tx);border-radius:8px;padding:8px 11px;font:500 12.5px var(--sans);cursor:pointer;transition:.12s}
+  .btn:hover{border-color:var(--purple)}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+  main{grid-area:main;position:relative;background:
+       radial-gradient(1200px 800px at 60% 40%, #263947 0%, var(--canvas) 70%);overflow:hidden}
+  #graph{width:100%;height:100%;display:block;cursor:grab}
+  #graph.grabbing{cursor:grabbing}
+  .link{stroke-opacity:.5}
+  .link.dim{stroke-opacity:.06}
+  .link.hot{stroke-opacity:.95}
+  .node circle{stroke:#0d151b;stroke-width:1.5;cursor:pointer;transition:opacity .12s}
+  .node.dim{opacity:.16}
+  .node.hot circle{stroke:#fff;stroke-width:2.5}
+  .node text{font:500 10px var(--sans);fill:var(--tx);paint-order:stroke;stroke:#16232d;stroke-width:3px;
+             stroke-linejoin:round;pointer-events:none;transition:opacity .12s}
+  .node.dim text{opacity:.12}
+  .node.hot text{font-weight:700;font-size:11.5px}
+  .node.faded text{opacity:0}
+
+  .legend-fab{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;max-width:60%}
+  .chip{display:flex;align-items:center;gap:6px;background:rgba(13,21,27,.7);border:1px solid var(--line2);
+        border-radius:999px;padding:5px 10px;font:500 11px var(--sans);color:var(--tx2);backdrop-filter:blur(4px)}
+  .chip .sw{width:10px;height:10px;border-radius:3px}
+  .zoombar{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+  .zoombar button{width:34px;height:34px;border-radius:8px;background:rgba(13,21,27,.75);border:1px solid var(--line2);
+                  color:var(--tx);font-size:17px;cursor:pointer;backdrop-filter:blur(4px)}
+  .zoombar button:hover{border-color:var(--purple)}
+
+  #detail{position:absolute;top:0;right:0;height:100%;width:380px;max-width:88vw;background:var(--panel);
+          border-left:1px solid var(--line2);transform:translateX(100%);transition:transform .22s ease;
+          overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.35)}
+  #detail.open{transform:translateX(0)}
+  #detail .dhead{padding:18px 18px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+  #detail .dclose{position:absolute;top:14px;right:14px;color:var(--tx3);cursor:pointer;font-size:20px;line-height:1}
+  #detail .dclose:hover{color:var(--tx)}
+  #detail h2{margin:0 26px 4px 0;font-size:18px;font-weight:600}
+  #detail .cid{font:500 12px var(--mono);color:var(--purple);margin-bottom:12px;word-break:break-all}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font:600 10.5px var(--mono);padding:4px 8px;border-radius:6px;background:var(--panel2);color:var(--tx2);border:1px solid var(--line)}
+  .badge.ds{color:#0d151b}
+  .badge.dep{background:#3a1d1d;color:#ff9d9d;border-color:#5a2a2a}
+  .vspan{display:flex;gap:4px;margin-top:10px}
+  .vspan i{font:600 10px/1 var(--mono);padding:4px 7px;border-radius:5px;background:var(--panel2);color:var(--tx3);font-style:normal}
+  .vspan i.in{background:#f3e8ff;color:#7a1fb8}
+  #detail .body{padding:14px 18px 40px}
+  #detail .sec{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--tx3);margin:18px 0 8px}
+  .rel{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:9px;background:var(--panel2)}
+  .rel .top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .rel .rtype{font:600 10px var(--mono);padding:3px 7px;border-radius:5px;color:#0d151b}
+  .rel .dir{font-size:12.5px;color:var(--tx);font-weight:500}
+  .rel .dir .tgt{color:var(--purple);cursor:pointer}
+  .rel .dir .tgt:hover{text-decoration:underline}
+  .rel .cond{font-size:12px;color:var(--tx2);margin:2px 0 6px}
+  .rel .q{font:400 11.5px/1.5 var(--mono);color:var(--tx2);background:#16232d;border-left:2px solid var(--purple);
+          padding:7px 9px;border-radius:0 6px 6px 0}
+  .rel .sref{font:500 10px var(--mono);color:var(--tx3);margin-top:6px}
+  .concept-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .ctag{font:500 11px var(--sans);padding:4px 9px;border-radius:999px;background:var(--panel2);color:var(--tx2);
+        border:1px solid var(--line);cursor:pointer}
+  .ctag:hover{border-color:var(--purple);color:var(--tx)}
+  .empty{color:var(--tx3);font-size:12.5px;font-style:italic}
+  .dlink{margin-top:14px}
+  .dlink a{font-size:12.5px}
+
+  @media (max-width:1023px){
+    #app{grid-template-columns:1fr;grid-template-areas:"note" "head" "main"}
+    aside{position:absolute;z-index:20;left:0;top:0;bottom:0;width:280px;transform:translateX(-100%);transition:transform .2s}
+    aside.open{transform:translateX(0)}
+    header .searchwrap #search{width:150px}
+    .sidetoggle{display:inline-flex!important}
+  }
+  .sidetoggle{display:none;background:var(--panel);border:1px solid var(--line2);color:var(--tx);
+              border-radius:8px;width:36px;height:34px;font-size:16px;cursor:pointer}
+  @media (max-width:767px){:root{font-size:12px} header .brand span{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <p class="scope-note" role="note"><strong>Unofficial community project.</strong> Prepared by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. <strong>Covers FOCUS 1.0 through 1.4.</strong> It does not yet include 1.5, which adds AllocatedServiceName, CredentialId, PrincipalId, and RequesterDetails to Cost and Usage and the SKU Price dataset as a preview. The <a href="https://focus.finops.org">published specification</a> is always authoritative.</p>
+  <header>
+    <a class="back" href="../index.html">&larr; All FOCUS tools</a>
+    <button class="sidetoggle" id="sidetoggle" title="Filters">☰</button>
+    <div class="brand"><b>FOCUS Column Graph</b><span>Relationships across the FinOps Open Cost &amp; Usage Specification</span></div>
+    <div class="spacer"></div>
+    <div class="verbar" id="verbar"><span class="lbl">Version</span></div>
+    <div class="searchwrap"><input id="search" placeholder="Search columns…" autocomplete="off"><span class="x" id="searchx">×</span></div>
+    <div class="stat"><b id="statN">0</b> cols · <b id="statE">0</b> links</div>
+  </header>
+
+  <aside id="side">
+    <h3>Datasets</h3>
+    <div id="dsFilters"></div>
+    <h3>Relationship types</h3>
+    <div id="relFilters"></div>
+    <h3>Highlight a concept</h3>
+    <select id="concept"><option value="">— none —</option></select>
+    <p class="hint" id="conceptHint">FOCUS Section 2 concepts group columns that work together. Pick one to spotlight its members.</p>
+    <h3>View</h3>
+    <div class="btnrow">
+      <button class="btn" id="reset">Reset layout</button>
+      <button class="btn" id="clear">Clear selection</button>
+    </div>
+    <p class="hint">Click a node to inspect its columns and see every spec rule that connects it. Drag nodes to rearrange; scroll to zoom; drag the background to pan.</p>
+  </aside>
+
+  <main>
+    <svg id="graph"><g id="viewport"><g id="links"></g><g id="nodes"></g></g></svg>
+    <div class="legend-fab" id="legend"></div>
+    <div class="zoombar">
+      <button id="zin" title="Zoom in">+</button>
+      <button id="zout" title="Zoom out">−</button>
+      <button id="zfit" title="Fit" style="font-size:12px">⤢</button>
+    </div>
+    <div id="detail">
+      <div class="dhead">
+        <span class="dclose" id="dclose">×</span>
+        <h2 id="dName">—</h2>
+        <div class="cid" id="dId"></div>
+        <div class="badges" id="dBadges"></div>
+        <div class="vspan" id="dVer"></div>
+      </div>
+      <div class="body" id="dBody"></div>
+    </div>
+  </main>
+</div>
+
+
+<script>
+/* FOCUS Column Relationship Graph — data
+   Sourced from the FOCUS v1.4 specification (focus.finops.org).
+   Nodes: columns present across FOCUS v1.0–v1.4.
+   versionMask is 5 chars for [v1.0, v1.1, v1.2, v1.3, v1.4]; "1" = present.
+   dataset: CU=Cost and Usage, BP=Billing Period, CC=Contract Commitment, ID=Invoice Detail
+   Rules: normative inter-column requirements extracted verbatim from the spec.
+   rule = [source, target, type, section, condition, quote]
+   types: mutual-null | requires | conditional-value | equals | reference
+*/
+window.FOCUS_DATA = {
+  versions: ["v1.0", "v1.1", "v1.2", "v1.3", "v1.4"],
+  datasets: {
+    CU: { label: "Cost and Usage", color: "#bd3bfd" },
+    CC: { label: "Contract Commitment", color: "#1fa382" },
+    ID: { label: "Invoice Detail", color: "#f5a623" },
+    BP: { label: "Billing Period", color: "#38bdf8" }
+  },
+  relTypes: {
+    "mutual-null":      { label: "Mutual null (paired)", color: "#1fa382", desc: "Both columns are null together / non-null together — e.g. an ID and its Name.", directed: false },
+    "requires":         { label: "Requires", color: "#bd3bfd", desc: "Source may only be populated when the target is present (non-null).", directed: true },
+    "conditional-value":{ label: "Conditional on value", color: "#f5a623", desc: "Source is constrained when the target holds a specific value.", directed: true },
+    "equals":           { label: "Equals / derives from", color: "#38bdf8", desc: "Source must equal, match, or be derived from the target.", directed: true },
+    "reference":        { label: "References", color: "#9aa7b2", desc: "Other explicit cross-column requirement (parentage, denomination, consistency).", directed: true }
+  },
+  // node id -> [datasetCode, versionMask, deprecated]
+  nodes: {
+    "AllocatedMethodDetails": ["CU","00011",0],
+    "AllocatedMethodId": ["CU","00011",0],
+    "AllocatedResourceId": ["CU","00011",0],
+    "AllocatedResourceName": ["CU","00011",0],
+    "AllocatedTags": ["CU","00011",0],
+    "AvailabilityZone": ["CU","11111",0],
+    "BilledCost": ["CU","11111",0],
+    "BillingAccountId": ["CU","11111",0],
+    "BillingAccountName": ["CU","11111",0],
+    "BillingAccountType": ["CU","00111",0],
+    "BillingCurrency": ["CU","11111",0],
+    "BillingPeriodCreated": ["BP","00001",0],
+    "BillingPeriodEnd": ["CU","11111",0],
+    "BillingPeriodLastUpdated": ["BP","00001",0],
+    "BillingPeriodStart": ["CU","11111",0],
+    "BillingPeriodStatus": ["BP","00001",0],
+    "CapacityReservationId": ["CU","01111",0],
+    "CapacityReservationStatus": ["CU","01111",0],
+    "ChargeCategory": ["CU","11111",0],
+    "ChargeClass": ["CU","11111",0],
+    "ChargeDescription": ["CU","11111",0],
+    "ChargeFrequency": ["CU","11111",0],
+    "ChargePeriodEnd": ["CU","11111",0],
+    "ChargePeriodStart": ["CU","11111",0],
+    "CommitmentDiscountCategory": ["CU","11111",0],
+    "CommitmentDiscountId": ["CU","11111",0],
+    "CommitmentDiscountName": ["CU","11111",0],
+    "CommitmentDiscountQuantity": ["CU","01111",0],
+    "CommitmentDiscountStatus": ["CU","11111",0],
+    "CommitmentDiscountType": ["CU","11111",0],
+    "CommitmentDiscountUnit": ["CU","01111",0],
+    "CommitmentProgramEligibilityDetails": ["CU","00001",0],
+    "ConsumedQuantity": ["CU","11111",0],
+    "ConsumedUnit": ["CU","11111",0],
+    "ContractApplied": ["CU","00011",0],
+    "ContractCommitmentApplicability": ["CC","00001",0],
+    "ContractCommitmentBenefitCategory": ["CC","00001",0],
+    "ContractCommitmentCategory": ["CC","00011",0],
+    "ContractCommitmentCost": ["CC","00011",0],
+    "ContractCommitmentCreated": ["CC","00001",0],
+    "ContractCommitmentDescription": ["CC","00011",0],
+    "ContractCommitmentDiscountPercentage": ["CC","00001",0],
+    "ContractCommitmentDurationType": ["CC","00001",0],
+    "ContractCommitmentFulfillmentInterval": ["CC","00001",0],
+    "ContractCommitmentId": ["CC","00011",0],
+    "ContractCommitmentLastUpdated": ["CC","00001",0],
+    "ContractCommitmentLifecycleStatus": ["CC","00001",0],
+    "ContractCommitmentModel": ["CC","00001",0],
+    "ContractCommitmentOfferCategory": ["CC","00001",0],
+    "ContractCommitmentPaymentInterval": ["CC","00001",0],
+    "ContractCommitmentPaymentModel": ["CC","00001",0],
+    "ContractCommitmentPaymentUpfrontPercentage": ["CC","00001",0],
+    "ContractCommitmentPeriodEnd": ["CC","00011",0],
+    "ContractCommitmentPeriodStart": ["CC","00011",0],
+    "ContractCommitmentQuantity": ["CC","00011",0],
+    "ContractCommitmentType": ["CC","00011",0],
+    "ContractCommitmentUnit": ["CC","00011",0],
+    "ContractId": ["CC","00011",0],
+    "ContractPeriodEnd": ["CC","00011",0],
+    "ContractPeriodStart": ["CC","00011",0],
+    "ContractedCost": ["CU","11111",0],
+    "ContractedUnitPrice": ["CU","11111",0],
+    "EffectiveCost": ["CU","11111",0],
+    "HostProviderName": ["CU","00011",0],
+    "InvoiceDetailCreated": ["ID","00001",0],
+    "InvoiceDetailDescription": ["ID","00001",0],
+    "InvoiceDetailGrain": ["ID","00001",0],
+    "InvoiceDetailId": ["ID","00001",0],
+    "InvoiceDetailLastUpdated": ["ID","00001",0],
+    "InvoiceId": ["CU","00111",0],
+    "InvoiceIssueDate": ["ID","00001",0],
+    "InvoiceIssueStatus": ["ID","00001",0],
+    "InvoiceIssuerName": ["CU","11111",0],
+    "ListCost": ["CU","11111",0],
+    "ListUnitPrice": ["CU","11111",0],
+    "PaymentCurrency": ["ID","00001",0],
+    "PaymentCurrencyBilledCost": ["ID","00001",0],
+    "PaymentCurrencyInvoiceDetailId": ["ID","00001",0],
+    "PaymentDueDate": ["ID","00001",0],
+    "PaymentTerms": ["ID","00001",0],
+    "PricingCategory": ["CU","11111",0],
+    "PricingCurrency": ["CU","00111",0],
+    "PricingCurrencyContractCommitmentCost": ["CC","00001",0],
+    "PricingCurrencyContractedUnitPrice": ["CU","00111",0],
+    "PricingCurrencyEffectiveCost": ["CU","00111",0],
+    "PricingCurrencyListUnitPrice": ["CU","00111",0],
+    "PricingQuantity": ["CU","11111",0],
+    "PricingUnit": ["CU","11111",0],
+    "ProviderName": ["CU","11110",1],
+    "PublisherName": ["CU","11110",1],
+    "PurchaseOrderNumber": ["ID","00001",0],
+    "ReferenceInvoiceId": ["ID","00001",0],
+    "RegionId": ["CU","11111",0],
+    "RegionName": ["CU","11111",0],
+    "ResourceId": ["CU","11111",0],
+    "ResourceName": ["CU","11111",0],
+    "ResourceType": ["CU","11111",0],
+    "ServiceCategory": ["CU","11111",0],
+    "ServiceName": ["CU","11111",0],
+    "ServiceProviderName": ["CU","00011",0],
+    "ServiceSubcategory": ["CU","01111",0],
+    "SkuId": ["CU","11111",0],
+    "SkuMeter": ["CU","01111",0],
+    "SkuPriceDetails": ["CU","01111",0],
+    "SkuPriceId": ["CU","11111",0],
+    "SubAccountId": ["CU","11111",0],
+    "SubAccountName": ["CU","11111",0],
+    "SubAccountType": ["CU","00111",0],
+    "Tags": ["CU","11111",0]
+  },
+  // FOCUS spec Section 2 concepts: semantic groupings of columns
+  concepts: {
+    "Account Structures": ["BilledCost","BillingAccountId","BillingAccountName","BillingAccountType","SubAccountId","SubAccountName","SubAccountType","InvoiceId"],
+    "Billed Cost & Invoice Alignment": ["BilledCost","BillingCurrency","BillingPeriodEnd","BillingPeriodStart","InvoiceId","ServiceName"],
+    "Charge Categorization": ["ChargeCategory","ChargeClass","ChargeFrequency","BilledCost","BillingAccountId","BillingPeriodEnd","BillingPeriodStart","CommitmentDiscountId","CommitmentDiscountType","ServiceProviderName","ServiceCategory"],
+    "Commit Usage & Under Usage": ["CommitmentDiscountId","CommitmentDiscountStatus","CommitmentDiscountType","CapacityReservationId","CapacityReservationStatus","BilledCost","ChargePeriodStart","ChargePeriodEnd","EffectiveCost","ServiceCategory"],
+    "Commitment Program Eligibility": ["CommitmentProgramEligibilityDetails","BilledCost","CapacityReservationId","CapacityReservationStatus","ChargeCategory","ChargePeriodEnd","ChargePeriodStart","CommitmentDiscountId","CommitmentDiscountStatus","CommitmentDiscountType","EffectiveCost","ServiceName","ServiceProviderName"],
+    "Contract Commitments": ["ContractApplied","BillingCurrency","ContractCommitmentCategory","ContractCommitmentCost","ContractCommitmentDescription","ContractCommitmentId","ContractCommitmentPeriodEnd","ContractCommitmentPeriodStart","ContractCommitmentQuantity","ContractCommitmentType","ContractCommitmentUnit","ContractId","ContractPeriodEnd","ContractPeriodStart"],
+    "Cost & Usage Attribution": ["Tags","BilledCost","ConsumedQuantity","ConsumedUnit","EffectiveCost"],
+    "Cost Comparison": ["BilledCost","ContractedCost","EffectiveCost","ListCost","BillingAccountId","BillingAccountName","BillingCurrency","BillingPeriodEnd","BillingPeriodStart","ChargeCategory","ChargePeriodEnd","ChargePeriodStart","CommitmentDiscountId","InvoiceIssuerName","ServiceName","ServiceProviderName"],
+    "Split Cost Allocation": ["ResourceId","EffectiveCost","BilledCost","AllocatedResourceId","AllocatedResourceName","AllocatedMethodDetails","AllocatedMethodId","ChargeCategory","ChargePeriodEnd","ChargePeriodStart","ServiceProviderName","ServiceName"],
+    "Data Granularity": ["ResourceId","ResourceName","ChargePeriodEnd","ChargePeriodStart","BilledCost","ConsumedQuantity","ConsumedUnit","EffectiveCost","ListCost","PricingCurrency","PricingUnit"],
+    "Effective Cost Analysis": ["EffectiveCost","BillingPeriodEnd","BillingPeriodStart","ChargeCategory","ChargePeriodEnd","ChargePeriodStart","CommitmentDiscountId","CommitmentDiscountStatus","ConsumedQuantity","ConsumedUnit","PricingQuantity","RegionName","ServiceName","ServiceProviderName"],
+    "Invoice Reconciliation": ["BilledCost","InvoiceId","InvoiceDetailId","PaymentCurrencyBilledCost","PaymentCurrencyInvoiceDetailId","BillingCurrency","ChargeCategory","InvoiceIssueStatus","PaymentCurrency","ServiceCategory"],
+    "Location": ["AvailabilityZone","RegionId","RegionName","BilledCost","ChargePeriodEnd","ChargePeriodStart"],
+    "Marketplace Purchases": ["InvoiceIssuerName","ServiceProviderName","BilledCost","EffectiveCost"],
+    "Participating Entity Identification": ["ServiceProviderName","InvoiceIssuerName","HostProviderName"],
+    "Resource Usage": ["ConsumedQuantity","ConsumedUnit","ResourceId","SkuId","ChargeCategory","ChargePeriodEnd","ChargePeriodStart","ServiceProviderName","ServiceName"],
+    "Service Categorization": ["ServiceCategory","ServiceName","ServiceSubcategory","BilledCost","BillingCurrency","BillingPeriodEnd","BillingPeriodStart","ServiceProviderName"],
+    "Service Provider Services": ["ServiceCategory","ServiceName","ServiceSubcategory","ServiceProviderName","SkuId"],
+    "Unit Price Verification": ["ContractedUnitPrice","ListUnitPrice","SkuId","SkuPriceDetails","SkuPriceId","BillingCurrency","ChargePeriodEnd","ChargePeriodStart"]
+  },
+  rules: [
+    ["AllocatedResourceId","ResourceId","reference","3.1.3","Locally unique within the associated ResourceId","AllocatedResourceId SHOULD be a locally unique identifier within the associated ResourceId and ChargePeriod."],
+    ["AllocatedResourceName","AllocatedResourceId","mutual-null","3.1.4","Null when AllocatedResourceId is null","AllocatedResourceName MUST be null when AllocatedResourceId is null."],
+    ["AllocatedResourceName","AllocatedResourceId","mutual-null","3.1.4","Not null when AllocatedResourceId is not null","AllocatedResourceName MUST NOT be null when AllocatedResourceId is not null."],
+    ["AllocatedTags","Tags","reference","3.1.5","Must not repeat tags already present in Tags","AllocatedTags MUST NOT include resource tags already present in Tags."],
+    ["AllocatedTags","AllocatedResourceId","reference","3.1.5","Includes all applicable tags for the AllocatedResourceId","AllocatedTags MUST include all applicable user-defined and data generator-defined tags for the AllocatedResourceId."],
+    ["BilledCost","BillingCurrency","reference","3.1.7","Denominated in BillingCurrency","BilledCost MUST be denominated in the BillingCurrency."],
+    ["BilledCost","InvoiceIssuerName","reference","3.1.7","Reflects amounts as invoiced by InvoiceIssuerName","BilledCost MUST reflect amounts as invoiced by the InvoiceIssuerName, not estimated or inferred values."],
+    ["BilledCost","InvoiceId","reference","3.1.7","Sum for a given InvoiceId reconciles to the invoice","The sum of BilledCost for a given InvoiceId and InvoiceIssuerName MUST NOT differ from the payable amount provided on the corresponding invoice by more than the Rounding Variance Tolerance when the corresponding invoice has been issued."],
+    ["BillingAccountType","BillingAccountId","mutual-null","3.1.10","Null when BillingAccountId is null","BillingAccountType MUST be null when BillingAccountId is null."],
+    ["BillingAccountType","BillingAccountId","mutual-null","3.1.10","Not null when BillingAccountId is not null","BillingAccountType MUST NOT be null when BillingAccountId is not null."],
+    ["CapacityReservationStatus","CapacityReservationId","requires","3.1.15","Null when CapacityReservationId is null","CapacityReservationStatus MUST be null when CapacityReservationId is null."],
+    ["CapacityReservationStatus","CapacityReservationId","requires","3.1.15","Not null when CapacityReservationId is not null and ChargeCategory is Usage","CapacityReservationStatus MUST NOT be null when CapacityReservationId is not null and ChargeCategory is \"Usage\"."],
+    ["CapacityReservationStatus","ChargeCategory","conditional-value","3.1.15","Not null when ChargeCategory is Usage","CapacityReservationStatus MUST NOT be null when CapacityReservationId is not null and ChargeCategory is \"Usage\"."],
+    ["ChargeFrequency","ChargeCategory","conditional-value","3.1.19","Must not be Usage-Based when ChargeCategory is Purchase","ChargeFrequency MUST NOT be \"Usage-Based\" when ChargeCategory is \"Purchase\"."],
+    ["CommitmentDiscountCategory","CommitmentDiscountId","mutual-null","3.1.22","Null when CommitmentDiscountId is null","CommitmentDiscountCategory MUST be null when CommitmentDiscountId is null."],
+    ["CommitmentDiscountCategory","CommitmentDiscountId","mutual-null","3.1.22","Not null when CommitmentDiscountId is not null","CommitmentDiscountCategory MUST NOT be null when CommitmentDiscountId is not null."],
+    ["CommitmentDiscountId","ResourceId","equals","3.1.23","Equals ResourceId when ChargeCategory is Purchase and the charge is a purchase of that commitment","CommitmentDiscountId MUST be equal to ResourceId when ChargeCategory is \"Purchase\" and the charge represents a purchase of that commitment discount."],
+    ["CommitmentDiscountId","ResourceId","equals","3.1.23","Equals ResourceId when ChargeCategory is Usage and the charge is the unused portion of that commitment","CommitmentDiscountId MUST be equal to ResourceId when ChargeCategory is \"Usage\" and the charge represents an unused portion of that commitment discount."],
+    ["CommitmentDiscountName","CommitmentDiscountId","mutual-null","3.1.24","Null when CommitmentDiscountId is null","CommitmentDiscountName MUST be null when CommitmentDiscountId is null."],
+    ["CommitmentDiscountQuantity","SkuPriceId","requires","3.1.25","Null when SkuPriceId is null","CommitmentDiscountQuantity MUST be null when SkuPriceId is null."],
+    ["CommitmentDiscountQuantity","CommitmentDiscountId","requires","3.1.25","Populated when CommitmentDiscountId is not null (Usage/Purchase)","When ChargeCategory is \"Usage\" or \"Purchase\" and CommitmentDiscountId is not null, CommitmentDiscountQuantity MUST adhere to the following requirements:"],
+    ["CommitmentDiscountQuantity","ChargeClass","conditional-value","3.1.25","Not null when ChargeClass is not Correction","CommitmentDiscountQuantity MUST NOT be null when ChargeClass is not \"Correction\"."],
+    ["CommitmentDiscountQuantity","CommitmentDiscountUnit","reference","3.1.25","Quantity denominated in CommitmentDiscountUnit","CommitmentDiscountQuantity MUST be the quantity of CommitmentDiscountUnit, paid fully or partially upfront, that is eligible for consumption over the commitment discount's term when ChargeFrequency is \"One-Time\"."],
+    ["CommitmentDiscountQuantity","CommitmentDiscountStatus","conditional-value","3.1.25","Metered consumed quantity when CommitmentDiscountStatus is Used","CommitmentDiscountQuantity MUST be the metered quantity of CommitmentDiscountUnit that is consumed in a given charge period when CommitmentDiscountStatus is \"Used\"."],
+    ["CommitmentDiscountStatus","CommitmentDiscountId","requires","3.1.26","Null when CommitmentDiscountId is null","CommitmentDiscountStatus MUST be null when CommitmentDiscountId is null."],
+    ["CommitmentDiscountStatus","CommitmentDiscountId","requires","3.1.26","Not null when CommitmentDiscountId is not null and ChargeCategory is Usage","CommitmentDiscountStatus MUST NOT be null when CommitmentDiscountId is not null and ChargeCategory is \"Usage\"."],
+    ["CommitmentDiscountStatus","ChargeCategory","conditional-value","3.1.26","Not null when ChargeCategory is Usage","CommitmentDiscountStatus MUST NOT be null when CommitmentDiscountId is not null and ChargeCategory is \"Usage\"."],
+    ["CommitmentDiscountType","CommitmentDiscountId","mutual-null","3.1.27","Null when CommitmentDiscountId is null","CommitmentDiscountType MUST be null when CommitmentDiscountId is null."],
+    ["CommitmentDiscountType","CommitmentDiscountId","mutual-null","3.1.27","Not null when CommitmentDiscountId is not null","CommitmentDiscountType MUST NOT be null when CommitmentDiscountId is not null."],
+    ["CommitmentDiscountUnit","CommitmentDiscountQuantity","mutual-null","3.1.28","Null when CommitmentDiscountQuantity is null","CommitmentDiscountUnit MUST be null when CommitmentDiscountQuantity is null."],
+    ["CommitmentDiscountUnit","CommitmentDiscountQuantity","mutual-null","3.1.28","Not null when CommitmentDiscountQuantity is not null","CommitmentDiscountUnit MUST NOT be null when CommitmentDiscountQuantity is not null."],
+    ["CommitmentDiscountUnit","CommitmentDiscountId","reference","3.1.28","Consistent over time for a given CommitmentDiscountId","CommitmentDiscountUnit MUST remain consistent over time for a given CommitmentDiscountId."],
+    ["CommitmentProgramEligibilityDetails","CommitmentDiscountType","equals","3.1.29","A ProgramType must match CommitmentDiscountType when it is not null","CommitmentProgramEligibilityDetailsObject.CommitmentPrograms[*].ProgramType MUST match CommitmentDiscountType for one object in CommitmentProgramEligibilityDetailsObject.CommitmentPrograms when CommitmentDiscountType is not null."],
+    ["ConsumedQuantity","SkuPriceId","requires","3.1.30","Null when SkuPriceId is null","ConsumedQuantity MUST be null when SkuPriceId is null."],
+    ["ConsumedQuantity","ChargeCategory","conditional-value","3.1.30","Null when ChargeCategory is not Usage","ConsumedQuantity MUST be null when ChargeCategory is not \"Usage\", or when ChargeCategory is \"Usage\" and CommitmentDiscountStatus is \"Unused\"."],
+    ["ConsumedQuantity","CommitmentDiscountStatus","conditional-value","3.1.30","Null when ChargeCategory is Usage and CommitmentDiscountStatus is Unused","ConsumedQuantity MUST be null when ChargeCategory is not \"Usage\", or when ChargeCategory is \"Usage\" and CommitmentDiscountStatus is \"Unused\"."],
+    ["ConsumedQuantity","ChargeClass","conditional-value","3.1.30","Not null when ChargeClass is not Correction","ConsumedQuantity MUST NOT be null when ChargeClass is not \"Correction\"."],
+    ["ConsumedUnit","ConsumedQuantity","mutual-null","3.1.31","Null when ConsumedQuantity is null","ConsumedUnit MUST be null when ConsumedQuantity is null."],
+    ["ConsumedUnit","ConsumedQuantity","mutual-null","3.1.31","Not null when ConsumedQuantity is not null","ConsumedUnit MUST NOT be null when ConsumedQuantity is not null."],
+    ["ContractApplied","ResourceId","equals","3.1.32","ContractCommitmentId matches ResourceId when ChargeCategory is Purchase","ContractAppliedObject.Elements[*].ContractCommitmentId MUST match ResourceId when ChargeCategory is \"Purchase\" and the charge represents a purchase of that contract commitment."],
+    ["ContractApplied","ResourceId","equals","3.1.32","ContractCommitmentId matches ResourceId when ChargeCategory is Usage (unused portion)","ContractAppliedObject.Elements[*].ContractCommitmentId MUST match ResourceId when ChargeCategory is \"Usage\" and the charge represents an unused portion of that contract commitment."],
+    ["ContractApplied","BillingCurrency","reference","3.1.32","ContractCommitmentAppliedCost denominated in BillingCurrency","ContractAppliedObject.Elements[*].ContractCommitmentAppliedCost MUST be denominated in the BillingCurrency."],
+    ["ContractedCost","BillingCurrency","reference","3.1.33","Denominated in BillingCurrency","ContractedCost MUST be denominated in the BillingCurrency."],
+    ["ContractedCost","BilledCost","equals","3.1.33","Equals BilledCost for charges unrelated to other charges (e.g. Credit)","ContractedCost of a charge unrelated to other charges (e.g., when the ChargeCategory is \"Credit\") MUST be equal to the BilledCost."],
+    ["ContractedCost","ContractedUnitPrice","equals","3.1.33","Product of ContractedUnitPrice and PricingQuantity","ContractedCost MUST equal the product of ContractedUnitPrice and PricingQuantity when ContractedUnitPrice is not null and PricingQuantity is not null."],
+    ["ContractedCost","PricingQuantity","equals","3.1.33","Product of ContractedUnitPrice and PricingQuantity","ContractedCost MUST equal the product of ContractedUnitPrice and PricingQuantity when ContractedUnitPrice is not null and PricingQuantity is not null."],
+    ["ContractedUnitPrice","SkuPriceId","mutual-null","3.1.34","Null when SkuPriceId is null","ContractedUnitPrice MUST be null when SkuPriceId is null."],
+    ["ContractedUnitPrice","ChargeCategory","conditional-value","3.1.34","Null when ChargeCategory is Tax","ContractedUnitPrice MUST be null when ChargeCategory is \"Tax\"."],
+    ["ContractedUnitPrice","SkuPriceId","mutual-null","3.1.34","Not null when SkuPriceId is not null","ContractedUnitPrice MUST NOT be null when SkuPriceId is not null."],
+    ["ContractedUnitPrice","ChargeClass","conditional-value","3.1.34","Not null when ChargeCategory is Usage/Purchase and ChargeClass is not Correction","ContractedUnitPrice MUST NOT be null when ChargeCategory is \"Usage\" or \"Purchase\" and ChargeClass is not \"Correction\"."],
+    ["ContractedUnitPrice","BillingCurrency","reference","3.1.34","Denominated in BillingCurrency","ContractedUnitPrice MUST be denominated in the BillingCurrency."],
+    ["EffectiveCost","BillingCurrency","reference","3.1.35","Denominated in BillingCurrency","EffectiveCost MUST be denominated in the BillingCurrency."],
+    ["EffectiveCost","BilledCost","equals","3.1.35","Equals BilledCost when ChargeCategory is Usage and not covered","EffectiveCost MUST equal BilledCost when ChargeCategory is \"Usage\" and the charge is not covered by other eligible charges."],
+    ["EffectiveCost","BilledCost","equals","3.1.35","Equals BilledCost when ChargeCategory is Tax or Credit","EffectiveCost MUST equal BilledCost when ChargeCategory is \"Tax\" or \"Credit\"."],
+    ["EffectiveCost","ChargeCategory","conditional-value","3.1.35","Effective cost behavior varies by ChargeCategory","EffectiveCost MUST equal BilledCost when ChargeCategory is \"Usage\" and the charge is not covered by other eligible charges."],
+    ["HostProviderName","ServiceProviderName","equals","3.1.36","Matches ServiceProviderName in all other cases","HostProviderName MUST match ServiceProviderName in all other cases."],
+    ["InvoiceId","BillingAccountId","reference","3.1.38","Associated with BillingAccountId when a provisional invoice exists","InvoiceId MUST be associated with the related charge and BillingAccountId when a pre-generated invoice or provisional invoice exists."],
+    ["ListCost","BillingCurrency","reference","3.1.40","Denominated in BillingCurrency","ListCost MUST be denominated in the BillingCurrency."],
+    ["ListCost","BilledCost","equals","3.1.40","Equals BilledCost for charges unrelated to other charges (e.g. Credit)","ListCost of a charge unrelated to other charges (e.g., when the ChargeCategory is \"Credit\") MUST be equal to the BilledCost."],
+    ["ListCost","ListUnitPrice","equals","3.1.40","Product of ListUnitPrice and PricingQuantity","ListCost MUST equal the product of ListUnitPrice and PricingQuantity when ListUnitPrice is not null and PricingQuantity is not null."],
+    ["ListCost","PricingQuantity","equals","3.1.40","Product of ListUnitPrice and PricingQuantity","ListCost MUST equal the product of ListUnitPrice and PricingQuantity when ListUnitPrice is not null and PricingQuantity is not null."],
+    ["ListUnitPrice","SkuPriceId","mutual-null","3.1.41","Null when SkuPriceId is null","ListUnitPrice MUST be null when SkuPriceId is null."],
+    ["ListUnitPrice","ChargeCategory","conditional-value","3.1.41","Null when ChargeCategory is Tax","ListUnitPrice MUST be null when ChargeCategory is \"Tax\"."],
+    ["ListUnitPrice","SkuPriceId","mutual-null","3.1.41","Not null when SkuPriceId is not null","ListUnitPrice MUST NOT be null when SkuPriceId is not null."],
+    ["ListUnitPrice","ChargeClass","conditional-value","3.1.41","Not null when ChargeCategory is Usage/Purchase and ChargeClass is not Correction","ListUnitPrice MUST NOT be null when ChargeCategory is \"Usage\" or \"Purchase\" and ChargeClass is not \"Correction\"."],
+    ["ListUnitPrice","BillingCurrency","reference","3.1.41","Denominated in BillingCurrency","ListUnitPrice MUST be denominated in the BillingCurrency."],
+    ["PricingCategory","SkuPriceId","requires","3.1.42","Null when SkuPriceId is null","PricingCategory MUST be null when SkuPriceId is null."],
+    ["PricingCategory","ChargeCategory","conditional-value","3.1.42","Null when ChargeCategory is Tax","PricingCategory MUST be null when ChargeCategory is \"Tax\"."],
+    ["PricingCategory","ChargeClass","conditional-value","3.1.42","Not null when ChargeCategory is Usage/Purchase and ChargeClass is not Correction","PricingCategory MUST NOT be null when ChargeCategory is \"Usage\" or \"Purchase\" and ChargeClass is not \"Correction\"."],
+    ["PricingCurrencyContractedUnitPrice","SkuPriceId","mutual-null","3.1.44","Null when SkuPriceId is null","PricingCurrencyContractedUnitPrice MUST be null when SkuPriceId is null."],
+    ["PricingCurrencyContractedUnitPrice","ChargeCategory","conditional-value","3.1.44","Null when ChargeCategory is Tax","PricingCurrencyContractedUnitPrice MUST be null when ChargeCategory is \"Tax\"."],
+    ["PricingCurrencyContractedUnitPrice","SkuPriceId","mutual-null","3.1.44","Not null when SkuPriceId is not null","PricingCurrencyContractedUnitPrice MUST NOT be null when SkuPriceId is not null."],
+    ["PricingCurrencyContractedUnitPrice","PricingCurrency","reference","3.1.44","Denominated in PricingCurrency","PricingCurrencyContractedUnitPrice MUST be denominated in the PricingCurrency."],
+    ["PricingCurrencyEffectiveCost","PricingCurrency","reference","3.1.45","Denominated in PricingCurrency","PricingCurrencyEffectiveCost MUST be denominated in the PricingCurrency."],
+    ["PricingCurrencyEffectiveCost","EffectiveCost","equals","3.1.45","PricingCurrency-denominated equivalent of EffectiveCost","PricingCurrencyEffectiveCost MUST be the PricingCurrency-denominated equivalent of EffectiveCost."],
+    ["PricingCurrencyListUnitPrice","SkuPriceId","mutual-null","3.1.46","Null when SkuPriceId is null","PricingCurrencyListUnitPrice MUST be null when SkuPriceId is null."],
+    ["PricingCurrencyListUnitPrice","ChargeCategory","conditional-value","3.1.46","Null when ChargeCategory is Tax","PricingCurrencyListUnitPrice MUST be null when ChargeCategory is \"Tax\"."],
+    ["PricingCurrencyListUnitPrice","SkuPriceId","mutual-null","3.1.46","Not null when SkuPriceId is not null","PricingCurrencyListUnitPrice MUST NOT be null when SkuPriceId is not null."],
+    ["PricingCurrencyListUnitPrice","PricingCurrency","reference","3.1.46","Denominated in PricingCurrency","PricingCurrencyListUnitPrice MUST be denominated in the PricingCurrency."],
+    ["PricingQuantity","SkuPriceId","requires","3.1.47","Null when SkuPriceId is null","PricingQuantity MUST be null when SkuPriceId is null."],
+    ["PricingQuantity","ChargeCategory","conditional-value","3.1.47","Null when ChargeCategory is Tax","PricingQuantity MUST be null when ChargeCategory is \"Tax\"."],
+    ["PricingQuantity","ChargeClass","conditional-value","3.1.47","Not null when ChargeCategory is Usage/Purchase and ChargeClass is not Correction","PricingQuantity MUST NOT be null when ChargeCategory is \"Usage\" or \"Purchase\" and ChargeClass is not \"Correction\"."],
+    ["PricingUnit","PricingQuantity","mutual-null","3.1.48","Null when PricingQuantity is null","PricingUnit MUST be null when PricingQuantity is null."],
+    ["PricingUnit","PricingQuantity","mutual-null","3.1.48","Not null when PricingQuantity is not null","PricingUnit MUST NOT be null when PricingQuantity is not null."],
+    ["RegionName","RegionId","mutual-null","3.1.50","Null when RegionId is null","RegionName MUST be null when RegionId is null."],
+    ["RegionName","RegionId","mutual-null","3.1.50","Not null when RegionId is not null","RegionName MUST NOT be null when RegionId is not null."],
+    ["ResourceId","CommitmentDiscountStatus","conditional-value","3.1.51","Identifier of the resource that received the discount when CommitmentDiscountStatus is Used","ResourceId MUST be the identifier of the resource that received the commitment discount when CommitmentDiscountStatus is \"Used\"."],
+    ["ResourceName","ResourceId","requires","3.1.52","Null when ResourceId is null or no display name assigned","ResourceName MUST be null when ResourceId is null or when the resource does not have an assigned display name."],
+    ["ResourceName","ResourceId","requires","3.1.52","Not null when ResourceId is not null and a display name exists","ResourceName MUST NOT be null when ResourceId is not null and the resource has an assigned display name."],
+    ["ResourceType","ResourceId","mutual-null","3.1.53","Null when ResourceId is null","ResourceType MUST be null when ResourceId is null."],
+    ["ResourceType","ResourceId","mutual-null","3.1.53","Not null when ResourceId is not null","ResourceType MUST NOT be null when ResourceId is not null."],
+    ["ServiceName","ServiceCategory","reference","3.1.56","Each Service Name maps to exactly one Service Category","ServiceName MUST have one and only one ServiceCategory that best aligns with its primary purpose, except when no suitable ServiceCategory is available."],
+    ["ServiceName","ServiceSubcategory","reference","3.1.56","Each Service Name should map to one Service Subcategory","ServiceName SHOULD have one and only one ServiceSubcategory that best aligns with its primary purpose, except when no suitable ServiceSubcategory is available."],
+    ["ServiceSubcategory","ServiceCategory","reference","3.1.57","Each Service Subcategory has one parent Service Category","ServiceSubcategory MUST have one and only one parent ServiceCategory as specified in the allowed values below."],
+    ["SkuId","ChargeCategory","conditional-value","3.1.58","Null when ChargeCategory is Tax","SkuId MUST be null when ChargeCategory is \"Tax\"."],
+    ["SkuId","ChargeClass","conditional-value","3.1.58","Not null when ChargeCategory is Usage/Purchase and ChargeClass is not Correction","SkuId MUST NOT be null when ChargeCategory is \"Usage\" or \"Purchase\" and ChargeClass is not \"Correction\"."],
+    ["SkuMeter","SkuId","mutual-null","3.1.59","Null when SkuId is null","SkuMeter MUST be null when SkuId is null."],
+    ["SkuMeter","SkuId","requires","3.1.59","Should be populated when SkuId is populated","SkuMeter SHOULD NOT be null when SkuId is not null."],
+    ["SkuPriceDetails","SkuPriceId","mutual-null","3.1.60","Null when SkuPriceId is null","SkuPriceDetails MUST be null when SkuPriceId is null."],
+    ["SkuPriceDetails","PricingUnit","reference","3.1.60","Numeric property values expressed per single PricingUnit","Property value MUST represent the value for a single PricingUnit when the property holds a numeric value."],
+    ["SkuPriceId","ChargeCategory","conditional-value","3.1.61","Null when ChargeCategory is Tax","SkuPriceId MUST be null when ChargeCategory is \"Tax\"."],
+    ["SkuPriceId","ChargeClass","conditional-value","3.1.61","Not null when ChargeCategory is Usage/Purchase and ChargeClass is not Correction","SkuPriceId MUST NOT be null when ChargeCategory is \"Usage\" or \"Purchase\" and ChargeClass is not \"Correction\"."],
+    ["SkuPriceId","SkuId","reference","3.1.61","Each SKU Price ID has one parent SKU ID","SkuPriceId MUST have one and only one parent SkuId."],
+    ["SkuPriceId","ListUnitPrice","reference","3.1.61","Valid reference to ListUnitPrice when provider publishes discount-exclusive prices","SkuPriceId MUST be a valid reference to the ListUnitPrice when the service provider publishes unit prices exclusive of discounts."],
+    ["SkuPriceId","ContractedUnitPrice","reference","3.1.61","Valid reference to ContractedUnitPrice when provider supports negotiated pricing","SkuPriceId MUST be a valid reference to the ContractedUnitPrice when the service provider supports negotiated pricing concepts."],
+    ["SubAccountName","SubAccountId","mutual-null","3.1.63","Null when SubAccountId is null","SubAccountName MUST be null when SubAccountId is null."],
+    ["SubAccountName","SubAccountId","mutual-null","3.1.63","Not null when SubAccountId is not null","SubAccountName MUST NOT be null when SubAccountId is not null."],
+    ["SubAccountType","SubAccountId","mutual-null","3.1.64","Null when SubAccountId is null","SubAccountType MUST be null when SubAccountId is null."],
+    ["SubAccountType","SubAccountId","mutual-null","3.1.64","Not null when SubAccountId is not null","SubAccountType MUST NOT be null when SubAccountId is not null."],
+    ["BillingPeriodLastUpdated","BillingPeriodCreated","reference","3.2.3","Last updated at or after created timestamp","BillingPeriodLastUpdated MUST be greater than or equal to BillingPeriodCreated."],
+    ["BillingPeriodStatus","BillingPeriodStart","reference","3.2.5","Status reflects the period bounded by start and end","BillingPeriodStatus MUST represent the state of the billing period identified by BillingPeriodStart and BillingPeriodEnd."],
+    ["BillingPeriodStatus","BillingPeriodEnd","reference","3.2.5","Status reflects the period bounded by start and end","BillingPeriodStatus MUST represent the state of the billing period identified by BillingPeriodStart and BillingPeriodEnd."],
+    ["BillingCurrency","ContractCommitmentCategory","conditional-value","3.3.1","Populated when ContractCommitmentCategory is Spend","BillingCurrency MUST NOT be null when ContractCommitmentCategory is \"Spend\"."],
+    ["ContractCommitmentCost","ContractCommitmentCategory","conditional-value","3.3.5","Populated when ContractCommitmentCategory is Spend","ContractCommitmentCost MUST NOT be null when ContractCommitmentCategory is \"Spend\"."],
+    ["ContractCommitmentCost","BillingCurrency","reference","3.3.5","Denominated in BillingCurrency","ContractCommitmentCost MUST be denominated in the BillingCurrency."],
+    ["ContractCommitmentDiscountPercentage","ContractCommitmentBenefitCategory","conditional-value","3.3.8","Populated when BenefitCategory is Discount","ContractCommitmentDiscountPercentage MUST NOT be null when ContractCommitmentBenefitCategory is \"Discount\"."],
+    ["ContractCommitmentDiscountPercentage","ContractCommitmentBenefitCategory","conditional-value","3.3.8","Null when BenefitCategory is Availability","ContractCommitmentDiscountPercentage MUST be null when ContractCommitmentBenefitCategory is \"Availability\"."],
+    ["ContractCommitmentFulfillmentInterval","ContractCommitmentModel","conditional-value","3.3.10","Not Full Period when Model is Continuous","ContractCommitmentFulfillmentInterval MUST NOT be \"Full Period\" when ContractCommitmentModel is \"Continuous\"."],
+    ["ContractCommitmentId","ContractId","reference","3.3.11","Each Contract Commitment ID has one parent Contract ID","ContractCommitmentId MUST have one and only one parent ContractId."],
+    ["ContractCommitmentLastUpdated","ContractCommitmentCreated","reference","3.3.12","Last updated at or after created timestamp","ContractCommitmentLastUpdated MUST be greater than or equal to ContractCommitmentCreated."],
+    ["ContractCommitmentModel","ContractCommitmentFulfillmentInterval","conditional-value","3.3.14","Discontinuous when Fulfillment Interval is Full Period","ContractCommitmentModel MUST be \"Discontinuous\" when ContractCommitmentFulfillmentInterval is \"Full Period\"."],
+    ["ContractCommitmentPaymentInterval","ContractCommitmentPaymentModel","conditional-value","3.3.16","One-Time when Payment Model is All Upfront","ContractCommitmentPaymentInterval MUST be \"One-Time\" when ContractCommitmentPaymentModel is \"All Upfront\"."],
+    ["ContractCommitmentPaymentInterval","ContractCommitmentDurationType","reference","3.3.16","Granularity equal to or lesser than Duration Type","ContractCommitmentPaymentInterval SHOULD represent a time granularity equal to or lesser than the time granularity represented by ContractCommitmentDurationType."],
+    ["ContractCommitmentPaymentUpfrontPercentage","ContractCommitmentPaymentModel","conditional-value","3.3.18","1.0 when Payment Model is All Upfront","ContractCommitmentPaymentUpfrontPercentage MUST be 1.0 when ContractCommitmentPaymentModel is \"All Upfront\"."],
+    ["ContractCommitmentPaymentUpfrontPercentage","ContractCommitmentPaymentModel","conditional-value","3.3.18","0.0 when Payment Model is No Upfront","ContractCommitmentPaymentUpfrontPercentage MUST be 0.0 when ContractCommitmentPaymentModel is \"No Upfront\"."],
+    ["ContractCommitmentPaymentUpfrontPercentage","ContractCommitmentPaymentModel","conditional-value","3.3.18","Between 0.0 and 1.0 when Payment Model is Partial Upfront","ContractCommitmentPaymentUpfrontPercentage MUST be greater than 0.0 and less than 1.0 when ContractCommitmentPaymentModel is \"Partial Upfront\"."],
+    ["ContractCommitmentQuantity","ContractCommitmentCategory","conditional-value","3.3.21","Populated when ContractCommitmentCategory is Usage","ContractCommitmentQuantity MUST NOT be null when ContractCommitmentCategory is \"Usage\"."],
+    ["ContractCommitmentUnit","ContractCommitmentQuantity","mutual-null","3.3.23","Null when ContractCommitmentQuantity is null","ContractCommitmentUnit MUST be null when ContractCommitmentQuantity is null."],
+    ["ContractCommitmentUnit","ContractCommitmentQuantity","mutual-null","3.3.23","Not null when ContractCommitmentQuantity is not null","ContractCommitmentUnit MUST NOT be null when ContractCommitmentQuantity is not null."],
+    ["PricingCurrencyContractCommitmentCost","ContractCommitmentCategory","conditional-value","3.3.29","Populated when Category is Spend and PricingCurrency provided","PricingCurrencyContractCommitmentCost MUST NOT be null when ContractCommitmentCategory is \"Spend\" and PricingCurrency is provided."],
+    ["PricingCurrencyContractCommitmentCost","PricingCurrency","reference","3.3.29","Denominated in PricingCurrency","PricingCurrencyContractCommitmentCost MUST be denominated in the PricingCurrency."],
+    ["BilledCost","InvoiceIssueStatus","conditional-value","3.4.1","Sum equals payable amount when InvoiceIssueStatus is Issued","The sum of BilledCost for a given InvoiceDetailId, InvoiceId, and InvoiceIssuerName MUST be equal to the payable amount provided in the corresponding entries on the issued invoice when InvoiceIssueStatus is \"Issued\"."],
+    ["InvoiceDetailCreated","BillingPeriodLastUpdated","reference","3.4.7","At or before BillingPeriodLastUpdated when BillingPeriodStatus is Closed","InvoiceDetailCreated for a given BillingPeriodStart and InvoiceIssuerName MUST be earlier than or equal to BillingPeriod.BillingPeriodLastUpdated for the same BillingPeriodStart and InvoiceIssuerName when BillingPeriodStatus is \"Closed\"."],
+    ["InvoiceDetailDescription","InvoiceDetailId","reference","3.4.8","Describes charges represented by InvoiceDetailId","InvoiceDetailDescription MUST describe the charges represented by the InvoiceDetailId."],
+    ["InvoiceDetailId","InvoiceId","reference","3.4.10","Uniquely identifies a record within a given InvoiceId","InvoiceDetailId MUST uniquely identify a record within a given InvoiceId."],
+    ["InvoiceDetailLastUpdated","InvoiceDetailCreated","reference","3.4.11","Last updated at or after created timestamp","InvoiceDetailLastUpdated MUST be greater than or equal to InvoiceDetailCreated."],
+    ["InvoiceIssueDate","InvoiceId","reference","3.4.13","Date of issuance for the corresponding InvoiceId","InvoiceIssueDate MUST represent the official date of issuance for the corresponding InvoiceId."],
+    ["PaymentCurrencyBilledCost","PaymentCurrency","reference","3.4.17","Denominated in PaymentCurrency","PaymentCurrencyBilledCost MUST be denominated in the PaymentCurrency."],
+    ["PaymentCurrencyBilledCost","BilledCost","equals","3.4.17","PaymentCurrency equivalent of BilledCost","PaymentCurrencyBilledCost MUST be the PaymentCurrency-denominated equivalent of BilledCost."],
+    ["PaymentCurrencyInvoiceDetailId","InvoiceDetailId","equals","3.4.18","Matches InvoiceDetailId of the aggregation record","PaymentCurrencyInvoiceDetailId MUST match the InvoiceDetailId of the record representing the PaymentCurrencyBilledCost aggregation for the current row."],
+    ["PaymentDueDate","InvoiceId","reference","3.4.19","Payment deadline for the corresponding InvoiceId","PaymentDueDate MUST be the date specified by the invoice issuer as the deadline for payment for the corresponding InvoiceId."],
+    ["ReferenceInvoiceId","InvoiceId","equals","3.4.22","Matches original invoice's InvoiceId when adjusting another invoice","ReferenceInvoiceId MUST match the InvoiceId of the original invoice when it adjusts another invoice."]
+  ]
+};
+
+</script>
+
+<script>
+const D = window.FOCUS_DATA;
+const VS = D.versions;                       // ["v1.0"...]
+const NODE_IDS = Object.keys(D.nodes);
+const SVG = document.getElementById('graph');
+const VIEW = document.getElementById('viewport');
+const gLinks = document.getElementById('links');
+const gNodes = document.getElementById('nodes');
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+// ---------- helpers ----------
+function displayName(id){
+  let s = id.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g,'$1 $2');
+  s = s.replace(/\bId\b/g,'ID').replace(/\bSku\b/g,'SKU');
+  return s;
+}
+// Spec column pages: /docs/specification/<version>/columns/<dataset>/<display-name slug>/
+const DS_SLUG = { CU:"cost-and-usage", CC:"contract-commitment", ID:"invoice-detail", BP:"billing-period" };
+const SLUG_OVERRIDES = { ProviderName:"provider-deprecated", PublisherName:"publisher-deprecated" };
+function specUrl(id){
+  const [ds, mask] = D.nodes[id];
+  // link the latest version that defines the column
+  const ver = D.versions[mask.lastIndexOf('1')].replace('.','-');
+  const slug = SLUG_OVERRIDES[id] || displayName(id).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  return 'https://focus.finops.org/docs/specification/'+ver+'/columns/'+DS_SLUG[ds]+'/'+slug+'/';
+}
+function maskToVersions(mask){ return VS.filter((v,i)=>mask[i]==='1'); }
+function el(tag,attrs){ const e=document.createElementNS(SVGNS,tag); if(attrs) for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+
+// ---------- state ----------
+const state = {
+  version: String(VS.length-1),            // version index string; defaults to latest
+  datasets: new Set(Object.keys(D.datasets)),
+  rels: new Set(Object.keys(D.relTypes)),
+  concept: '',
+  search: '',
+  selected: null,
+  hover: null
+};
+
+// ---------- build graph model ----------
+// nodes
+const nodes = {};
+NODE_IDS.forEach(id=>{
+  const [ds,mask,dep] = D.nodes[id];
+  nodes[id] = { id, ds, mask, dep:!!dep, name:displayName(id),
+                x:0,y:0,vx:0,vy:0, deg:0 };
+});
+// rules -> directed link buckets keyed "a|b" (unordered for drawing)
+const rulesByPair = {};      // "a|b" -> [ruleObjs]
+const adjacency = {};        // id -> Set(neighbourIds)
+NODE_IDS.forEach(id=>adjacency[id]=new Set());
+D.rules.forEach(r=>{
+  const [s,t,type,section,cond,quote]=r;
+  if(!nodes[s]||!nodes[t]) return;
+  const key = s<t ? s+'|'+t : t+'|'+s;
+  (rulesByPair[key]=rulesByPair[key]||[]).push({s,t,type,section,cond,quote});
+  adjacency[s].add(t); adjacency[t].add(s);
+});
+const TYPE_PRIORITY = ['mutual-null','requires','equals','conditional-value','reference'];
+const links = Object.keys(rulesByPair).map(key=>{
+  const [a,b]=key.split('|');
+  const rs=rulesByPair[key];
+  let best=rs[0].type;
+  for(const p of TYPE_PRIORITY){ if(rs.some(x=>x.type===p)){best=p;break;} }
+  nodes[a].deg++; nodes[b].deg++;
+  return { key, a, b, rules:rs, type:best,
+           types:new Set(rs.map(x=>x.type)),
+           sa:el('line',{class:'link'}) };
+});
+// degree already counted per pair; add for radius
+document.getElementById('statN').textContent = NODE_IDS.length;
+document.getElementById('statE').textContent = links.length;
+
+// ---------- render skeleton ----------
+const nodeEls = {};
+NODE_IDS.forEach(id=>{
+  const n=nodes[id];
+  const g=el('g',{class:'node'});
+  const r = 6 + Math.min(9, Math.sqrt(n.deg)*2.1);
+  n.r=r;
+  const c=el('circle',{r:r, fill:D.datasets[n.ds].color});
+  if(n.dep){ c.setAttribute('fill','#6b7580'); c.setAttribute('stroke-dasharray','2 2'); }
+  const tx=el('text',{x:0,y:r+11,'text-anchor':'middle'});
+  tx.textContent=n.name;
+  g.appendChild(c); g.appendChild(tx);
+  g.addEventListener('pointerdown',e=>startDrag(e,id));
+  g.addEventListener('mouseenter',()=>{ state.hover=id; applyClasses(); });
+  g.addEventListener('mouseleave',()=>{ state.hover=null; applyClasses(); });
+  g.addEventListener('click',e=>{ e.stopPropagation(); if(!dragMoved) select(id); });
+  gNodes.appendChild(g);
+  nodeEls[id]=g;
+});
+links.forEach(l=>{
+  l.sa.setAttribute('stroke', D.relTypes[l.type].color);
+  l.sa.setAttribute('stroke-width', 1+Math.min(3,l.rules.length*0.6));
+  gLinks.appendChild(l.sa);
+});
+
+// ---------- force layout ----------
+let W=SVG.clientWidth, H=SVG.clientHeight;
+function seed(){
+  const R=Math.min(W,H)*0.42;
+  NODE_IDS.forEach((id,i)=>{
+    const n=nodes[id], a=i*2.399963; const rr=R*Math.sqrt((i+1)/NODE_IDS.length);
+    n.x=W/2+rr*Math.cos(a); n.y=H/2+rr*Math.sin(a); n.vx=n.vy=0;
+  });
+}
+let alpha=1;
+function tick(){
+  const active = activeNodeSet();
+  const list = NODE_IDS.filter(id=>active.has(id));
+  // repulsion (only active nodes)
+  for(let i=0;i<list.length;i++){
+    const a=nodes[list[i]];
+    for(let j=i+1;j<list.length;j++){
+      const b=nodes[list[j]];
+      let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy||0.01;
+      if(d2>90000) continue;
+      const f=2600/d2;
+      const d=Math.sqrt(d2); dx/=d; dy/=d;
+      a.vx+=dx*f; a.vy+=dy*f; b.vx-=dx*f; b.vy-=dy*f;
+    }
+  }
+  // springs
+  links.forEach(l=>{
+    if(!active.has(l.a)||!active.has(l.b)) return;
+    const a=nodes[l.a], b=nodes[l.b];
+    let dx=b.x-a.x, dy=b.y-a.y, d=Math.sqrt(dx*dx+dy*dy)||0.01;
+    const target=90+ (a.r+b.r);
+    const f=(d-target)*0.015;
+    dx/=d; dy/=d;
+    a.vx+=dx*f; a.vy+=dy*f; b.vx-=dx*f; b.vy-=dy*f;
+  });
+  // gravity to center + integrate
+  list.forEach(id=>{
+    const n=nodes[id];
+    if(n===dragNode) return;
+    n.vx+=(W/2-n.x)*0.0016; n.vy+=(H/2-n.y)*0.0016;
+    n.vx*=0.86; n.vy*=0.86;
+    n.x+=n.vx*alpha; n.y+=n.vy*alpha;
+  });
+  positionAll();
+  alpha*=0.994; if(alpha<0.02) alpha=0.02;
+  raf=requestAnimationFrame(tick);
+}
+let raf=null;
+function positionAll(){
+  NODE_IDS.forEach(id=>{ const n=nodes[id]; nodeEls[id].setAttribute('transform',`translate(${n.x},${n.y})`); });
+  links.forEach(l=>{ const a=nodes[l.a], b=nodes[l.b];
+    l.sa.setAttribute('x1',a.x); l.sa.setAttribute('y1',a.y);
+    l.sa.setAttribute('x2',b.x); l.sa.setAttribute('y2',b.y); });
+}
+function reheat(v){ alpha=v||0.7; }
+
+// ---------- filtering ----------
+function versionOK(n){ if(state.version==='all') return true; return n.mask[+state.version]==='1'; }
+function nodeVisible(id){
+  const n=nodes[id];
+  if(!versionOK(n)) return false;
+  if(!state.datasets.has(n.ds)) return false;
+  return true;
+}
+function activeNodeSet(){
+  const s=new Set();
+  NODE_IDS.forEach(id=>{ if(nodeVisible(id)) s.add(id); });
+  return s;
+}
+function linkVisible(l){
+  if(!nodeVisible(l.a)||!nodeVisible(l.b)) return false;
+  // visible if any of its rule types is enabled
+  for(const t of l.types) if(state.rels.has(t)) return true;
+  return false;
+}
+
+function applyFilters(){
+  const active=activeNodeSet();
+  NODE_IDS.forEach(id=>{
+    nodeEls[id].style.display = active.has(id) ? '' : 'none';
+  });
+  links.forEach(l=>{ l.sa.style.display = linkVisible(l) ? '' : 'none'; });
+  applyClasses();
+  reheat(0.6);
+}
+
+// concept + search + hover/selection highlight
+function conceptSet(){ return state.concept ? new Set(D.concepts[state.concept]||[]) : null; }
+function searchSet(){
+  if(!state.search) return null;
+  const q=state.search.toLowerCase();
+  const s=new Set();
+  NODE_IDS.forEach(id=>{ if(id.toLowerCase().includes(q)||nodes[id].name.toLowerCase().includes(q)) s.add(id); });
+  return s;
+}
+function egoNet(anchor){
+  if(!anchor) return null;
+  const s=new Set([anchor]);
+  adjacency[anchor].forEach(x=>{ if(nodeVisible(x)) s.add(x); });
+  return s;
+}
+function applyClasses(){
+  const cSet=conceptSet(), sSet=searchSet();
+  // priority: live hover > active search > concept spotlight > lingering selection
+  const hoverEgo = state.hover ? egoNet(state.hover) : null;
+  const selEgo = (!state.hover && !state.search && !state.concept && state.selected) ? egoNet(state.selected) : null;
+  let emphasize = hoverEgo || sSet || cSet || selEgo;
+  // link anchor: whichever single node drives incident-link highlighting
+  const anchor = state.hover || (state.search ? null : (state.concept ? null : state.selected));
+
+  NODE_IDS.forEach(id=>{
+    const g=nodeEls[id]; if(g.style.display==='none') return;
+    g.classList.remove('hot','dim','faded');
+    if(emphasize){
+      if(emphasize.has(id)) g.classList.add('hot');
+      else { g.classList.add('dim'); g.classList.add('faded'); }
+    }
+    if(state.selected===id) g.classList.add('hot');
+  });
+  // link highlight
+  links.forEach(l=>{
+    if(l.sa.style.display==='none') return;
+    l.sa.classList.remove('hot','dim');
+    const relevantType=[...l.types].some(t=>state.rels.has(t));
+    if(!relevantType) return;
+    if(anchor){
+      if(l.a===anchor||l.b===anchor) l.sa.classList.add('hot');
+      else l.sa.classList.add('dim');
+    } else if(emphasize){
+      if(emphasize.has(l.a)&&emphasize.has(l.b)) l.sa.classList.add('hot');
+      else l.sa.classList.add('dim');
+    }
+  });
+}
+
+// ---------- selection / detail panel ----------
+const detail=document.getElementById('detail');
+function select(id){
+  state.selected=id; applyClasses();
+  const n=nodes[id];
+  document.getElementById('dName').textContent=n.name;
+  document.getElementById('dId').textContent=n.id;
+  const b=document.getElementById('dBadges'); b.innerHTML='';
+  const ds=document.createElement('span'); ds.className='badge ds';
+  ds.style.background=D.datasets[n.ds].color; ds.textContent=D.datasets[n.ds].label; b.appendChild(ds);
+  if(n.dep){ const d=document.createElement('span'); d.className='badge dep'; d.textContent='Deprecated'; b.appendChild(d); }
+  const deg=document.createElement('span'); deg.className='badge'; deg.textContent=n.deg+' link'+(n.deg===1?'':'s'); b.appendChild(deg);
+  // versions
+  const v=document.getElementById('dVer'); v.innerHTML='';
+  VS.forEach((vv,i)=>{ const it=document.createElement('i'); it.textContent=vv.replace('v',''); if(n.mask[i]==='1') it.className='in'; v.appendChild(it); });
+
+  // relationships involving this node
+  const body=document.getElementById('dBody'); body.innerHTML='';
+  const outRules=[], inRules=[];
+  D.rules.forEach(r=>{ const[s,t]=r; if(!nodes[s]||!nodes[t])return;
+    if(s===id) outRules.push(r); else if(t===id) inRules.push(r); });
+
+  function relCard(r, incoming){
+    const [s,t,type,section,cond,quote]=r;
+    const other = incoming? s : t;
+    const rt=D.relTypes[type];
+    const card=document.createElement('div'); card.className='rel';
+    const arrow = rt.directed ? (incoming?'←':'→') : '↔';
+    card.innerHTML =
+      `<div class="top"><span class="rtype" style="background:${rt.color}">${type}</span>`+
+      `<span class="dir">${incoming?'<span class="tgt" data-id="'+other+'">'+nodes[other].name+'</span> '+arrow+' this':'this '+arrow+' <span class="tgt" data-id="'+other+'">'+nodes[other].name+'</span>'}</span></div>`+
+      (cond?`<div class="cond">${cond}</div>`:'')+
+      `<div class="q">${quote.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`+
+      `<div class="sref">FOCUS spec §${section}</div>`;
+    card.querySelectorAll('.tgt').forEach(x=>x.addEventListener('click',()=>select(x.dataset.id)));
+    return card;
+  }
+  const s1=document.createElement('div'); s1.className='sec'; s1.textContent=`Outgoing rules (${outRules.length})`; body.appendChild(s1);
+  if(outRules.length) outRules.forEach(r=>body.appendChild(relCard(r,false)));
+  else { const e=document.createElement('div'); e.className='empty'; e.textContent='This column imposes no rule that references another column.'; body.appendChild(e); }
+
+  const s2=document.createElement('div'); s2.className='sec'; s2.textContent=`Incoming rules (${inRules.length})`; body.appendChild(s2);
+  if(inRules.length) inRules.forEach(r=>body.appendChild(relCard(r,true)));
+  else { const e=document.createElement('div'); e.className='empty'; e.textContent='No other column’s rule references this column.'; body.appendChild(e); }
+
+  // concepts
+  const inConcepts=Object.keys(D.concepts).filter(c=>D.concepts[c].includes(id));
+  const s3=document.createElement('div'); s3.className='sec'; s3.textContent=`Concepts (${inConcepts.length})`; body.appendChild(s3);
+  if(inConcepts.length){ const wrap=document.createElement('div'); wrap.className='concept-tags';
+    inConcepts.forEach(c=>{ const t=document.createElement('span'); t.className='ctag'; t.textContent=c;
+      t.addEventListener('click',()=>{ document.getElementById('concept').value=c; state.concept=c; applyClasses(); updateConceptHint(); });
+      wrap.appendChild(t); }); body.appendChild(wrap);
+  } else { const e=document.createElement('div'); e.className='empty'; e.textContent='Not grouped under a Section 2 concept.'; body.appendChild(e); }
+
+  const dl=document.createElement('div'); dl.className='dlink';
+  dl.innerHTML=`<a href="${specUrl(id)}" target="_blank" rel="noopener">Open column in the FOCUS spec ↗</a>`;
+  body.appendChild(dl);
+
+  detail.classList.add('open');
+}
+function deselect(){ state.selected=null; detail.classList.remove('open'); applyClasses(); }
+document.getElementById('dclose').addEventListener('click',deselect);
+document.getElementById('clear').addEventListener('click',()=>{ deselect(); document.getElementById('search').value=''; state.search=''; document.getElementById('searchx').style.display='none'; document.getElementById('concept').value=''; state.concept=''; updateConceptHint(); applyClasses(); });
+
+// ---------- drag / pan / zoom ----------
+let dragNode=null, dragMoved=false, dragOff={x:0,y:0};
+function toWorld(clientX,clientY){
+  const r=SVG.getBoundingClientRect();
+  return { x:(clientX-r.left-view.tx)/view.k, y:(clientY-r.top-view.ty)/view.k };
+}
+function startDrag(e,id){
+  e.stopPropagation(); dragMoved=false; dragNode=nodes[id];
+  const w=toWorld(e.clientX,e.clientY); dragOff.x=dragNode.x-w.x; dragOff.y=dragNode.y-w.y;
+  window.addEventListener('pointermove',onDrag); window.addEventListener('pointerup',endDrag);
+}
+function onDrag(e){
+  if(!dragNode)return; dragMoved=true;
+  const w=toWorld(e.clientX,e.clientY);
+  dragNode.x=w.x+dragOff.x; dragNode.y=w.y+dragOff.y; dragNode.vx=dragNode.vy=0;
+  reheat(0.5);
+}
+function endDrag(){ dragNode=null; window.removeEventListener('pointermove',onDrag); window.removeEventListener('pointerup',endDrag); }
+
+const view={k:1,tx:0,ty:0};
+function applyView(){ VIEW.setAttribute('transform',`translate(${view.tx},${view.ty}) scale(${view.k})`); }
+let panning=false,panStart={x:0,y:0,tx:0,ty:0};
+SVG.addEventListener('pointerdown',e=>{ if(e.target.closest('.node'))return; panning=true; SVG.classList.add('grabbing');
+  panStart={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty}; });
+window.addEventListener('pointermove',e=>{ if(!panning)return; view.tx=panStart.tx+(e.clientX-panStart.x); view.ty=panStart.ty+(e.clientY-panStart.y); applyView(); });
+window.addEventListener('pointerup',()=>{ panning=false; SVG.classList.remove('grabbing'); });
+SVG.addEventListener('click',e=>{ if(!e.target.closest('.node')&&!dragMoved){ /* background click keeps selection */ } });
+SVG.addEventListener('wheel',e=>{ e.preventDefault();
+  const r=SVG.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  const f=e.deltaY<0?1.12:0.893, nk=Math.max(0.25,Math.min(4,view.k*f));
+  view.tx=mx-(mx-view.tx)*(nk/view.k); view.ty=my-(my-view.ty)*(nk/view.k); view.k=nk; applyView();
+},{passive:false});
+function zoomBy(f){ const mx=W/2,my=H/2, nk=Math.max(0.25,Math.min(4,view.k*f));
+  view.tx=mx-(mx-view.tx)*(nk/view.k); view.ty=my-(my-view.ty)*(nk/view.k); view.k=nk; applyView(); }
+document.getElementById('zin').onclick=()=>zoomBy(1.2);
+document.getElementById('zout').onclick=()=>zoomBy(0.83);
+document.getElementById('zfit').onclick=fitView;
+function fitView(){
+  const act=[...activeNodeSet()]; if(!act.length)return;
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  act.forEach(id=>{const n=nodes[id]; minX=Math.min(minX,n.x-n.r);minY=Math.min(minY,n.y-n.r);maxX=Math.max(maxX,n.x+n.r);maxY=Math.max(maxY,n.y+n.r);});
+  const pad=60, bw=maxX-minX+pad*2, bh=maxY-minY+pad*2;
+  const k=Math.max(0.25,Math.min(2.2,Math.min(W/bw,H/bh)));
+  view.k=k; view.tx=W/2-k*(minX+maxX)/2; view.ty=H/2-k*(minY+maxY)/2; applyView();
+}
+
+// ---------- controls UI ----------
+// version pills
+const verbar=document.getElementById('verbar');
+function mkVpill(label,val){ const b=document.createElement('button'); b.className='vpill'+(state.version===val?' on':''); b.textContent=label; b.dataset.v=val;
+  b.onclick=()=>{ state.version=val; [...verbar.querySelectorAll('.vpill')].forEach(x=>x.classList.toggle('on',x.dataset.v===val)); applyFilters(); setTimeout(fitView,400); };
+  verbar.appendChild(b); }
+VS.forEach((v,i)=>mkVpill(v,String(i)));
+
+// dataset filters
+const dsF=document.getElementById('dsFilters');
+Object.keys(D.datasets).forEach(code=>{
+  const cnt=NODE_IDS.filter(id=>nodes[id].ds===code).length;
+  const row=document.createElement('div'); row.className='row'; row.dataset.ds=code;
+  row.innerHTML=`<span class="sw" style="background:${D.datasets[code].color}"></span><span class="nm">${D.datasets[code].label}</span><span class="ct">${cnt}</span>`;
+  row.onclick=()=>{ if(state.datasets.has(code))state.datasets.delete(code); else state.datasets.add(code);
+    row.classList.toggle('off',!state.datasets.has(code)); applyFilters(); };
+  dsF.appendChild(row);
+});
+// relationship filters
+const relF=document.getElementById('relFilters');
+Object.keys(D.relTypes).forEach(t=>{
+  const cnt=links.filter(l=>l.types.has(t)).length;
+  const row=document.createElement('div'); row.className='row'; row.title=D.relTypes[t].desc;
+  row.innerHTML=`<span class="sw line" style="border-top-color:${D.relTypes[t].color}"></span><span class="nm">${D.relTypes[t].label}</span><span class="ct">${cnt}</span>`;
+  row.onclick=()=>{ if(state.rels.has(t))state.rels.delete(t); else state.rels.add(t);
+    row.classList.toggle('off',!state.rels.has(t)); applyFilters(); };
+  relF.appendChild(row);
+});
+// concept dropdown
+const conceptSel=document.getElementById('concept');
+Object.keys(D.concepts).sort().forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=`${c} (${D.concepts[c].length})`; conceptSel.appendChild(o); });
+conceptSel.onchange=()=>{ state.concept=conceptSel.value; applyClasses(); updateConceptHint(); };
+function updateConceptHint(){ const h=document.getElementById('conceptHint');
+  if(state.concept){ h.textContent=`${D.concepts[state.concept].length} columns are grouped under “${state.concept}”. They are spotlighted; everything else is dimmed.`; }
+  else h.textContent='FOCUS Section 2 concepts group columns that work together. Pick one to spotlight its members.'; }
+
+// legend
+const legend=document.getElementById('legend');
+Object.keys(D.datasets).forEach(code=>{ const c=document.createElement('div'); c.className='chip';
+  c.innerHTML=`<span class="sw" style="background:${D.datasets[code].color}"></span>${D.datasets[code].label}`; legend.appendChild(c); });
+
+// search
+const searchInp=document.getElementById('search'), searchX=document.getElementById('searchx');
+searchInp.addEventListener('input',()=>{ state.search=searchInp.value.trim(); searchX.style.display=state.search?'block':'none'; applyClasses();
+  if(state.search){ const first=[...(searchSet()||[])].filter(nodeVisible)[0]; if(first){ centerOn(first);} } });
+searchX.onclick=()=>{ searchInp.value=''; state.search=''; searchX.style.display='none'; applyClasses(); };
+function centerOn(id){ const n=nodes[id]; view.tx=W/2-view.k*n.x; view.ty=H/2-view.k*n.y; applyView(); }
+
+document.getElementById('reset').onclick=()=>{ seed(); reheat(1); setTimeout(fitView,600); };
+document.getElementById('sidetoggle').onclick=()=>document.getElementById('side').classList.toggle('open');
+
+// resize
+function resize(){ W=SVG.clientWidth; H=SVG.clientHeight; }
+window.addEventListener('resize',()=>{ resize(); });
+
+// ---------- go ----------
+resize(); seed(); applyFilters(); applyView();
+raf=requestAnimationFrame(tick);
+setTimeout(fitView,900);
+</script>
+
+</body>
+</html>
