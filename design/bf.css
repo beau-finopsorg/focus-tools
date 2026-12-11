@@ -1,7 +1,8 @@
-/* bf.css: beau-finopsorg design system, v1.0.
+/* bf.css: beau-finopsorg design system, v1.1.
    Tokens, layout, components, and motion hooks for public beau-finopsorg pages.
+   v1.1 adds the doc layer (reading pages) and the tool layer (dense interactive pages).
    Pair with bf.js for parallax, pinning, panning, and reveals.
-   Vendored copy; the source is beau-finopsorg/bf-design-system. Change it there first. */
+   Source: github.com/beau-finopsorg/bf-design-system. Docs: README.md there. MIT license. */
 
 /* ------------------------------------------------------------------ tokens */
 :root {
@@ -25,6 +26,17 @@
   --bf-ok: #2f9e6b;
   --bf-warn: #c98a12;
   --bf-bad: #d1493f;
+
+  /* Categorical marks for charts, graphs, and legends (v1.1). Each passes 3:1
+     non-text contrast on paper, mist, black, and graphite. Not for body text. */
+  --bf-cat-1: #4a7fd9;
+  --bf-cat-2: #b07d00;
+  --bf-cat-3: #1f9a8a;
+  --bf-cat-4: #a35bc8;
+  --bf-cat-5: #c45a2c;
+  --bf-cat-6: #cc4b7c;
+  --bf-cat-7: #6b8f1d;
+  --bf-cat-8: #7c7c84;
 
   /* Type */
   --bf-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -60,6 +72,16 @@
   --bf-accent-fg: var(--bf-moss);
   --bf-btn-bg: var(--bf-ink);
   --bf-btn-fg: #fff;
+  /* v1.1: status text and tints, code, controls. Text pairs pass 4.5:1. */
+  --bf-ok-fg: #1c6e48;   --bf-ok-bg: #e2f3e9;
+  --bf-warn-fg: #7f5600; --bf-warn-bg: #fbf0d6;
+  --bf-bad-fg: #ac2f26;  --bf-bad-bg: #fbe4e1;
+  --bf-info-fg: #2f5fb0; --bf-info-bg: #e6edf9;
+  --bf-neutral-fg: var(--bf-ink-2); --bf-neutral-bg: #ececea;
+  --bf-add-bg: #d9f2c4;  --bf-del-bg: #fbdcd8;
+  --bf-code-bg: #f0f0ec;
+  --bf-ctl-bg: #fff;
+  --bf-ctl-on: var(--bf-moss);
   background: var(--bf-bg);
   color: var(--bf-fg);
 }
@@ -73,6 +95,15 @@
   --bf-accent-fg: var(--bf-signal);
   --bf-btn-bg: var(--bf-signal);
   --bf-btn-fg: var(--bf-black);
+  --bf-ok-fg: #5fd39b;   --bf-ok-bg: #203730;
+  --bf-warn-fg: #f0b443; --bf-warn-bg: #3f331e;
+  --bf-bad-fg: #ff8a7d;  --bf-bad-bg: #402627;
+  --bf-info-fg: #8fb4ff; --bf-info-bg: #253146;
+  --bf-neutral-fg: var(--bf-snow-2); --bf-neutral-bg: #37383c;
+  --bf-add-bg: #2c3416;  --bf-del-bg: #421c1a;
+  --bf-code-bg: #17181c;
+  --bf-ctl-bg: var(--bf-night);
+  --bf-ctl-on: var(--bf-signal);
   color-scheme: dark;
 }
 
@@ -284,6 +315,256 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 .bf-footer a { color: var(--bf-ink); }
 .bf-footer__row { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 18px; margin-top: 18px; border-top: 1px solid rgba(0,0,0,.1); }
 
+/* ==================================================== doc layer (v1.1)
+   Reading pages: explainers, reports, guides. Prose sections default to
+   .bf-light. Shell: compact nav, optional side nav, article, on-this-page. */
+
+/* Compact nav: full width, for doc and tool pages. */
+.bf-nav--compact .bf-nav__in { max-width: none; }
+.bf-nav__title { color: var(--bf-snow-2); font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bf-nav__title::before { content: "/"; margin-right: 12px; color: rgba(255, 255, 255, .25); }
+@media (max-width: 560px) { .bf-nav__title { display: none; } }
+
+/* Page grid. Side nav and TOC are optional; the article never exceeds --bf-text. */
+.bf-doc {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;
+  width: 100%; max-width: calc(240px + var(--bf-text) + 200px + 96px + 2 * var(--bf-gutter));
+  margin: 0 auto; padding: 40px var(--bf-gutter) 96px;
+}
+.bf-doc__main { min-width: 0; max-width: var(--bf-text); }
+@media (min-width: 1000px) {
+  .bf-doc:has(> .bf-sidenav) { grid-template-columns: 240px minmax(0, var(--bf-text)); gap: 48px; }
+}
+@media (min-width: 1280px) {
+  .bf-doc:has(> .bf-toc) { grid-template-columns: minmax(0, var(--bf-text)) 200px; }
+  .bf-doc:has(> .bf-sidenav):has(> .bf-toc) { grid-template-columns: 240px minmax(0, var(--bf-text)) 200px; }
+}
+
+/* Side nav: a <details open>. bf.js closes it on narrow screens; without JS it stays open. */
+.bf-sidenav { font-size: .875rem; }
+.bf-sidenav > summary { cursor: pointer; padding: 10px 14px; border-radius: var(--bf-r-sm); background: var(--bf-card); box-shadow: inset 0 0 0 1px var(--bf-line); font-weight: 600; color: var(--bf-fg); list-style: none; }
+.bf-sidenav > summary::-webkit-details-marker { display: none; }
+.bf-sidenav > summary::after { content: "+"; float: right; color: var(--bf-fg-2); }
+.bf-sidenav[open] > summary::after { content: "\2212"; }
+.bf-sidenav__body { padding: 14px 4px 4px; }
+.bf-sidenav h2, .bf-sidenav__group { margin: 18px 0 6px; padding: 0 10px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--bf-fg-2); }
+.bf-sidenav ul { margin: 0; padding: 0; list-style: none; }
+.bf-sidenav a { display: block; padding: 5px 10px; border-radius: 8px; color: var(--bf-fg); text-decoration: none; line-height: 1.35; }
+.bf-sidenav a:hover { background: var(--bf-code-bg); }
+.bf-sidenav a[aria-current="page"] { background: var(--bf-code-bg); color: var(--bf-accent-fg); font-weight: 600; box-shadow: inset 2px 0 0 var(--bf-accent-fg); }
+.bf-sidenav .bf-input { margin-bottom: 4px; }
+@media (min-width: 1000px) {
+  .bf-sidenav { position: sticky; top: calc(var(--bf-nav-h) + 24px); align-self: start; max-height: calc(100svh - var(--bf-nav-h) - 48px); overflow-y: auto; scrollbar-width: thin; }
+  .bf-sidenav > summary { display: none; }
+  .bf-sidenav__body { padding-top: 0; }
+}
+
+/* On this page. Sticky column at 1280px and up; .bf-toc--inline shows at every width. */
+.bf-toc { display: none; font-size: .8125rem; }
+.bf-toc b { display: block; margin-bottom: 8px; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--bf-fg-2); }
+.bf-toc ol, .bf-toc ul { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--bf-line); }
+.bf-toc ol ol, .bf-toc ul ul { border: 0; padding-left: 12px; }
+.bf-toc a { display: block; padding: 4px 0 4px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--bf-fg-2); text-decoration: none; line-height: 1.35; }
+.bf-toc a:hover { color: var(--bf-fg); }
+.bf-toc a[aria-current] { color: var(--bf-accent-fg); border-left-color: var(--bf-accent-fg); font-weight: 600; }
+@media (min-width: 1280px) { .bf-toc { display: block; position: sticky; top: calc(var(--bf-nav-h) + 24px); align-self: start; max-height: calc(100svh - var(--bf-nav-h) - 48px); overflow-y: auto; } }
+.bf-toc--inline { display: block; position: static; margin: 0 0 32px; padding: 16px 20px; border-radius: var(--bf-r); background: var(--bf-card); box-shadow: inset 0 0 0 1px var(--bf-line); }
+
+/* Article head */
+.bf-doc__head { margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--bf-line); }
+.bf-doc__title { margin: 0; font-size: clamp(2rem, 4.4vw, 3.25rem); line-height: 1.06; letter-spacing: -.035em; font-weight: 700; color: var(--bf-fg); text-wrap: balance; }
+.bf-doc__head .bf-lede { max-width: 56ch; font-size: clamp(1.1rem, 1.5vw, 1.3rem); }
+.bf-doc__head .bf-meta, .bf-doc__head .bf-chips { margin-top: 20px; }
+
+/* Breadcrumb */
+.bf-crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0 0 14px; padding: 0; list-style: none; font-size: .8125rem; color: var(--bf-fg-2); }
+.bf-crumbs li + li::before { content: "/"; margin: 0 8px; opacity: .5; }
+.bf-crumbs a { color: var(--bf-fg-2); text-decoration: none; }
+.bf-crumbs a:hover { color: var(--bf-fg); text-decoration: underline; }
+
+/* Meta strip: key/value facts such as version, date, run date. */
+.bf-meta { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+.bf-meta > div { min-width: 0; }
+.bf-meta dt { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--bf-fg-2); }
+.bf-meta dd { margin: 2px 0 0; font-weight: 600; color: var(--bf-fg); font-variant-numeric: tabular-nums; }
+
+/* Prose: long-form typography. Works on all three themes. */
+.bf-prose { font-size: 1.0625rem; line-height: 1.65; color: var(--bf-fg); letter-spacing: -.005em; }
+.bf-prose > :first-child { margin-top: 0; }
+.bf-prose :where(p, ul, ol, dl, blockquote, pre, figure, table, .bf-table-wrap, .bf-callout, .bf-panel, .bf-kpis, .bf-steps, .bf-split) { margin: 0 0 1.25em; }
+.bf-prose :where(h2, h3, h4) { color: var(--bf-fg); font-weight: 700; text-wrap: balance; scroll-margin-top: calc(var(--bf-nav-h) + 20px); }
+.bf-prose h2 { margin: 2.4em 0 .6em; font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.15; letter-spacing: -.03em; }
+.bf-prose h3 { margin: 1.9em 0 .5em; font-size: 1.3rem; line-height: 1.25; letter-spacing: -.02em; }
+.bf-prose h4 { margin: 1.6em 0 .4em; font-size: 1.0625rem; letter-spacing: -.01em; }
+.bf-prose :where(ul, ol) { padding-left: 1.4em; }
+.bf-prose li + li { margin-top: .35em; }
+.bf-prose li > :where(ul, ol) { margin: .35em 0 0; }
+.bf-prose ::marker { color: var(--bf-fg-2); }
+.bf-prose strong, .bf-prose b { font-weight: 650; }
+.bf-prose dt { font-weight: 650; }
+.bf-prose dd { margin: .2em 0 .8em 1.2em; color: var(--bf-fg-2); }
+.bf-prose blockquote { padding: .2em 0 .2em 1.1em; border-left: 3px solid var(--bf-accent-fg); color: var(--bf-fg-2); }
+.bf-prose blockquote > :last-child { margin-bottom: 0; }
+.bf-prose :not(pre) > code { padding: .12em .38em; border-radius: 6px; background: var(--bf-code-bg); font-size: .88em; overflow-wrap: anywhere; }
+.bf-prose pre, .bf-pre { padding: 16px 18px; border-radius: var(--bf-r-sm); background: var(--bf-code-bg); box-shadow: inset 0 0 0 1px var(--bf-line); overflow-x: auto; font: .875rem/1.6 var(--bf-mono); tab-size: 2; }
+.bf-prose pre code { font-size: inherit; }
+.bf-prose hr { height: 1px; margin: 2.4em 0; border: 0; background: var(--bf-line); }
+.bf-prose img, .bf-prose svg { max-width: 100%; height: auto; }
+.bf-prose figure { margin-left: 0; margin-right: 0; }
+.bf-prose figcaption { margin-top: 10px; font-size: var(--bf-t-small); color: var(--bf-fg-2); }
+.bf-prose :where(ins) { background: var(--bf-add-bg); text-decoration: none; border-radius: 3px; }
+.bf-prose :where(del) { background: var(--bf-del-bg); border-radius: 3px; }
+.bf-prose sup a { text-decoration: none; font-weight: 600; }
+.bf-prose kbd { padding: .1em .4em; border-radius: 5px; box-shadow: inset 0 -1px 0 var(--bf-line), inset 0 0 0 1px var(--bf-line); }
+/* Bare tables in prose scroll sideways instead of widening the page. */
+.bf-prose table:not(.bf-table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .9375rem; }
+.bf-prose table:not(.bf-table) :where(th, td) { padding: 9px 12px; border-bottom: 1px solid var(--bf-line); text-align: left; vertical-align: top; }
+.bf-prose table:not(.bf-table) th { font-weight: 650; border-bottom-color: var(--bf-fg-2); }
+.bf-footnotes { margin-top: 3em; padding-top: 1.2em; border-top: 1px solid var(--bf-line); font-size: .875rem; color: var(--bf-fg-2); }
+.bf-footnotes ol { padding-left: 1.4em; }
+
+/* Callout variants. .bf-callout (v1.0) holds a badge and text; add a variant
+   for meaning. Block content goes in .bf-callout__body. */
+.bf-callout--note, .bf-callout--warn, .bf-callout--ok, .bf-callout--bad, .bf-callout--status {
+  background: var(--bf-c-bg); box-shadow: inset 3px 0 0 var(--bf-c-fg), inset 0 0 0 1px var(--bf-line);
+}
+.bf-callout--note { --bf-c-fg: var(--bf-info-fg); --bf-c-bg: var(--bf-info-bg); }
+.bf-callout--warn { --bf-c-fg: var(--bf-warn-fg); --bf-c-bg: var(--bf-warn-bg); }
+.bf-callout--ok { --bf-c-fg: var(--bf-ok-fg); --bf-c-bg: var(--bf-ok-bg); }
+.bf-callout--bad { --bf-c-fg: var(--bf-bad-fg); --bf-c-bg: var(--bf-bad-bg); }
+.bf-callout--status { --bf-c-fg: var(--bf-accent-fg); --bf-c-bg: var(--bf-card); }
+.bf-callout[class*="bf-callout--"] p { color: var(--bf-fg); }
+.bf-callout__body { flex: 1; min-width: 0; }
+.bf-callout__body > * + * { margin-top: .7em !important; }
+.bf-callout__title { display: block; margin-bottom: .3em; color: var(--bf-c-fg, var(--bf-fg)); font-weight: 700; }
+
+/* Status chips and badges, mapped to ok / warn / bad / info / neutral. */
+.bf-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 980px; background: var(--bf-st-bg, var(--bf-neutral-bg)); color: var(--bf-st-fg, var(--bf-neutral-fg)); font-size: .8125rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.bf-status--dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.bf-status--ok, .bf-badge--ok { --bf-st-fg: var(--bf-ok-fg); --bf-st-bg: var(--bf-ok-bg); }
+.bf-status--warn, .bf-badge--warn { --bf-st-fg: var(--bf-warn-fg); --bf-st-bg: var(--bf-warn-bg); }
+.bf-status--bad, .bf-badge--bad { --bf-st-fg: var(--bf-bad-fg); --bf-st-bg: var(--bf-bad-bg); }
+.bf-status--info, .bf-badge--info { --bf-st-fg: var(--bf-info-fg); --bf-st-bg: var(--bf-info-bg); }
+.bf-status--neutral, .bf-badge--neutral { --bf-st-fg: var(--bf-neutral-fg); --bf-st-bg: var(--bf-neutral-bg); }
+.bf-badge[class*="bf-badge--"] { background: var(--bf-st-bg); color: var(--bf-st-fg); }
+
+/* KPI cards: a compact stat row for inside an article. */
+.bf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+.bf-kpis > li, .bf-kpi { padding: 14px 16px; border-radius: var(--bf-r-sm); background: var(--bf-card); box-shadow: inset 0 0 0 1px var(--bf-line); }
+.bf-kpis span, .bf-kpi span { display: block; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--bf-fg-2); }
+.bf-kpis b, .bf-kpi b { display: block; margin-top: 4px; font-size: 1.6rem; line-height: 1.1; letter-spacing: -.03em; color: var(--bf-fg); font-variant-numeric: tabular-nums; }
+.bf-kpis small, .bf-kpi small { display: block; margin-top: 4px; font-size: .8125rem; color: var(--bf-fg-2); }
+
+/* Numbered steps */
+.bf-steps { counter-reset: bf-step; padding: 0 !important; list-style: none; }
+.bf-steps > li { position: relative; padding: 0 0 0 44px; min-height: 30px; counter-increment: bf-step; }
+.bf-steps > li + li { margin-top: 1em; }
+.bf-steps > li::before { content: counter(bf-step); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--bf-code-bg); box-shadow: inset 0 0 0 1px var(--bf-line); color: var(--bf-accent-fg); font: 700 .875rem/1 var(--bf-sans); }
+
+/* Split: two side-by-side blocks, such as before and after. Stacks on phones. */
+.bf-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+/* Prev / next */
+.bf-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--bf-line); }
+.bf-pager a { display: block; padding: 14px 18px; border-radius: var(--bf-r); box-shadow: inset 0 0 0 1px var(--bf-line); color: var(--bf-fg); text-decoration: none; }
+.bf-pager a:hover { box-shadow: inset 0 0 0 1px var(--bf-fg-2); }
+.bf-pager small { display: block; color: var(--bf-fg-2); font-size: .8125rem; }
+.bf-pager b { font-weight: 600; }
+.bf-pager__next { grid-column: 2; text-align: right; }
+@media (max-width: 560px) { .bf-pager { grid-template-columns: 1fr; } .bf-pager__next { grid-column: 1; } }
+
+/* =================================================== tool layer (v1.1)
+   Dense interactive pages: schema maps, compare tools, graphs, dashboards. */
+
+/* Shell: toolbar across the top, optional side panel, main canvas. */
+.bf-tool { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "bar" "side" "main"; align-content: start; min-height: calc(100svh - var(--bf-nav-h)); }
+.bf-tool > .bf-toolbar { grid-area: bar; }
+.bf-tool__side { grid-area: side; padding: 16px var(--bf-gutter); border-bottom: 1px solid var(--bf-line); background: var(--bf-card); }
+.bf-tool__main { grid-area: main; min-width: 0; padding: 20px var(--bf-gutter) 48px; }
+@media (min-width: 960px) {
+  .bf-tool:has(> .bf-tool__side) { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "bar bar" "side main"; }
+  .bf-tool:has(> .bf-tool__side) > .bf-tool__main { box-shadow: inset 1px 0 0 var(--bf-line); }
+  .bf-tool__side { border-bottom: 0; background: transparent; padding: 20px; position: sticky; top: var(--bf-nav-h); align-self: start; max-height: calc(100svh - var(--bf-nav-h)); overflow-y: auto; }
+}
+
+/* Toolbar and form controls */
+.bf-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding: 12px var(--bf-gutter); border-bottom: 1px solid var(--bf-line); background: var(--bf-card); }
+.bf-toolbar__spacer { flex: 1; }
+.bf-field { display: inline-flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bf-field > span, .bf-field > label { font-size: .75rem; font-weight: 600; letter-spacing: .02em; color: var(--bf-fg-2); }
+.bf-input, .bf-select {
+  min-height: 36px; padding: 0 12px; max-width: 100%;
+  border: 0; border-radius: var(--bf-r-sm);
+  background-color: var(--bf-ctl-bg); color: var(--bf-fg);
+  box-shadow: inset 0 0 0 1px var(--bf-line);
+  font: 400 .9375rem/1.2 var(--bf-sans);
+}
+.bf-input::placeholder { color: var(--bf-fg-2); opacity: 1; }
+.bf-input:hover, .bf-select:hover { box-shadow: inset 0 0 0 1px var(--bf-fg-2); }
+.bf-select {
+  -webkit-appearance: none; appearance: none; padding-right: 34px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%;
+  background-size: 5px 5px; background-repeat: no-repeat;
+}
+.bf-dark, .bf-light, .bf-alt { accent-color: var(--bf-ctl-on); }
+
+/* Segmented buttons. State: aria-pressed="true" (bf.js sets it when the group has data-bf-seg). */
+.bf-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--bf-r-sm); background: var(--bf-code-bg); box-shadow: inset 0 0 0 1px var(--bf-line); }
+.bf-seg button { min-height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--bf-fg-2); font: 500 .875rem/1 var(--bf-sans); cursor: pointer; }
+.bf-seg button:hover { color: var(--bf-fg); }
+.bf-seg button[aria-pressed="true"], .bf-seg button[aria-selected="true"] { background: var(--bf-ctl-bg); color: var(--bf-fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .12), inset 0 0 0 1px var(--bf-line); }
+
+/* Tables. Wrap in .bf-table-wrap for sideways scroll; add --compact for density. */
+.bf-table-wrap { max-width: 100%; overflow: auto; border-radius: var(--bf-r-sm); box-shadow: inset 0 0 0 1px var(--bf-line); background: var(--bf-card); }
+.bf-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9375rem; color: var(--bf-fg); }
+.bf-table :where(th, td) { padding: 10px 14px; border-bottom: 1px solid var(--bf-line); text-align: left; vertical-align: top; }
+.bf-table thead th { background: var(--bf-card); font-size: .8125rem; font-weight: 650; color: var(--bf-fg-2); white-space: nowrap; }
+.bf-table tbody tr:last-child > * { border-bottom: 0; }
+.bf-table tbody tr:hover > * { background: var(--bf-code-bg); }
+.bf-table--sticky thead th { position: sticky; top: 0; z-index: 1; box-shadow: inset 0 -1px 0 var(--bf-line); }
+.bf-table--zebra tbody tr:nth-child(even) > * { background: color-mix(in srgb, var(--bf-code-bg) 55%, transparent); }
+.bf-table--compact { font-size: .8125rem; }
+.bf-table--compact :where(th, td) { padding: 5px 10px; }
+.bf-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bf-mono { font-family: var(--bf-mono); font-size: .92em; }
+
+/* Status tints for cells and heat grids (RAG). Text stays at 4.5:1 or better. */
+.bf-cell--ok { background: var(--bf-ok-bg) !important; color: var(--bf-ok-fg); }
+.bf-cell--warn { background: var(--bf-warn-bg) !important; color: var(--bf-warn-fg); }
+.bf-cell--bad { background: var(--bf-bad-bg) !important; color: var(--bf-bad-fg); }
+.bf-cell--info { background: var(--bf-info-bg) !important; color: var(--bf-info-fg); }
+.bf-cell--neutral { background: var(--bf-neutral-bg) !important; color: var(--bf-neutral-fg); }
+
+/* Diff marks for compare tools. */
+.bf-diff-add { background: var(--bf-add-bg); text-decoration: none; }
+.bf-diff-del { background: var(--bf-del-bg); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* Panel: a framed working area with a head, body, and foot. */
+.bf-panel { border-radius: var(--bf-r); background: var(--bf-card); box-shadow: inset 0 0 0 1px var(--bf-line); overflow: hidden; }
+.bf-panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 18px; border-bottom: 1px solid var(--bf-line); }
+.bf-panel__title { margin: 0; font-size: .9375rem; font-weight: 650; color: var(--bf-fg); }
+.bf-panel__body { padding: 18px; }
+.bf-panel__foot { padding: 12px 18px; border-top: 1px solid var(--bf-line); font-size: .875rem; color: var(--bf-fg-2); }
+
+/* Drawer: a detail panel from the right. Toggle .is-open, or let bf.js do it with
+   [data-bf-drawer-open="id"] and [data-bf-drawer-close]. */
+.bf-drawer { position: fixed; z-index: 70; top: 0; right: 0; bottom: 0; width: min(440px, 92vw); display: flex; flex-direction: column; background: var(--bf-bg); color: var(--bf-fg); box-shadow: -1px 0 0 var(--bf-line), -30px 0 80px -30px rgba(0, 0, 0, .45); transform: translateX(105%); visibility: hidden; transition: transform .35s var(--bf-ease), visibility 0s .35s; }
+.bf-drawer.is-open { transform: none; visibility: visible; transition: transform .35s var(--bf-ease); }
+.bf-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--bf-line); }
+.bf-drawer__body { flex: 1; overflow-y: auto; padding: 18px; }
+.bf-scrim { position: fixed; inset: 0; z-index: 65; background: rgba(10, 10, 11, .45); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.bf-scrim.is-open { opacity: 1; visibility: visible; transition: opacity .3s; }
+
+/* Categorical marks. .bf-cat-N sets --bf-c for fills, strokes, and borders. */
+.bf-cat-1 { --bf-c: var(--bf-cat-1); } .bf-cat-2 { --bf-c: var(--bf-cat-2); }
+.bf-cat-3 { --bf-c: var(--bf-cat-3); } .bf-cat-4 { --bf-c: var(--bf-cat-4); }
+.bf-cat-5 { --bf-c: var(--bf-cat-5); } .bf-cat-6 { --bf-c: var(--bf-cat-6); }
+.bf-cat-7 { --bf-c: var(--bf-cat-7); } .bf-cat-8 { --bf-c: var(--bf-cat-8); }
+.bf-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--bf-fg-2); }
+.bf-key li { display: inline-flex; align-items: center; gap: 7px; }
+.bf-key i { width: 12px; height: 12px; border-radius: 3px; background: var(--bf-c, var(--bf-cat-8)); }
+
 /* ================================================================ motion
    bf.js writes --bf-p (0 to 1 progress) on [data-bf-scrub], [data-bf-pin],
    and [data-bf-pan] elements, and adds .is-in to [data-bf-reveal]. CSS turns
@@ -326,10 +607,15 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
   .bf-pan img, .bf-pan__track { transform: none; }
   .bf-progress { display: none; }
   .bf-sheen, .bf-cue::after { animation: none; }
+  .bf-drawer, .bf-scrim { transition: none !important; }
 }
 
 @media print {
   .bf-notice, .bf-nav, .bf-hero__bg, .bf-cue { display: none; }
   .bf-dark { background: #fff; color: #000; --bf-fg: #000; --bf-fg-2: #333; }
   .bf-js [data-bf-reveal] { opacity: 1; transform: none; }
+  .bf-sidenav, .bf-toc, .bf-toolbar, .bf-drawer, .bf-scrim, .bf-pager, .bf-skip { display: none !important; }
+  .bf-doc { display: block; padding: 0; }
+  .bf-prose { font-size: 11pt; }
+  .bf-prose pre, .bf-table-wrap { overflow: visible; }
 }

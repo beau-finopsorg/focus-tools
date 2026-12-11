@@ -1,5 +1,4 @@
-/* bf.js: beau-finopsorg design system motion, v1.0. No dependencies.
-   Vendored copy; the source is beau-finopsorg/bf-design-system. Change it there first.
+/* bf.js: beau-finopsorg design system motion and doc helpers, v1.1. No dependencies.
    Load with <script src="bf.js" defer></script>. Every effect is opt-in by
    attribute and leaves a still, readable page under reduced motion or no JS.
 
@@ -9,7 +8,13 @@
    [data-bf-pin]          tall track; writes --bf-p across the pinned scroll
    [data-bf-pan]          inside a pin; writes --bf-pan-max so its image slides fully across
    canvas[data-bf-field]  hero field of drifting words (data-words="A,B,C")
-   .bf-nav                gains .is-scrolled once the page moves */
+   .bf-nav                gains .is-scrolled once the page moves
+
+   v1.1 doc and tool helpers (each optional; pages stay usable without JS):
+   details.bf-sidenav     closed on screens under 1000px, opened again when wider
+   .bf-toc a[href^="#"]   aria-current="location" on the link for the section in view
+   [data-bf-seg]          button group; sets aria-pressed on click and fires "bf:seg"
+   [data-bf-drawer-open="id"] / [data-bf-drawer-close]  opens or closes .bf-drawer#id */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,8 +72,72 @@
     window.addEventListener('load', function () { measurePans(); update(); });
     measurePans(); update();
 
+    docHelpers();
+
     document.querySelectorAll('canvas[data-bf-field]').forEach(field);
   });
+
+  /* v1.1: side nav, on-this-page, segmented buttons, drawer. */
+  function docHelpers() {
+    // Side nav: open by default in markup; collapse on narrow screens.
+    var narrow = window.matchMedia('(max-width: 999px)');
+    var navs = document.querySelectorAll('details.bf-sidenav');
+    function syncNav() { navs.forEach(function (d) { d.open = !narrow.matches; }); }
+    if (navs.length) { syncNav(); narrow.addEventListener && narrow.addEventListener('change', syncNav); }
+
+    // On this page: mark the link for the heading nearest the top.
+    var links = [].slice.call(document.querySelectorAll('.bf-toc a[href^="#"]'));
+    var targets = links.map(function (a) { try { return document.getElementById(decodeURIComponent(a.hash.slice(1))); } catch (e) { return null; } });
+    if (links.length && 'IntersectionObserver' in window) {
+      var visible = new Map();
+      var spy = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { visible.set(e.target, e.isIntersecting); });
+        var idx = -1;
+        for (var i = 0; i < targets.length; i++) if (targets[i] && visible.get(targets[i])) { idx = i; break; }
+        if (idx < 0) return;
+        links.forEach(function (a, i) { if (i === idx) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      }, { rootMargin: '-56px 0px -60% 0px' });
+      targets.forEach(function (t) { if (t) spy.observe(t); });
+    }
+
+    // Segmented buttons
+    document.querySelectorAll('[data-bf-seg]').forEach(function (g) {
+      g.setAttribute('role', g.getAttribute('role') || 'group');
+      var btns = [].slice.call(g.querySelectorAll('button'));
+      if (!btns.some(function (b) { return b.getAttribute('aria-pressed') === 'true'; }) && btns[0]) btns[0].setAttribute('aria-pressed', 'true');
+      btns.forEach(function (b) {
+        if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+          g.dispatchEvent(new CustomEvent('bf:seg', { bubbles: true, detail: { value: b.value || b.getAttribute('data-value') || b.textContent.trim() } }));
+        });
+      });
+    });
+
+    // Drawer
+    var scrim = null, lastFocus = null;
+    function closeAll() {
+      document.querySelectorAll('.bf-drawer.is-open').forEach(function (d) { d.classList.remove('is-open'); d.setAttribute('aria-hidden', 'true'); });
+      if (scrim) scrim.classList.remove('is-open');
+      document.querySelectorAll('[data-bf-drawer-open]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+      if (lastFocus) { lastFocus.focus(); lastFocus = null; }
+    }
+    function open(id, opener) {
+      var d = document.getElementById(id); if (!d) return;
+      if (!scrim) { scrim = document.createElement('div'); scrim.className = 'bf-scrim'; scrim.addEventListener('click', closeAll); document.body.appendChild(scrim); }
+      lastFocus = opener || document.activeElement;
+      d.classList.add('is-open'); d.removeAttribute('aria-hidden'); scrim.classList.add('is-open');
+      if (opener) opener.setAttribute('aria-expanded', 'true');
+      var f = d.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'); if (f) f.focus();
+    }
+    document.querySelectorAll('.bf-drawer').forEach(function (d) { if (!d.classList.contains('is-open')) d.setAttribute('aria-hidden', 'true'); });
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest && e.target.closest('[data-bf-drawer-open]');
+      if (o) { e.preventDefault(); open(o.getAttribute('data-bf-drawer-open'), o); return; }
+      if (e.target.closest && e.target.closest('[data-bf-drawer-close]')) { e.preventDefault(); closeAll(); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.bf-drawer.is-open')) closeAll(); });
+  }
 
   /* Hero field: words in three depth layers drift sideways and part with scroll.
      Pauses off screen; draws a single still frame under reduced motion. */
