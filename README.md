@@ -1,5 +1,14 @@
 # FOCUS tools
 
+[![Unofficial community project](https://img.shields.io/badge/unofficial-community%20project-c5f24a?labelColor=0a0a0b)](DISCLAIMER.md)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fbeau-finopsorg.github.io%2Ffocus-tools%2F&label=site)](https://beau-finopsorg.github.io/focus-tools/)
+[![Links](https://github.com/beau-finopsorg/focus-tools/actions/workflows/links.yml/badge.svg)](https://github.com/beau-finopsorg/focus-tools/actions/workflows/links.yml)
+[![Schema maps: FOCUS 1.0–1.5](https://img.shields.io/badge/schema%20maps-FOCUS%201.0%E2%80%931.5-3b6a00)](schema-maps/FOCUS_Schema_Maps.html)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-555)](LICENSE)
+[![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-555)](LICENSE-DOCS)
+[![Last commit](https://img.shields.io/github/last-commit/beau-finopsorg/focus-tools)](https://github.com/beau-finopsorg/focus-tools/commits/main)
+[![Open issues](https://img.shields.io/github/issues/beau-finopsorg/focus-tools)](https://github.com/beau-finopsorg/focus-tools/issues)
+
 Community reference tools for working with the FinOps Open Cost and Usage Specification (FOCUS). The specification is published at https://focus.finops.org.
 
 ## Unofficial
