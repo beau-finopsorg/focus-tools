@@ -4,44 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FOCUS Column Graph (1.0 to 1.4) | Unofficial community tool</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="../design/bf.css">
+<script src="../design/bf.js" defer></script>
 <style>
-  :root{
-    --purple:#bd3bfd; --green:#1fa382; --amber:#f5a623; --cyan:#38bdf8;
-    --dark:#2B3F50; --canvas:#22323f; --panel:#1b2833; --panel2:#243542;
-    --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.16);
-    --tx:rgba(255,255,255,.95); --tx2:rgba(255,255,255,.66); --tx3:rgba(255,255,255,.42);
-    --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* Page tokens, mapped onto ../design/bf.css (dark tool canvas). Accent is lime.
+     Dataset node colors, in fixed order: Cost and Usage --bf-cat-1, Contract Commitment --bf-cat-3,
+     Invoice Detail --bf-cat-2, Billing Period --bf-cat-4; deprecated columns --bf-cat-8.
+     Relationship line colors: mutual null --bf-cat-7, requires --bf-cat-6, conditional on value --bf-cat-5,
+     equals --bf-cat-4, references --bf-cat-8. */
+  #app{
+    --purple:var(--bf-accent-fg);
+    --dark:var(--bf-black); --panel:var(--bf-night); --panel2:var(--bf-graphite);
+    --line:var(--bf-line); --line2:rgba(255,255,255,.18);
+    --tx:var(--bf-snow); --tx2:var(--bf-snow-2); --tx3:var(--bf-snow-2);
+    --sans:var(--bf-sans); --mono:var(--bf-mono);
   }
-  *{box-sizing:border-box}
-  html,body{height:100%;margin:0}
-  body{font-family:var(--sans);background:var(--dark);color:var(--tx);overflow:hidden}
-  a{color:var(--purple);text-decoration:none}
-  a:hover{text-decoration:underline}
+  /* The app fills the viewport under the sticky nav; the page scrolls to the footer. */
+  #app a{color:var(--purple);text-decoration:none}
+  #app a:hover{text-decoration:underline}
 
-  #app{display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto 1fr;height:100vh;
+  #app{position:relative;height:calc(100svh - var(--bf-nav-h));min-height:520px;display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto 1fr;
        grid-template-areas:"note note" "head head" "side main"}
-  .scope-note{grid-area:note;margin:0;padding:8px 18px;background:#fff8e8;color:#3a2a00;
-              border-bottom:1px solid #e6d19a;font-size:12.5px;line-height:1.45}
-  .scope-note a{color:#7a1fb8;text-decoration:underline}
-  header .back{color:var(--tx2);font-size:13px;white-space:nowrap}
-  header .back:hover{color:var(--tx)}
-  header{grid-area:head;display:flex;align-items:center;gap:18px;padding:12px 18px;
+  .scope-note{grid-area:note;margin:0;padding:8px 18px;background:var(--bf-warn-bg);color:var(--bf-fg);
+              border-bottom:1px solid var(--line2);font-size:12.5px;line-height:1.45}
+  .scope-note strong{color:var(--bf-warn-fg)}
+  #app .scope-note a{color:var(--bf-fg);text-decoration:underline}
+  #app > header{grid-area:head;display:flex;align-items:center;gap:18px;padding:12px 18px;
          background:var(--dark);border-bottom:1px solid var(--line2);flex-wrap:wrap}
-  header .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
-  header .brand b{font-weight:700;font-size:17px;letter-spacing:.2px}
-  header .brand .tm{color:var(--purple);font-weight:700}
-  header .brand span{color:var(--tx2);font-size:12.5px}
-  header .spacer{flex:1}
+  #app > header .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+  #app > header .brand h1{margin:0;font-weight:700;font-size:17px;letter-spacing:-.01em}
+  #app > header .brand span{color:var(--tx2);font-size:12.5px}
+  #app > header .spacer{flex:1}
   .verbar{display:flex;align-items:center;gap:6px}
   .verbar .lbl{color:var(--tx3);font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin-right:2px}
   .vpill{font:600 12px/1 var(--mono);color:var(--tx2);background:transparent;border:1px solid var(--line2);
          padding:6px 10px;border-radius:999px;cursor:pointer;transition:.12s}
   .vpill:hover{border-color:var(--purple);color:var(--tx)}
-  .vpill.on{background:#f3e8ff;color:#7a1fb8;border-color:#f3e8ff}
+  .vpill.on{background:var(--bf-signal);color:var(--bf-black);border-color:var(--bf-signal)}
   .searchwrap{position:relative}
   #search{width:230px;background:var(--panel);border:1px solid var(--line2);color:var(--tx);
           padding:8px 30px 8px 12px;border-radius:8px;font:400 13px var(--sans);outline:none}
@@ -51,9 +53,9 @@
   .stat{color:var(--tx2);font:500 12px var(--mono)}
   .stat b{color:var(--tx)}
 
-  aside{grid-area:side;background:var(--panel);border-right:1px solid var(--line2);overflow-y:auto;padding:16px 14px}
-  aside h3{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--tx3);margin:20px 0 9px}
-  aside h3:first-child{margin-top:2px}
+  #app > aside{grid-area:side;background:var(--panel);border-right:1px solid var(--line2);overflow-y:auto;padding:16px 14px}
+  #app > aside h3{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--tx3);margin:20px 0 9px}
+  #app > aside h3:first-child{margin-top:2px}
   .row{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:7px;cursor:pointer;user-select:none}
   .row:hover{background:var(--panel2)}
   .row .sw{width:12px;height:12px;border-radius:3px;flex:none}
@@ -71,28 +73,28 @@
   .btn:hover{border-color:var(--purple)}
   .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 
-  main{grid-area:main;position:relative;background:
-       radial-gradient(1200px 800px at 60% 40%, #263947 0%, var(--canvas) 70%);overflow:hidden}
+  #app > main{grid-area:main;position:relative;background:
+       radial-gradient(1200px 800px at 60% 40%, var(--bf-graphite) 0%, var(--bf-night) 70%);overflow:hidden}
   #graph{width:100%;height:100%;display:block;cursor:grab}
   #graph.grabbing{cursor:grabbing}
   .link{stroke-opacity:.5}
   .link.dim{stroke-opacity:.06}
   .link.hot{stroke-opacity:.95}
-  .node circle{stroke:#0d151b;stroke-width:1.5;cursor:pointer;transition:opacity .12s}
+  .node circle{stroke:var(--bf-black);stroke-width:1.5;cursor:pointer;transition:opacity .12s}
   .node.dim{opacity:.16}
-  .node.hot circle{stroke:#fff;stroke-width:2.5}
-  .node text{font:500 10px var(--sans);fill:var(--tx);paint-order:stroke;stroke:#16232d;stroke-width:3px;
+  .node.hot circle{stroke:var(--bf-snow);stroke-width:2.5}
+  .node text{font:500 10px var(--sans);fill:var(--tx);paint-order:stroke;stroke:var(--bf-night);stroke-width:3px;
              stroke-linejoin:round;pointer-events:none;transition:opacity .12s}
   .node.dim text{opacity:.12}
   .node.hot text{font-weight:700;font-size:11.5px}
   .node.faded text{opacity:0}
 
   .legend-fab{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;max-width:60%}
-  .chip{display:flex;align-items:center;gap:6px;background:rgba(13,21,27,.7);border:1px solid var(--line2);
+  .chip{display:flex;align-items:center;gap:6px;background:rgba(10,10,11,.72);border:1px solid var(--line2);
         border-radius:999px;padding:5px 10px;font:500 11px var(--sans);color:var(--tx2);backdrop-filter:blur(4px)}
   .chip .sw{width:10px;height:10px;border-radius:3px}
   .zoombar{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
-  .zoombar button{width:34px;height:34px;border-radius:8px;background:rgba(13,21,27,.75);border:1px solid var(--line2);
+  .zoombar button{width:34px;height:34px;border-radius:8px;background:rgba(10,10,11,.78);border:1px solid var(--line2);
                   color:var(--tx);font-size:17px;cursor:pointer;backdrop-filter:blur(4px)}
   .zoombar button:hover{border-color:var(--purple)}
 
@@ -107,21 +109,21 @@
   #detail .cid{font:500 12px var(--mono);color:var(--purple);margin-bottom:12px;word-break:break-all}
   .badges{display:flex;gap:6px;flex-wrap:wrap}
   .badge{font:600 10.5px var(--mono);padding:4px 8px;border-radius:6px;background:var(--panel2);color:var(--tx2);border:1px solid var(--line)}
-  .badge.ds{color:#0d151b}
-  .badge.dep{background:#3a1d1d;color:#ff9d9d;border-color:#5a2a2a}
+  .badge.ds{color:var(--bf-black);border-color:transparent}
+  .badge.dep{background:var(--bf-bad-bg);color:var(--bf-bad-fg);border-color:transparent}
   .vspan{display:flex;gap:4px;margin-top:10px}
   .vspan i{font:600 10px/1 var(--mono);padding:4px 7px;border-radius:5px;background:var(--panel2);color:var(--tx3);font-style:normal}
-  .vspan i.in{background:#f3e8ff;color:#7a1fb8}
+  .vspan i.in{background:var(--bf-signal);color:var(--bf-black)}
   #detail .body{padding:14px 18px 40px}
   #detail .sec{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--tx3);margin:18px 0 8px}
   .rel{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:9px;background:var(--panel2)}
   .rel .top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
-  .rel .rtype{font:600 10px var(--mono);padding:3px 7px;border-radius:5px;color:#0d151b}
+  .rel .rtype{font:600 10px var(--mono);padding:3px 7px;border-radius:5px;color:var(--bf-black)}
   .rel .dir{font-size:12.5px;color:var(--tx);font-weight:500}
   .rel .dir .tgt{color:var(--purple);cursor:pointer}
   .rel .dir .tgt:hover{text-decoration:underline}
   .rel .cond{font-size:12px;color:var(--tx2);margin:2px 0 6px}
-  .rel .q{font:400 11.5px/1.5 var(--mono);color:var(--tx2);background:#16232d;border-left:2px solid var(--purple);
+  .rel .q{font:400 11.5px/1.5 var(--mono);color:var(--tx2);background:var(--bf-black);border-left:2px solid var(--purple);
           padding:7px 9px;border-radius:0 6px 6px 0}
   .rel .sref{font:500 10px var(--mono);color:var(--tx3);margin-top:6px}
   .concept-tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -134,23 +136,44 @@
 
   @media (max-width:1023px){
     #app{grid-template-columns:1fr;grid-template-areas:"note" "head" "main"}
-    aside{position:absolute;z-index:20;left:0;top:0;bottom:0;width:280px;transform:translateX(-100%);transition:transform .2s}
-    aside.open{transform:translateX(0)}
-    header .searchwrap #search{width:150px}
+    #app > aside{position:absolute;z-index:20;left:0;top:0;bottom:0;width:280px;transform:translateX(-100%);transition:transform .2s}
+    #app > aside.open{transform:translateX(0)}
+    #app > header .searchwrap #search{width:150px}
     .sidetoggle{display:inline-flex!important}
   }
   .sidetoggle{display:none;background:var(--panel);border:1px solid var(--line2);color:var(--tx);
               border-radius:8px;width:36px;height:34px;font-size:16px;cursor:pointer}
-  @media (max-width:767px){:root{font-size:12px} header .brand span{display:none}}
+  @media (max-width:767px){header .brand span{display:none}}
+  .nojs{grid-area:main;margin:24px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-warn-bg);color:var(--bf-fg);font-size:.9375rem;max-width:60ch;align-self:start}
+  html:not(.bf-js) #app > main,html:not(.bf-js) #side,html:not(.bf-js) .sidetoggle,html:not(.bf-js) .verbar,html:not(.bf-js) .searchwrap,html:not(.bf-js) .stat{display:none}
 </style>
 </head>
 <body>
-<div id="app">
-  <p class="scope-note" role="note"><strong>Unofficial community project.</strong> Prepared by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. <strong>Covers FOCUS 1.0 through 1.4.</strong> It does not yet include 1.5, which adds AllocatedServiceName, CredentialId, PrincipalId, and RequesterDetails to Cost and Usage and the SKU Price dataset as a preview. The <a href="https://focus.finops.org">published specification</a> is always authoritative.</p>
+<a class="bf-skip" href="#main">Skip to content</a>
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a tool and the specification disagree, the specification is right. <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
+</aside>
+<header class="bf-nav bf-nav--compact">
+  <nav class="bf-wrap bf-nav__in" aria-label="Main">
+    <a class="bf-wordmark" href="../">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
+      focus-tools <span>unofficial</span>
+    </a>
+    <span class="bf-nav__title">Column graph</span>
+    <ul class="bf-nav__links">
+      <li class="bf-keep"><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li>
+      <li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li>
+      <li><a href="../column-graph/focus-column-graph.html" aria-current="page">Column graph</a></li>
+      <li><a href="../reference-architectures/focus-reference-architectures.html">Architectures</a></li>
+      <li><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<div id="app" class="bf-dark">
+  <p class="scope-note" role="note"><strong>Covers FOCUS 1.0 through 1.4.</strong> It does not yet include 1.5, which adds AllocatedServiceName, CredentialId, PrincipalId, and RequesterDetails to Cost and Usage and the SKU Price dataset as a preview. The <a href="https://focus.finops.org">published specification</a> is always authoritative.</p>
   <header>
-    <a class="back" href="../index.html">&larr; All FOCUS tools</a>
     <button class="sidetoggle" id="sidetoggle" title="Filters">☰</button>
-    <div class="brand"><b>FOCUS Column Graph</b><span>Relationships across the FinOps Open Cost &amp; Usage Specification</span></div>
+    <div class="brand"><h1>FOCUS Column Graph</h1><span>Relationships across the FinOps Open Cost &amp; Usage Specification</span></div>
     <div class="spacer"></div>
     <div class="verbar" id="verbar"><span class="lbl">Version</span></div>
     <div class="searchwrap"><input id="search" placeholder="Search columns…" autocomplete="off"><span class="x" id="searchx">×</span></div>
@@ -173,8 +196,9 @@
     <p class="hint">Click a node to inspect its columns and see every spec rule that connects it. Drag nodes to rearrange; scroll to zoom; drag the background to pan.</p>
   </aside>
 
-  <main>
-    <svg id="graph"><g id="viewport"><g id="links"></g><g id="nodes"></g></g></svg>
+  <noscript><p class="nojs"><b>This tool needs JavaScript.</b> The graph is drawn in your browser from the column relationships in the specification. You can read every column in the <a href="https://focus.finops.org/docs/specification/">published specification</a>.</p></noscript>
+  <main id="main">
+    <svg id="graph" role="img" aria-label="Graph of FOCUS columns joined by the specification rules that relate them"><g id="viewport"><g id="links"></g><g id="nodes"></g></g></svg>
     <div class="legend-fab" id="legend"></div>
     <div class="zoombar">
       <button id="zin" title="Zoom in">+</button>
@@ -194,6 +218,18 @@
   </main>
 </div>
 
+<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+    <div class="bf-footer__row">
+      <a href="../">All FOCUS tools</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools">Source and issues</a>
+      <a href="https://github.com/beau-finopsorg/focus-tools/blob/main/DISCLAIMER.md">Disclaimer</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
+    </div>
+  </div>
+</footer>
 
 <script>
 /* FOCUS Column Relationship Graph — data
@@ -205,20 +241,22 @@
    rule = [source, target, type, section, condition, quote]
    types: mutual-null | requires | conditional-value | equals | reference
 */
+/* Mark colors come from the bf categorical tokens (../design/bf.css). */
+const BFC = n => getComputedStyle(document.documentElement).getPropertyValue('--bf-cat-' + n).trim();
 window.FOCUS_DATA = {
   versions: ["v1.0", "v1.1", "v1.2", "v1.3", "v1.4"],
   datasets: {
-    CU: { label: "Cost and Usage", color: "#bd3bfd" },
-    CC: { label: "Contract Commitment", color: "#1fa382" },
-    ID: { label: "Invoice Detail", color: "#f5a623" },
-    BP: { label: "Billing Period", color: "#38bdf8" }
+    CU: { label: "Cost and Usage", color: BFC(1) },
+    CC: { label: "Contract Commitment", color: BFC(3) },
+    ID: { label: "Invoice Detail", color: BFC(2) },
+    BP: { label: "Billing Period", color: BFC(4) }
   },
   relTypes: {
-    "mutual-null":      { label: "Mutual null (paired)", color: "#1fa382", desc: "Both columns are null together / non-null together — e.g. an ID and its Name.", directed: false },
-    "requires":         { label: "Requires", color: "#bd3bfd", desc: "Source may only be populated when the target is present (non-null).", directed: true },
-    "conditional-value":{ label: "Conditional on value", color: "#f5a623", desc: "Source is constrained when the target holds a specific value.", directed: true },
-    "equals":           { label: "Equals / derives from", color: "#38bdf8", desc: "Source must equal, match, or be derived from the target.", directed: true },
-    "reference":        { label: "References", color: "#9aa7b2", desc: "Other explicit cross-column requirement (parentage, denomination, consistency).", directed: true }
+    "mutual-null":      { label: "Mutual null (paired)", color: BFC(7), desc: "Both columns are null together / non-null together — e.g. an ID and its Name.", directed: false },
+    "requires":         { label: "Requires", color: BFC(6), desc: "Source may only be populated when the target is present (non-null).", directed: true },
+    "conditional-value":{ label: "Conditional on value", color: BFC(5), desc: "Source is constrained when the target holds a specific value.", directed: true },
+    "equals":           { label: "Equals / derives from", color: BFC(4), desc: "Source must equal, match, or be derived from the target.", directed: true },
+    "reference":        { label: "References", color: BFC(8), desc: "Other explicit cross-column requirement (parentage, denomination, consistency).", directed: true }
   },
   // node id -> [datasetCode, versionMask, deprecated]
   nodes: {
@@ -584,7 +622,7 @@ NODE_IDS.forEach(id=>{
   const r = 6 + Math.min(9, Math.sqrt(n.deg)*2.1);
   n.r=r;
   const c=el('circle',{r:r, fill:D.datasets[n.ds].color});
-  if(n.dep){ c.setAttribute('fill','#6b7580'); c.setAttribute('stroke-dasharray','2 2'); }
+  if(n.dep){ c.setAttribute('fill',BFC(8)); c.setAttribute('stroke-dasharray','2 2'); }
   const tx=el('text',{x:0,y:r+11,'text-anchor':'middle'});
   tx.textContent=n.name;
   g.appendChild(c); g.appendChild(tx);
