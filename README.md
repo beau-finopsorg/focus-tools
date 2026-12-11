@@ -19,6 +19,7 @@ The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no 
 - [Schema maps](schema-maps/FOCUS_Schema_Maps.html): interactive HTML, plus PDFs for specification versions 1.0 through 1.5.
 - [Reference architectures](reference-architectures/focus-reference-architectures.html).
 - [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org, so it covers published versions only (1.0 through 1.4; the pages it reads do not include 1.5 yet).
+- [Design system](design/README.md): the look of the landing page (`design/bf.css`, `design/bf.js`), written so it can be reused on other beau-finopsorg public pages. A live template is at `design/index.html`.
 - Later, possibly a column graph.
 
 If a tool and the specification disagree, the specification wins.
