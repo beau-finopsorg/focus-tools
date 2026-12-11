@@ -5,7 +5,7 @@ Two licenses apply to this repo.
 - MIT: code, scripts, and HTML/JS tools.
 - CC BY 4.0: written documentation.
 
-A file that states its own license follows that license. When the repo is created, add the MIT text below as `LICENSE` and keep the CC BY 4.0 note in the README or a `LICENSE-docs` file.
+A file that states its own license follows that license. The MIT text is in `LICENSE`, and the full CC BY 4.0 legal code is in `LICENSE-DOCS`.
 
 ## MIT License
 
