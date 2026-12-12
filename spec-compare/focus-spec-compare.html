@@ -252,7 +252,7 @@ html.embed .app-main{padding-top:14px}
 
 <footer class="bf-footer">
   <div class="bf-wrap">
-    <p class="sc-source">Content is fetched live from the FOCUS WordPress REST API at <span class="mono">focus.finops.org</span>; this page renders a diff and is not itself normative. Specification content is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</p>
+    <p class="sc-source">Content is fetched live from the FOCUS WordPress REST API at <span class="mono">focus.finops.org</span>, except 1.5, which is bundled from the <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/releases/tag/v1.5" rel="noopener">v1.5 release</a> until that site serves it. This page renders a diff and is not itself normative. Specification content is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.</p>
     <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
     <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
     <div class="bf-footer__row">
@@ -286,6 +286,12 @@ const SPECP = "https://focus.finops.org/focus-specification/";
 const FALLBACK_VERSIONS = [
   {id:5765,  slug:"v0-5"}, {id:5778,  slug:"v1-0"}, {id:5872,  slug:"v1-1"},
   {id:18295, slug:"v1-2"}, {id:18676, slug:"v1-3"}, {id:19202, slug:"v1-4"}
+];
+
+/* Versions focus.finops.org does not serve as pages yet, bundled from the
+   release's spec.html. Dropped automatically once the API lists the slug. */
+const BUNDLED_VERSIONS = [
+  {slug:"v1-5", src:"data/focus-spec-v1-5.html"}
 ];
 
 const EMBED = document.documentElement.classList.contains("embed");
@@ -341,19 +347,27 @@ async function loadVersions(){
   }catch(e){ /* fall through */ }
 
   if(!Array.isArray(list) || !list.length) list = FALLBACK_VERSIONS;
+  list = list.concat(BUNDLED_VERSIONS.filter(b => !list.some(p => p.slug === b.slug)));
 
   return list
     .filter(p => /^v\d+-\d+$/.test(p.slug))
-    .map(p => ({ id:p.id, slug:p.slug, label:verLabel(p.slug), num:verNum(p.slug) }))
+    .map(p => ({ id:p.id, src:p.src, slug:p.slug, label:verLabel(p.slug), num:verNum(p.slug) }))
     .sort((a,b) => a.num - b.num);
 }
 
 async function loadDoc(v){
   if(state.docs.has(v.slug)) return state.docs.get(v.slug);
-  const u = new URL(API + "/" + v.id);
-  u.searchParams.set("_fields","content");
-  const j = await getJSON(u);
-  const html = (j.content && j.content.rendered) || "";
+  let html;
+  if(v.src){
+    const r = await fetch(v.src);
+    if(!r.ok) throw new Error("FOCUS " + v.label + " could not be loaded (HTTP " + r.status + ").");
+    html = await r.text();
+  }else{
+    const u = new URL(API + "/" + v.id);
+    u.searchParams.set("_fields","content");
+    const j = await getJSON(u);
+    html = (j.content && j.content.rendered) || "";
+  }
   if(!html) throw new Error("FOCUS " + v.label + " returned no content.");
   const parsed = parseSpec(html, v);
   state.docs.set(v.slug, parsed);
@@ -628,8 +642,9 @@ function wordStats(ops){
 /* ---------------------------------------------------------- section status */
 /*
   Sections that moved between versions (v1.3 put columns under Datasets) have
-  different keys. Pair an unmatched old key with an unmatched new key when their
-  last segment matches loosely and the match is unique. Later passes match a
+  different keys. First pair keys whose path matches below a renamed chapter
+  (v1.5 "Datasets" became "Data Model"). Then pair an unmatched old key with an
+  unmatched new key when their last segment matches loosely and the match is unique. Later passes match a
   subsection whose title words were reordered under the same parent (v1.4
   "Introduced Version" became "Version Introduced", "Example SQL Query" became
   "Example SQL Queries"), then drop a trailing
@@ -645,7 +660,8 @@ function pairing(){
   const b2a = new Map(), a2b = new Map();
   const ident = k => k.split("/").pop().replace(/-+deprecated$/, "").replace(/-/g, "");
   const reordered = k => { const p = k.split("/"); return p.slice(0, -1).join("/") + "/" + p.pop().split("-").map(w => w.replace(/(ie)?s$/, "")).sort().join("-"); };
-  [ident, reordered, k => ident(k).replace(/name$/, "")].forEach(f => {
+  const underChapter = k => k.split("/").slice(1).join("/");
+  [underChapter, ident, reordered, k => ident(k).replace(/name$/, "")].forEach(f => {
     const group = (keys, used) => {
       const m = new Map();
       keys.filter(k => !used.has(k)).forEach(k => { const i = f(k); if(i.length > 2) m.set(i, (m.get(i) || []).concat([k])); });
