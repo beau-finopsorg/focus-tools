@@ -25,6 +25,8 @@ jobs:
         uses: lycheeverse/lychee-action@v2.9.0
         with:
           # 429 counts as reachable: focus.finops.org rate-limits bursts.
+          # spec-compare/data is a verbatim copy of the released spec; its
+          # links are not ours to fix (iso.org returns 403 to bots).
           args: >-
             --no-progress
             --max-concurrency 8
@@ -33,6 +35,7 @@ jobs:
             --accept '200..=299,429'
             --root-dir ${{ github.workspace }}
             --exclude-path .github
+            --exclude-path spec-compare/data
             './**/*.html' './**/*.md'
           fail: true
           jobSummary: true
