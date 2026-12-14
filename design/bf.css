@@ -239,7 +239,8 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 .bf-nav--suite .bf-wordmark { flex: none; }  /* short name; the section links scroll instead */
 .bf-subnav { background: var(--bf-night); color: var(--bf-snow); color-scheme: dark; border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .bf-subnav__in { display: flex; align-items: center; gap: 26px; min-height: 44px; }
-.bf-nav--compact + .bf-subnav .bf-subnav__in { max-width: none; }
+/* Both rows always span the full width, so the bars line up on every page of the suite. */
+.bf-nav--suite .bf-nav__in, .bf-subnav__in { max-width: none; }
 .bf-subnav__label { flex: none; color: var(--bf-snow); font-size: .8125rem; font-weight: 600; text-decoration: none; }
 .bf-subnav__label[aria-current] { text-decoration: underline 2px var(--bf-signal); text-underline-offset: 7px; }
 .bf-subnav__links { display: flex; flex: 0 1 auto; gap: 22px; min-width: 0; margin: 0; padding: 12px 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
