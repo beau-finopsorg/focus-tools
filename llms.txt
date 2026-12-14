@@ -13,6 +13,9 @@ The home page is also available as Markdown at https://beau-finopsorg.github.io/
 - [Dataset architecture](https://beau-finopsorg.github.io/focus-tools/dataset-architecture/focus-dataset-architecture.html): Diagram of the datasets in FOCUS 1.4 and 1.5, with column counts per dataset and what changed.
 - [Export lab](https://beau-finopsorg.github.io/focus-tools/export-lab/focus-export-lab.html): Choose how a provider delivers FOCUS data (CSV, Parquet, API, or data share), open it, load it into SQLite in the browser, query it, and add a second provider. Companion to the 30-day adoption plan.
 - [Anomaly lab](https://beau-finopsorg.github.io/focus-tools/anomaly-lab/focus-anomaly-lab.html): Query a synthetic FOCUS 1.5 dataset with live SQL in the browser, find four planted cost anomalies, and tell real spikes from noise.
+- [Allocation lab](https://beau-finopsorg.github.io/focus-tools/allocation-lab/focus-allocation-lab.html): No-SQL lab. Group a FOCUS month by the team tag, choose BilledCost or EffectiveCost, allocate shared and untagged costs, and download a showback.
+- [Commitment lab](https://beau-finopsorg.github.io/focus-tools/commitment-lab/focus-commitment-lab.html): No-SQL lab. Size a commitment renewal against usage scenarios and see coverage, utilization, savings, and the FOCUS rows it produces.
+- [Reconciliation lab](https://beau-finopsorg.github.io/focus-tools/reconciliation-lab/focus-reconciliation-lab.html): No-SQL lab. Explain the gap between a dashboard total and an invoice: amortization, credits, tax, corrections, and timing.
 
 ## Schema map PDFs
 
