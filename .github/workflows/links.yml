@@ -26,7 +26,8 @@ jobs:
         with:
           # 429 counts as reachable: focus.finops.org rate-limits bursts.
           # spec-compare/data is a verbatim copy of the released spec; its
-          # links are not ours to fix (iso.org returns 403 to bots).
+          # links are not ours to fix (iso.org returns 403 to bots). 404.html is
+          # the shared root 404 page; its root-relative links are checked there.
           args: >-
             --no-progress
             --max-concurrency 8
@@ -36,6 +37,7 @@ jobs:
             --root-dir ${{ github.workspace }}
             --exclude-path .github
             --exclude-path spec-compare/data
+            --exclude-path 404.html
             './**/*.html' './**/*.md'
           fail: true
           jobSummary: true
