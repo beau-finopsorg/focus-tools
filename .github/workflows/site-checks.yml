@@ -25,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Copied files match their source repos
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: >-
           python3 .github/scripts/check_site.py shared
           design/bf.css=https://raw.githubusercontent.com/beau-finopsorg/bf-design-system/main/bf.css design/bf.js=https://raw.githubusercontent.com/beau-finopsorg/bf-design-system/main/bf.js assets/agent-toggle.js=https://raw.githubusercontent.com/beau-finopsorg/beau-finopsorg.github.io/main/assets/agent-toggle.js .github/scripts/check_site.py=https://raw.githubusercontent.com/beau-finopsorg/beau-finopsorg.github.io/main/scripts/check_site.py

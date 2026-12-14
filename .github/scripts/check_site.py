@@ -14,6 +14,9 @@ Usage:
     python3 check_site.py shared LOCAL=URL [LOCAL=URL ...]
         Each LOCAL file must match the file at URL byte for byte. Use it for
         files copied from another repo, such as bf.css or agent-toggle.js.
+        raw.githubusercontent.com URLs are read through the GitHub API, which
+        is not CDN-cached, so a change is visible as soon as it merges; set
+        GITHUB_TOKEN to avoid the anonymous rate limit.
 
 Source: beau-finopsorg.github.io/scripts/check_site.py. Each site repo keeps a
 copy in .github/scripts/, and its "shared" check keeps that copy current.
@@ -21,6 +24,7 @@ copy in .github/scripts/, and its "shared" check keeps that copy current.
 from __future__ import annotations
 
 import html
+import os
 import posixpath
 import re
 import sys
@@ -68,11 +72,26 @@ def check_links(root: Path, skip: tuple[str, ...] = ()) -> int:
     return 1 if problems else 0
 
 
+RAW_RE = re.compile(r"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)$")
+
+
+def fetch(url: str) -> bytes:
+    headers = {"User-Agent": "check_site.py"}
+    m = RAW_RE.match(url)
+    if m:
+        owner, repo, ref, path = m.groups()
+        url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}?ref={ref}"
+        headers["Accept"] = "application/vnd.github.raw"
+        if os.environ.get("GITHUB_TOKEN"):
+            headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    return urlopen(Request(url, headers=headers), timeout=30).read()
+
+
 def check_shared(pairs: list[str]) -> int:
     failed = 0
     for pair in pairs:
         local, url = pair.split("=", 1)
-        want = urlopen(Request(url, headers={"User-Agent": "check_site.py"}), timeout=30).read()
+        want = fetch(url)
         have = Path(local).read_bytes()
         if have != want:
             print(f"::error file={local}::{local} differs from {url}. Copy the current file from its source repo.")
