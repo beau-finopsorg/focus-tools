@@ -1,4 +1,4 @@
-/* bf.js: beau-finopsorg design system motion and doc helpers, v1.1. No dependencies.
+/* bf.js: beau-finopsorg design system motion and doc helpers, v1.2. No dependencies.
    Load with <script src="bf.js" defer></script>. Every effect is opt-in by
    attribute and leaves a still, readable page under reduced motion or no JS.
 
@@ -10,6 +10,7 @@
    canvas[data-bf-field]  hero field of drifting words (data-words="A,B,C")
    .bf-nav                gains .is-scrolled once the page moves
    .bf-nav__links         gains .is-overflowing only when its links do not fit (drives the fade)
+   .bf-subnav__links      the same (v1.2); in both, a scrolled list starts at its a[aria-current]
 
    v1.1 doc and tool helpers (each optional; pages stay usable without JS):
    details.bf-sidenav     closed on screens under 1000px, opened again when wider
@@ -76,9 +77,16 @@
     docHelpers();
 
     // Nav fade only when the links overflow.
-    var navLinks = [].slice.call(document.querySelectorAll('.bf-nav__links'));
+    var navLinks = [].slice.call(document.querySelectorAll('.bf-nav__links, .bf-subnav__links'));
     function checkNav() { navLinks.forEach(function (ul) { ul.classList.toggle('is-overflowing', ul.scrollWidth > ul.clientWidth + 1); }); }
     if (navLinks.length) {
+      // Scroll a list that does not fit so the current link shows, once, at load.
+      navLinks.forEach(function (ul) {
+        var cur = ul.querySelector('a[aria-current]');
+        if (!cur || ul.scrollWidth <= ul.clientWidth + 1) return;
+        var left = cur.getBoundingClientRect().left - ul.getBoundingClientRect().left;
+        if (left + cur.offsetWidth > ul.clientWidth) ul.scrollLeft = left - 16;
+      });
       checkNav();
       window.addEventListener('resize', checkNav);
       window.addEventListener('load', checkNav);

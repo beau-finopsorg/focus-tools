@@ -1,6 +1,7 @@
-/* bf.css: beau-finopsorg design system, v1.1.
+/* bf.css: beau-finopsorg design system, v1.2.
    Tokens, layout, components, and motion hooks for public beau-finopsorg pages.
    v1.1 adds the doc layer (reading pages) and the tool layer (dense interactive pages).
+   v1.2 adds the suite nav: sections of one site in the nav, the section's pages in .bf-subnav.
    Pair with bf.js for parallax, pinning, panning, and reveals.
    Source: github.com/beau-finopsorg/bf-design-system. Docs: README.md there. MIT license. */
 
@@ -224,6 +225,41 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
   .bf-nav__links { flex-shrink: 0; }  /* the one kept link stays whole; a .bf-wordmark__name truncates instead */
   .bf-wordmark { gap: 7px; font-size: .875rem; }
   .bf-wordmark svg { width: 20px; height: 20px; }
+}
+
+/* ------------------------------------------------------- suite nav (v1.2) */
+/* For sites that are sections of one larger site. .bf-nav--suite lists the
+   sections; a[aria-current] marks the one you are in ("page" on its home,
+   "true" inside it). .bf-subnav, a second row right after the header, lists
+   the section's own pages. It is not sticky, so the sticky offset stays
+   --bf-nav-h. On narrow screens both rows scroll sideways instead of hiding links. */
+.bf-nav--suite .bf-nav__links a[aria-current],
+.bf-subnav__links a[aria-current] { color: var(--bf-snow); text-decoration: underline 2px var(--bf-signal); text-underline-offset: 7px; }
+.bf-wordmark .bf-wordmark__more { color: inherit; font-weight: inherit; }
+.bf-nav--suite .bf-wordmark { flex: none; }  /* short name; the section links scroll instead */
+.bf-subnav { background: var(--bf-night); color: var(--bf-snow); color-scheme: dark; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.bf-subnav__in { display: flex; align-items: center; gap: 26px; min-height: 44px; }
+.bf-nav--compact + .bf-subnav .bf-subnav__in { max-width: none; }
+.bf-subnav__label { flex: none; color: var(--bf-snow); font-size: .8125rem; font-weight: 600; text-decoration: none; }
+.bf-subnav__label[aria-current] { text-decoration: underline 2px var(--bf-signal); text-underline-offset: 7px; }
+.bf-subnav__links { display: flex; flex: 0 1 auto; gap: 22px; min-width: 0; margin: 0; padding: 12px 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.bf-subnav__links::-webkit-scrollbar { display: none; }
+.bf-subnav__links li { flex: none; }
+.bf-subnav a { font-size: .8125rem; }
+.bf-subnav__links a, .bf-subnav__aside a { color: var(--bf-snow-2); text-decoration: none; transition: color .2s; }
+.bf-subnav__links a:hover, .bf-subnav__aside a:hover, .bf-subnav__label:hover { color: var(--bf-snow); }
+.bf-subnav__links.is-overflowing { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.bf-subnav__aside { flex: none; margin-left: auto; }
+@media (max-width: 760px) {
+  .bf-nav--suite .bf-nav__links li { display: block; }
+  .bf-nav--suite .bf-nav__links { padding: 12px 0; }  /* a scrolling list clips vertically too; keep the underline */
+  .bf-wordmark__more { display: none; }
+  .bf-subnav__in { gap: 16px; }
+  .bf-subnav__links { gap: 16px; }
+}
+@media (max-width: 480px) {
+  .bf-nav--suite .bf-nav__links { flex-shrink: 10; }
+  .bf-subnav__aside { display: none; }
 }
 
 /* --------------------------------------------------------------- buttons */
@@ -705,7 +741,7 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 }
 
 @media print {
-  .bf-notice, .bf-nav, .bf-hero__bg, .bf-cue { display: none; }
+  .bf-notice, .bf-nav, .bf-subnav, .bf-hero__bg, .bf-cue { display: none; }
   .bf-dark { background: #fff; color: #000; --bf-fg: #000; --bf-fg-2: #333; }
   .bf-js [data-bf-reveal] { opacity: 1; transform: none; }
   .bf-sidenav, .bf-toc, .bf-toolbar, .bf-drawer, .bf-scrim, .bf-pager, .bf-skip { display: none !important; }
