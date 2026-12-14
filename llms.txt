@@ -11,6 +11,7 @@ The home page is also available as Markdown at https://beau-finopsorg.github.io/
 - [Reference architectures](https://beau-finopsorg.github.io/focus-tools/reference-architectures/focus-reference-architectures.html): Compose a FOCUS data stack from proven patterns, then check whether the pieces hold together as a design.
 - [Column graph](https://beau-finopsorg.github.io/focus-tools/column-graph/focus-column-graph.html): Interactive graph of the normative rules that connect FOCUS columns, versions 1.0 through 1.5, quoted from the specification.
 - [Dataset architecture](https://beau-finopsorg.github.io/focus-tools/dataset-architecture/focus-dataset-architecture.html): Diagram of the datasets in FOCUS 1.4 and 1.5, with column counts per dataset and what changed.
+- [Export lab](https://beau-finopsorg.github.io/focus-tools/export-lab/focus-export-lab.html): Choose how a provider delivers FOCUS data (CSV, Parquet, API, or data share), open it, load it into SQLite in the browser, query it, and add a second provider. Companion to the 30-day adoption plan.
 - [Anomaly lab](https://beau-finopsorg.github.io/focus-tools/anomaly-lab/focus-anomaly-lab.html): Query a synthetic FOCUS 1.5 dataset with live SQL in the browser, find four planted cost anomalies, and tell real spikes from noise.
 
 ## Schema map PDFs

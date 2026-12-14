@@ -60,10 +60,11 @@ Four datasets became five: how the datasets changed from 1.4 to 1.5, with the co
 
 - [Open the dataset architecture](https://beau-finopsorg.github.io/focus-tools/dataset-architecture/focus-dataset-architecture.html)
 
-## Anomaly lab
+## Hands-on labs
 
-An unofficial hands-on lab. Query a synthetic FOCUS 1.5 dataset with live SQL in your browser, work through five questions, and tell four planted anomalies from the noise that only looks alarming. The data is fictional and follows the 1.5 Cost and Usage columns. It needs JavaScript and loads the SQL engine from a CDN.
+Two unofficial labs that run live SQL in your browser on the same synthetic FOCUS 1.5 month. The export lab takes you from a provider's export to a working query across two providers. The anomaly lab picks up there: five questions, four planted anomalies, and the noise that only looks alarming. The data is fictional and follows the 1.5 Cost and Usage columns. Both need JavaScript and load the SQL engine from a CDN.
 
+- [Start with the export lab](https://beau-finopsorg.github.io/focus-tools/export-lab/focus-export-lab.html)
 - [Open the anomaly lab](https://beau-finopsorg.github.io/focus-tools/anomaly-lab/focus-anomaly-lab.html)
 
 ## Open source
