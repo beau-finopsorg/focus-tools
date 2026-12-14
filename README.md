@@ -17,7 +17,7 @@ These tools are a personal and community project by Beau Nelford, FOCUS Technica
 
 ## Website
 
-The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, the reference architectures, the dataset architecture, the column graph, and the export and anomaly labs, with the unofficial banner on the landing page.
+The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, the reference architectures, the dataset architecture, the column graph, and five hands-on labs (export, anomaly, allocation, commitment, reconciliation), with the unofficial banner on the landing page.
 
 Version 1.5 was ratified on December 3, 2026.
 
@@ -32,6 +32,9 @@ The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no 
 - [Column graph](column-graph/focus-column-graph.html): interactive graph of the rules that connect columns, quoted from the specification. Covers 1.0 through 1.5, including the SKU Price preview dataset.
 - [Export lab](export-lab/focus-export-lab.html): hands-on companion to "From zero to FOCUS in 30 days". Pick a delivery method (CSV, Parquet, API, or data share), open the export as raw text, a spreadsheet, and a database, load it into sql.js with and without types, run four graded queries, and add a second provider. It uses the anomaly lab's dataset and table name, so the two labs chain. It needs JavaScript and loads sql.js from a CDN.
 - [Anomaly lab](anomaly-lab/focus-anomaly-lab.html): hands-on SQL lab on a synthetic FOCUS 1.5 dataset. Five graded questions and four planted cost anomalies, run in the browser with sql.js. It needs JavaScript and loads sql.js from a CDN.
+- [Allocation lab](allocation-lab/focus-allocation-lab.html): no-SQL lab for practitioners. Group the synthetic month by team tag, pick a cost basis, allocate shared and untagged costs, and download a showback CSV. Runs offline.
+- [Commitment lab](commitment-lab/focus-commitment-lab.html): no-SQL lab. Size a renewal of the lapsed VM reservation against usage scenarios and see the FOCUS rows it produces. Runs offline.
+- [Reconciliation lab](reconciliation-lab/focus-reconciliation-lab.html): no-SQL lab. Sort line items into buckets until the dashboard-to-invoice gap reaches zero. Runs offline.
 
 If a tool and the specification disagree, the specification wins.
 
