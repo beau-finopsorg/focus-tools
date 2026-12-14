@@ -6,8 +6,10 @@ Usage:
         Every relative href and src in SITE_ROOT's HTML pages must resolve to a
         file (a directory counts when it has index.html). Targets under a
         --skip prefix (site-root relative) belong to another repo on the same
-        origin and are not checked. External links are left to the weekly
-        lychee run.
+        origin and are not checked. Root-relative links (/...) are checked only
+        when SITE_ROOT is the origin root, that is, when --skip is given; in a
+        project site they point into another repo. External links are left to
+        the weekly lychee run.
 
     python3 check_site.py shared LOCAL=URL [LOCAL=URL ...]
         Each LOCAL file must match the file at URL byte for byte. Use it for
@@ -47,7 +49,8 @@ def check_links(root: Path, skip: tuple[str, ...] = ()) -> int:
             if not path:
                 continue
             if path.startswith("/"):
-                # Root-relative links only appear on pages served from the site root (404.html).
+                if not skip:
+                    continue
                 target = root / path.lstrip("/")
             else:
                 target = page.parent / path
