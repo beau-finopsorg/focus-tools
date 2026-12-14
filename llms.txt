@@ -1,0 +1,29 @@
+# FOCUS tools (unofficial)
+
+> Free, open-source reference tools for the FinOps Open Cost and Usage Specification (FOCUS), versions 1.0 through 1.5. An unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication; the published specification at https://focus.finops.org is authoritative.
+
+The home page is also available as Markdown at https://beau-finopsorg.github.io/focus-tools/index.md. The tools are interactive pages that need JavaScript; each has a Human | Machine toggle that renders its text as Markdown in the browser.
+
+## Tools
+
+- [Schema maps](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_Schema_Maps.html): Every dataset, category, and column for each version from 1.0 to 1.5 on one sheet, with column history, highlights for new, changed, deprecated, and mandatory columns, and dataset joins.
+- [Spec compare](https://beau-finopsorg.github.io/focus-tools/spec-compare/focus-spec-compare.html): Compare any section of the specification across published versions, with word-level diffs and a structured constraints delta.
+- [Reference architectures](https://beau-finopsorg.github.io/focus-tools/reference-architectures/focus-reference-architectures.html): Compose a FOCUS data stack from proven patterns, then check whether the pieces hold together as a design.
+- [Column graph](https://beau-finopsorg.github.io/focus-tools/column-graph/focus-column-graph.html): Interactive graph of the normative rules that connect FOCUS columns, versions 1.0 through 1.5, quoted from the specification.
+- [Dataset architecture](https://beau-finopsorg.github.io/focus-tools/dataset-architecture/focus-dataset-architecture.html): Diagram of the datasets in FOCUS 1.4 and 1.5, with column counts per dataset and what changed.
+- [Anomaly lab](https://beau-finopsorg.github.io/focus-tools/anomaly-lab/focus-anomaly-lab.html): Query a synthetic FOCUS 1.5 dataset with live SQL in the browser, find four planted cost anomalies, and tell real spikes from noise.
+
+## Schema map PDFs
+
+- [FOCUS 1.0](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_1.0_Schema_Map.pdf)
+- [FOCUS 1.1](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_1.1_Schema_Map.pdf)
+- [FOCUS 1.2](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_1.2_Schema_Map.pdf)
+- [FOCUS 1.3](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_1.3_Schema_Map.pdf)
+- [FOCUS 1.4](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_1.4_Schema_Map.pdf)
+- [FOCUS 1.5](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_1.5_Schema_Map.pdf)
+- [All versions](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_Schema_Maps.pdf): Six pages, one per version.
+
+## Optional
+
+- [Source repository](https://github.com/beau-finopsorg/focus-tools): HTML sources and issue tracker.
+- [FOCUS community sites](https://beau-finopsorg.github.io/llms.txt): Explainers, gap analyses, and ecosystem tracking from the same project.
