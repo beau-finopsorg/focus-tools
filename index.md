@@ -1,5 +1,5 @@
 ---
-title: "FOCUS tools | Unofficial community project"
+title: "Tools | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-tools/"
 description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a dataset architecture diagram, and a column graph."
 ---
