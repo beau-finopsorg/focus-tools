@@ -16,6 +16,7 @@ The home page is also available as Markdown at https://beau-finopsorg.github.io/
 - [Allocation lab](https://beau-finopsorg.github.io/focus-tools/allocation-lab/focus-allocation-lab.html): No-SQL lab. Group a FOCUS month by the team tag, choose BilledCost or EffectiveCost, allocate shared and untagged costs, and download a showback.
 - [Commitment lab](https://beau-finopsorg.github.io/focus-tools/commitment-lab/focus-commitment-lab.html): No-SQL lab. Size a commitment renewal against usage scenarios and see coverage, utilization, savings, and the FOCUS rows it produces.
 - [Reconciliation lab](https://beau-finopsorg.github.io/focus-tools/reconciliation-lab/focus-reconciliation-lab.html): No-SQL lab. Explain the gap between a dashboard total and an invoice: amortization, credits, tax, corrections, and timing.
+- [Semantic layer lab](https://beau-finopsorg.github.io/focus-tools/semantic-lab/focus-semantic-lab.html): No-SQL lab. Define FOCUS KPIs once as an Apache Ossie (formerly Open Semantic Interchange, OSI) semantic model, publish it, and see two dashboards and a mock AI agent return the same canonical values.
 
 ## Schema map PDFs
 
