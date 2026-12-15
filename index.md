@@ -44,7 +44,7 @@ A word-level diff of any section of the published specification between two vers
 
 ## Reference architectures
 
-Compose a FOCUS data stack from proven patterns, then check whether the pieces hold together as a design.
+Four proven ways to get from provider bills to trusted numbers: a starter stack, a team warehouse, governed metrics for BI and AI, or a bought platform.
 
 - [Explore the architectures](https://beau-finopsorg.github.io/focus-tools/reference-architectures/focus-reference-architectures.html)
 
