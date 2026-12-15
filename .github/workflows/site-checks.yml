@@ -31,3 +31,10 @@ jobs:
           python3 .github/scripts/check_site.py shared
           design/bf.css=https://raw.githubusercontent.com/beau-finopsorg/bf-design-system/main/bf.css design/bf.js=https://raw.githubusercontent.com/beau-finopsorg/bf-design-system/main/bf.js assets/agent-toggle.js=https://raw.githubusercontent.com/beau-finopsorg/beau-finopsorg.github.io/main/assets/agent-toggle.js .github/scripts/check_site.py=https://raw.githubusercontent.com/beau-finopsorg/beau-finopsorg.github.io/main/scripts/check_site.py
           404.html=https://raw.githubusercontent.com/beau-finopsorg/beau-finopsorg.github.io/main/404.html
+
+  column-history-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Column history data matches the schema maps
+        run: python3 column-history/build-data.py --check
