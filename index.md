@@ -1,7 +1,7 @@
 ---
 title: "Tools | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-tools/"
-description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a dataset architecture diagram, and a column graph."
+description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a column graph, and six hands-on labs."
 ---
 
 # Every column. Every version. At a glance.
@@ -53,12 +53,6 @@ Four proven ways to get from provider bills to trusted numbers: a starter stack,
 An interactive graph of the rules that connect columns, each one quoted from the specification. Click a column to see every rule that touches it. Covers 1.0 through 1.5, including the SKU Price preview dataset.
 
 - [Open the column graph](https://beau-finopsorg.github.io/focus-tools/column-graph/focus-column-graph.html)
-
-## Dataset architecture
-
-Four datasets became five: how the datasets changed from 1.4 to 1.5, with the columns each one defines, including the new SKU Price preview.
-
-- [Open the dataset architecture](https://beau-finopsorg.github.io/focus-tools/dataset-architecture/focus-dataset-architecture.html)
 
 ## Hands-on labs
 
