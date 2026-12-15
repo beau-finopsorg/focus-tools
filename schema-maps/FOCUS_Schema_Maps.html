@@ -85,6 +85,7 @@ sup.sh{color:var(--acc);font-weight:700;font-size:.72em}
 @media (max-width:700px){.vjump{margin-left:0;padding-left:0;border-left:0}}
 .cmplink{margin-left:auto;background:transparent;color:var(--ink);border:1px solid var(--bf-line);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
 .cmplink:hover{border-color:var(--ink2)}
+.cmplink+.cmplink{margin-left:0}
 .legend{font-size:11.5px;color:var(--ink2);margin:-12px 4px 0;line-height:1.45}
 /* per-version "what changed" panel (built by script from the column flags) */
 .changes{margin:0 2px 12px;border:1px solid var(--line);border-radius:8px;max-width:1000px;font-size:12.5px;background:var(--bf-card)}
@@ -159,24 +160,7 @@ body.hl-rel .relkey{display:flex}
   width:22px;height:18px;border-radius:5px;background:#fff;border:1px solid var(--acc);color:var(--acc);font-size:12px;font-weight:700;line-height:1;cursor:pointer}
 .cmpbtn:hover,.cmpbtn:focus-visible,.hisbtn:hover,.hisbtn:focus-visible{background:var(--acc);color:#fff;outline:none}
 .hisbtn svg{width:12px;height:12px;display:block}
-/* history timeline inside the side panel */
-#dpanel .dphist{flex:1;overflow:auto;padding:16px 16px 24px 20px;font-size:12.5px;line-height:1.45}
-#dpanel .hstep{position:relative;margin-left:6px;padding:0 0 18px 20px;border-left:2px solid var(--bf-line)}
-#dpanel .hstep:last-child{border-left-color:transparent;padding-bottom:0}
-#dpanel .hstep::before{content:"";position:absolute;left:-8px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--k)}
-#dpanel .hhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-#dpanel .hver{font-weight:700;font-size:13.5px}
-#dpanel .hdate{font-size:11.5px;color:var(--ink3)}
-#dpanel .hchip{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff;background:var(--k)}
-#dpanel .hstep ul{list-style:none;margin-top:4px}
-#dpanel .hstep li{padding:2px 0;color:var(--ink2)}
-#dpanel .hstep li b{color:var(--ink)}
-#dpanel .hquiet{color:var(--ink3)}
-#dpanel .htext{margin-top:6px;padding:8px 10px;background:var(--bf-code-bg);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
-#dpanel .htext del{background:var(--bf-del-bg);color:var(--bf-bad-fg)}
-#dpanel .htext ins{background:var(--bf-add-bg);color:var(--bf-ok-fg);text-decoration:none}
-#dpanel .hacts{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11.5px}
-#dpanel .hacts a,#dpanel .hacts button,#dpanel .dplinks button{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--acc);cursor:pointer;text-decoration:none}
+#dpanel .dplinks button{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--acc);cursor:pointer;text-decoration:none}
 /* hover popup (column definition flyout) */
 #coltip{position:fixed;z-index:var(--bf-z-tooltip);pointer-events:none;width:340px;max-width:92vw;background:var(--bf-card);border:1px solid rgba(0,0,0,.12);border-radius:11px;box-shadow:0 8px 30px rgba(0,0,0,.22);display:none;overflow:hidden}
 #coltip .tth{padding:9px 13px;color:var(--bf-black)}
@@ -237,7 +221,7 @@ body.hl-rel .relkey{display:flex}
 <nav class="bf-subnav" aria-label="Tools">
   <div class="bf-wrap bf-subnav__in">
     <a class="bf-subnav__label" href="../">Tools</a>
-    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html" aria-current="page">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../dataset-architecture/focus-dataset-architecture.html">Dataset architecture</a></li><li><a href="../reference-architectures/focus-reference-architectures.html">Reference architectures</a></li><li><a href="../export-lab/focus-export-lab.html">Export lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul>
+    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html" aria-current="page">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-history/focus-column-history.html">Column history</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../dataset-architecture/focus-dataset-architecture.html">Dataset architecture</a></li><li><a href="../reference-architectures/focus-reference-architectures.html">Reference architectures</a></li><li><a href="../export-lab/focus-export-lab.html">Export lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul>
     <div class="bf-subnav__aside"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></div>
   </div>
 </nav>
@@ -255,6 +239,7 @@ body.hl-rel .relkey{display:flex}
   <button class="tg" data-k="rel" aria-pressed="false"><span class="dot kf" style="background:var(--bf-accent-fg)"></span>Dataset joins</button>
   <span class="vjump" aria-label="Jump to version"><a href="#v1.0">1.0</a><a href="#v1.1">1.1</a><a href="#v1.2">1.2</a><a href="#v1.3">1.3</a><a href="#v1.4">1.4</a><a href="#v1.5">1.5</a></span>
   <a class="cmplink" href="../spec-compare/focus-spec-compare.html">Spec compare</a>
+  <a class="cmplink" href="../column-history/focus-column-history.html">Column history</a>
   <a class="dlall" href="FOCUS_Schema_Maps.pdf" download>&#x2193; Download all (PDF)</a>
 </div>
 <p class="legend">New = added to the specification, or to that dataset, since the previous version &middot; Changed = definition, format, presence, or feature level materially changed, per that version&rsquo;s changelog (clarifications of previously implied requirements are not flagged) &middot; Deprecated = marked for removal &middot; Mandatory = FOCUS requires this column unconditionally (excludes columns required only when a provider supports a given capability) &middot; Joins follow the FOCUS dataset relationships (no enforced keys). A column with several flags shows one stripe per flag. Open &ldquo;What changed&rdquo; under each version for the full list. Click a column to open its definition, or hover and click &#8644; to compare it with the previous version or &#8634; to see its history across every version (from the keyboard, press &rarr; on a focused column).</p>
@@ -482,9 +467,9 @@ body.hl-rel .relkey{display:flex}
  }
 
  // ---- per-version "What changed" panel ----
- // Spec compare reads the published spec from focus.finops.org, so it can only
- // diff versions in its WordPress pages (1.5 is in the docs but not there yet).
- var PUBLISHED=['1.0','1.1','1.2','1.3','1.4'];
+ // Versions spec compare can diff: 1.0 to 1.4 from focus.finops.org, and 1.5 from the
+ // copy bundled in spec-compare/data/ until that site serves it.
+ var PUBLISHED=['1.0','1.1','1.2','1.3','1.4','1.5'];
  var CMP='../spec-compare/focus-spec-compare.html';
  function slug(s){return (s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
  function vslug(v){return 'v'+v.replace('.','-');}
@@ -597,9 +582,9 @@ body.hl-rel .relkey{display:flex}
  var ONSITE=['0.5'].concat(PUBLISHED);
  var dp=document.createElement('aside');dp.id='dpanel';dp.hidden=true;dp.setAttribute('aria-label','Column changes');
  dp.innerHTML='<div class="dph"><div><div class="dpname"></div><div class="dpsub"></div></div><button class="dpx" aria-label="Close panel">&times;</button></div>'
-   +'<div class="dplinks"></div><iframe title="Spec compare" hidden></iframe><div class="dpmsg" hidden></div><div class="dphist" hidden></div>';
+   +'<div class="dplinks"></div><iframe title="Spec compare" hidden></iframe><div class="dpmsg" hidden></div>';
  document.body.appendChild(dp);
- var frame=dp.querySelector('iframe'),hist=dp.querySelector('.dphist'),selCol=null,opener='.cmpbtn';
+ var frame=dp.querySelector('iframe'),selCol=null,opener='.cmpbtn';
  function closePanel(){
    if(dp.hidden)return;
    dp.hidden=true;document.body.classList.remove('dp-open');
@@ -616,7 +601,28 @@ body.hl-rel .relkey{display:flex}
  }
  dp.querySelector('.dpx').addEventListener('click',closePanel);
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel();});
- window.addEventListener('message',function(e){if(e.source===frame.contentWindow&&e.data&&e.data.focusCompare==='close')closePanel();});
+ // Both embedded tools post messages: close (Escape inside the frame), and from column
+ // history, locate (show a version's column on the map) and compare (open the ⇄ panel).
+ window.addEventListener('message',function(e){
+   if(e.source!==frame.contentWindow||!e.data)return;
+   var d=e.data;
+   if(d.focusCompare==='close'||d.focusHistory==='close'){closePanel();return;}
+   if(d.focusHistory!=='locate'&&d.focusHistory!=='compare')return;
+   var pg=document.getElementById('v'+d.v),el=pg&&[].filter.call(pg.querySelectorAll('.col'),function(c){return c.getAttribute('data-col')===d.col&&c.closest('.dscont').getAttribute('data-ds')===d.ds;})[0];
+   if(!el)return;
+   if(d.focusHistory==='compare'){openPanel(el);return;}
+   el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+   el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},1600);
+ });
+ // Load a tool into the panel's single frame. Same page, new hash: the tools listen for
+ // hashchange and keep their state. location.replace (not location.hash) is allowed when
+ // the frame counts as cross-origin, as it does for pages opened from file://.
+ function loadFrame(src,title){
+   dp.querySelector('.dpmsg').hidden=true;frame.hidden=false;frame.title=title;
+   src=new URL(src,location.href).href;
+   if(!frame.getAttribute('src'))frame.setAttribute('src',src);
+   else try{frame.contentWindow.location.replace(src);}catch(e){frame.setAttribute('src',src);}
+ }
  function openPanel(a){
    var v=a.closest('.page').id.replace(/^v/,''),prev=PREV[v],ds=a.closest('.dscont').getAttribute('data-ds');
    var name=a.getAttribute('data-name'),ok=ONSITE.indexOf(v)>=0&&ONSITE.indexOf(prev)>=0;
@@ -626,16 +632,9 @@ body.hl-rel .relkey{display:flex}
    dp.querySelector('.dplinks').innerHTML='<a href="'+esc(a.href)+'" target="_blank" rel="noopener">Open in specification ↗</a>'
      +(ok?'<a href="'+CMP+'#'+hash+'" target="_blank" rel="noopener">Open full compare ↗</a>':'')
      +'<button type="button" class="tohist">↺ Column history</button>';
-   hist.hidden=true;
    var msg=dp.querySelector('.dpmsg');
    if(ok){
-     msg.hidden=true;frame.hidden=false;
-     var src=new URL(CMP+'#'+hash+'&embed=1',location.href).href;
-     // Same page, new hash: spec compare listens for hashchange and keeps its cache.
-     // location.replace (not location.hash) is allowed when the frame counts as
-     // cross-origin, as it does for pages opened from file://.
-     if(!frame.getAttribute('src'))frame.setAttribute('src',src);
-     else try{frame.contentWindow.location.replace(src);}catch(e){frame.setAttribute('src',src);}
+     loadFrame(CMP+'#'+hash+'&embed=1','Spec compare');
    }else{
      frame.hidden=true;msg.hidden=false;
      var flag=a.getAttribute('data-flag');
@@ -646,92 +645,29 @@ body.hl-rel .relkey{display:flex}
    showPanel(a,'.cmpbtn');
  }
 
- // ---- side panel: the column's history across every version on the map ----
- // Built from the map itself: each version's sheet says where the column sits,
- // what it is flagged with, and how the spec described it.
- function snapshot(pg,id,home){
-   var els=[].filter.call(pg.querySelectorAll('.col'),function(c){return c.getAttribute('data-col')===id;});
-   if(!els.length)return null;
-   var s={el:els[0],ds:[],flags:{},notes:[]};
-   els.forEach(function(c){
-     var cont=c.closest('.dscont'),ds=cont.getAttribute('data-ds');
-     if(ds===home)s.el=c;
-     s.ds.push(ds+(cont.querySelector('.pvw')?' (preview)':''));
-     ['changed','deprecated','mandatory'].forEach(function(k){if(c.hasAttribute('data-'+k))s.flags[k]=1;});
-     var why=c.hasAttribute('data-changed')?(c.getAttribute('data-flag')||'').replace(/^Changed in this version:?\s*/,''):'';
-     [why,c.getAttribute('data-deprmsg')].forEach(function(t){if(t&&s.notes.indexOf(t)<0)s.notes.push(t);});
-   });
-   s.desc=s.el.getAttribute('data-desc')||'';s.name=s.el.getAttribute('data-name');
-   return s;
- }
- // Word-level diff (longest common subsequence), marked up as <del>/<ins>.
- function wdiff(a,b){
-   var x=a.match(/\S+\s*/g)||[],y=b.match(/\S+\s*/g)||[],n=x.length,m=y.length,L=[],i,j,h='';
-   for(i=n;i>=0;i--){L[i]=[];for(j=m;j>=0;j--)L[i][j]=i===n||j===m?0:(x[i].trim()===y[j].trim()?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]));}
-   for(i=0,j=0;i<n||j<m;){
-     if(i<n&&j<m&&x[i].trim()===y[j].trim()){h+=esc(y[j]);i++;j++;}
-     else if(i<n&&(j===m||L[i+1][j]>=L[i][j+1])){h+='<del>'+esc(x[i])+'</del>';i++;}
-     else{h+='<ins>'+esc(y[j])+'</ins>';j++;}
-   }
-   return h;
- }
- var histEls=[];
+ // ---- side panel: the column's history, from the column history tool ----
+ // The tool reads data generated from this map (column-history/build-data.py) and
+ // builds the version-by-version timeline; the map only says which column to show.
+ var HIST='../column-history/focus-column-history.html';
  function openHistory(a){
-   var id=a.getAttribute('data-col'),name=a.getAttribute('data-name'),home=a.closest('.dscont').getAttribute('data-ds');
-   var last=null,first=null,end=null,gone=false,h='';histEls=[];
+   var id=a.getAttribute('data-col'),home=a.closest('.dscont').getAttribute('data-ds');
+   // The span of versions and the latest definition come straight from the sheets.
+   var first=null,end=null,gone=false,latest=null;
    pages.forEach(function(pg){
      if(gone)return;
-     var v=pg.id.replace(/^v/,''),s=snapshot(pg,id,home);
-     if(!s&&!last)return;
-     var vd=pg.querySelector('.vdate');
-     var head='<div class="hhead"><span class="hver">FOCUS '+esc(v)+'</span>'+(vd?'<span class="hdate">'+esc(vd.textContent)+'</span>':'');
-     if(!s){
-       h+='<div class="hstep" style="--k:'+BFT('--bf-bad-fg')+'">'+head+'<span class="hchip">Removed</span></div>'
-         +'<ul><li>No longer in the specification'+(last.flags.deprecated?' (deprecated in '+esc(last.v)+')':'')+'.</li></ul></div>';
-       end=v;gone=true;return;
-     }
-     s.v=v;end=v;
-     var items=[],chip,k,text='';
-     if(!last){
-       first=v;
-       chip=pg===pages[0]?['In first mapped version',BFT('--bf-ok-fg')]:['Introduced',BFT('--bf-ok-fg')];
-       items.push('In '+s.ds.map(function(d){return '<b>'+esc(d)+'</b>';}).join(', ')+(s.flags.mandatory?'; mandatory':'')+'.');
-       var since=(s.el.getAttribute('data-ver')||'').match(/^Introduced v([\d.]+)/);
-       if(since&&since[1]!==v)items.push('Introduced in FOCUS '+esc(since[1])+', before the first version on this map.');
-       text='<div class="htext">'+esc(s.desc)+'</div>';
-     }else{
-       if(s.name!==last.name)items.push('Renamed from <b>'+esc(last.name)+'</b> to <b>'+esc(s.name)+'</b>.');
-       s.ds.forEach(function(d){if(last.ds.indexOf(d)<0)items.push('Added to the <b>'+esc(d)+'</b> dataset.');});
-       last.ds.forEach(function(d){if(s.ds.indexOf(d)<0)items.push('Removed from the <b>'+esc(d)+'</b> dataset.');});
-       if(!!s.flags.mandatory!==!!last.flags.mandatory)items.push(s.flags.mandatory?'Became <b>mandatory</b>.':'No longer <b>mandatory</b>.');
-       if(s.flags.changed&&!s.notes.length)items.push('Definition, format, or feature level materially changed.');
-       s.notes.forEach(function(t){items.push(esc(t.charAt(0).toUpperCase()+t.slice(1))+(/[.!?]$/.test(t)?'':'.'));});
-       if(s.desc!==last.desc){items.push('Description revised:');text='<div class="htext">'+wdiff(last.desc,s.desc)+'</div>';}
-       chip=s.flags.deprecated?['Deprecated',BFT('--bf-bad-fg')]:s.flags.changed?['Changed',BFT('--bf-warn-fg')]:(items.length||text)?['Revised',BFC(8)]:null;
-     }
-     k=chip?chip[1]:BFT('--bf-neutral-bg');
-     h+='<div class="hstep" style="--k:'+k+'">'+head+(chip?'<span class="hchip">'+esc(chip[0])+'</span>':'')+'</div>'
-       +(items.length?'<ul><li>'+items.join('</li><li>')+'</li></ul>':'<ul><li class="hquiet">No changes on the map.</li></ul>')
-       +text
-       +'<div class="hacts"><a href="'+esc(s.el.href)+'" target="_blank" rel="noopener">Specification ↗</a>'
-       +(PREV[v]?'<button type="button" data-i="'+histEls.length+'" data-act="cmp">⇄ Compare with '+esc(PREV[v])+'</button>':'')
-       +'<button type="button" data-i="'+histEls.length+'" data-act="loc">Show on map</button></div></div>';
-     histEls.push(s.el);last=s;
+     var v=pg.id.replace(/^v/,''),els=[].filter.call(pg.querySelectorAll('.col'),function(c){return c.getAttribute('data-col')===id;});
+     if(!els.length){if(first){end=v;gone=true;}return;}
+     if(!first)first=v;end=v;
+     latest=els.filter(function(c){return c.closest('.dscont').getAttribute('data-ds')===home;})[0]||els[0];
    });
-   dp.querySelector('.dpname').textContent=name;
+   var hash='col='+encodeURIComponent(id)+'&ds='+encodeURIComponent(slug(home));
+   dp.querySelector('.dpname').textContent=a.getAttribute('data-name');
    dp.querySelector('.dpsub').textContent='Column history · FOCUS '+first+(gone?', removed in '+end:' → '+end);
-   dp.querySelector('.dplinks').innerHTML='<a href="'+esc(last.el.href)+'" target="_blank" rel="noopener">Open '+(gone?'last':'latest')+' definition ↗</a>';
-   frame.hidden=true;dp.querySelector('.dpmsg').hidden=true;
-   hist.innerHTML=h;hist.hidden=false;hist.scrollTop=0;
+   dp.querySelector('.dplinks').innerHTML='<a href="'+esc(latest.href)+'" target="_blank" rel="noopener">Open '+(gone?'last':'latest')+' definition ↗</a>'
+     +'<a href="'+HIST+'#'+hash+'" target="_blank" rel="noopener">Open full history ↗</a>';
+   loadFrame(HIST+'#'+hash+'&embed=1','Column history');
    showPanel(a,'.hisbtn');
  }
- hist.addEventListener('click',function(e){
-   var b=e.target.closest('button[data-i]');if(!b)return;
-   var el=histEls[+b.getAttribute('data-i')];
-   if(b.getAttribute('data-act')==='cmp'){openPanel(el);return;}
-   el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
-   el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},1600);
- });
  dp.querySelector('.dplinks').addEventListener('click',function(e){if(e.target.closest('.tohist')&&selCol)openHistory(selCol);});
 
  // A column click follows its link to the specification; the ↺ and ⇄ glyphs open the panel.

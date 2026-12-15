@@ -22,7 +22,7 @@ Free, open-source references for the FinOps Open Cost and Usage Specification, f
 The whole specification on one sheet: every dataset, category, and column for each version. Hover a column for its definition, or follow it to the published specification. The FOCUS 1.5 map covers all five datasets: Cost and Usage, Contract Commitment, Invoice Detail, Billing Period, and SKU Price (preview).
 
 - [Interactive schema maps](https://beau-finopsorg.github.io/focus-tools/schema-maps/FOCUS_Schema_Maps.html)
-- **Column history:** trace any column from its introduction to today. Each version shows what changed, with a word-level diff of the definition.
+- **Column history:** trace any column from its introduction to today. Each version shows what changed, with a word-level diff of the definition. Also a standalone tool: [Column history](https://beau-finopsorg.github.io/focus-tools/column-history/focus-column-history.html).
 - **Highlight what matters:** light up the columns that are new, changed, deprecated, or mandatory in any version.
 - **Dataset joins:** see which columns connect Cost and Usage to the other datasets (ContractCommitmentId to Contract Commitment, InvoiceId to Invoice Detail, BillingPeriodStart to Billing Period, SkuPriceId to SKU Price).
 
