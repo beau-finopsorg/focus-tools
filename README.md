@@ -17,7 +17,7 @@ These tools are a personal and community project by Beau Nelford, FOCUS Technica
 
 ## Website
 
-The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, the reference architectures, the dataset architecture, the column graph, and five hands-on labs (export, anomaly, allocation, commitment, reconciliation), with the unofficial banner on the landing page.
+The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare tool, the reference architectures, the dataset architecture, the column graph, and six hands-on labs (export, anomaly, allocation, commitment, reconciliation, semantic layer), with the unofficial banner on the landing page.
 
 Version 1.5 was ratified on December 3, 2026.
 
@@ -35,6 +35,7 @@ The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no 
 - [Allocation lab](allocation-lab/focus-allocation-lab.html): no-SQL lab for practitioners. Group the synthetic month by team tag, pick a cost basis, allocate shared and untagged costs, and download a showback CSV. Runs offline.
 - [Commitment lab](commitment-lab/focus-commitment-lab.html): no-SQL lab. Size a renewal of the lapsed VM reservation against usage scenarios and see the FOCUS rows it produces. Runs offline.
 - [Reconciliation lab](reconciliation-lab/focus-reconciliation-lab.html): no-SQL lab. Sort line items into buckets until the dashboard-to-invoice gap reaches zero. Runs offline.
+- [Semantic layer lab](semantic-lab/focus-semantic-lab.html): no-SQL lab. Define KPIs over the synthetic month as an Apache Ossie (formerly OSI) semantic model, then see two dashboards and a deterministic mock agent return the same values through it. Download the YAML. Runs offline.
 
 If a tool and the specification disagree, the specification wins.
 
