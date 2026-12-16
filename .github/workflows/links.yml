@@ -28,6 +28,8 @@ jobs:
           # spec-compare/data is a verbatim copy of the released spec; its
           # links are not ours to fix (iso.org returns 403 to bots). 404.html is
           # the shared root 404 page; its root-relative links are checked there.
+          # Links to this site's own pages are checked against this checkout, so a
+          # PR that adds a page passes before the page is deployed.
           args: >-
             --no-progress
             --max-concurrency 8
@@ -35,6 +37,8 @@ jobs:
             --retry-wait-time 10
             --accept '200..=299,429'
             --root-dir ${{ github.workspace }}
+            --index-files index.html
+            --remap '^https://beau-finopsorg\.github\.io/focus-tools/(.*)$ file://${{ github.workspace }}/$1'
             --exclude-path .github
             --exclude-path spec-compare/data
             --exclude-path 404.html
