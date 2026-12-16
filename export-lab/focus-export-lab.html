@@ -308,10 +308,10 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
       <div class="xl-note">
         <h3>What the import decides</h3>
         <ul>
-          <li><b>Types.</b> A cost stored as text sorts like a word: <code>"94.3"</code> beats <code>"5000"</code>.</li>
+          <li><b>Types.</b> A cost stored as text sorts like a word: <code>"94.26"</code> beats <code>"5000"</code>.</li>
           <li><b>Nulls.</b> An empty CSV cell is not the same as NULL. FOCUS uses null deliberately (for example, ConsumedQuantity on a Purchase row), and <code>WHERE x IS NULL</code> misses empty strings.</li>
           <li><b>Timestamps.</b> FOCUS date/times are ISO 8601 in UTC, ending in <code>Z</code>. Keep them as text or as UTC timestamps; local-time conversion shifts days.</li>
-          <li><b>JSON columns.</b> Tags is a JSON object in one cell. Databases can read inside it; spreadsheets mostly cannot.</li>
+          <li><b>JSON columns.</b> Tags and SkuPriceDetails each hold a JSON object in one cell. Databases can read inside them; spreadsheets mostly cannot.</li>
         </ul>
         <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><span class="bf-callout__title">With Parquet, most of this goes away</span><p>Parquet stores the types in the file, so a typed load is the default. That is a large part of why scheduled exports favor it.</p></div></div>
       </div>
@@ -400,16 +400,19 @@ function buildData(){
   // columns this provider populates. o supplies per-row values; the rest default.
   // Cost columns follow section 3.1: ListCost = ListUnitPrice x PricingQuantity (3.1.42),
   // ContractedCost = ContractedUnitPrice x PricingQuantity (3.1.34).
+  // InvoiceDetailId (3.1.39) names the invoice line a row rolls up to: L1 usage, L2 purchases.
+  // SkuPriceDetails (3.1.64) holds FOCUS-defined SKU price properties as a JSON string; custom
+  // keys start with x_, and it is null where no property applies.
   function push(d,o){
     const pq   = o.qty;                                      // PricingQuantity
-    const cq   = (o.usage===false?null:pq);                  // ConsumedQuantity (null for purchases, 3.1.31)
+    const cq   = (o.usage===false?null:(o.cq??pq));          // ConsumedQuantity (null for purchases, 3.1.31)
     const list = r6(pq*o.price);
     const eff  = (o.eff!==undefined?o.eff:list);
     const billed = (o.billed!==undefined?o.billed:eff);
     rows.push({
       BillingAccountId:ACCT, BillingAccountName:ACCT_NAME, BillingAccountType:"Enterprise Account",
       SubAccountId:o.sub??null, SubAccountName:o.subName??null, SubAccountType:o.sub?"Subscription":null,
-      InvoiceId:INVOICE, InvoiceIssuerName:ISSUER,
+      InvoiceId:INVOICE, InvoiceDetailId:(o.cc??"Usage")==="Usage"?"L1":"L2", InvoiceIssuerName:ISSUER,
       BillingPeriodStart:BPS, BillingPeriodEnd:BPE,
       ChargePeriodStart:`${dstr(d)}T00:00:00Z`, ChargePeriodEnd:endstr(d),
       BillingCurrency:CUR,
@@ -421,9 +424,9 @@ function buildData(){
       ResourceId:o.res, ResourceName:o.resName, ResourceType:o.resType,
       RegionId:o.region??null, RegionName:o.regionName??null,
       Tags:o.tags??null,
-      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuMeter:o.meter,
+      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuPriceDetails:o.details?JSON.stringify(o.details):null, SkuMeter:o.meter,
       PricingQuantity:pq, PricingUnit:o.unit,
-      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:o.unit,
+      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:(o.cunit??o.unit),
       ListUnitPrice:o.price, ContractedUnitPrice:o.price,
       CommitmentDiscountId:o.cud??null, CommitmentDiscountName:o.cudName??null,
       CommitmentDiscountType:o.cud?"Reserved Instance":null, CommitmentDiscountCategory:o.cud?"Usage":null,
@@ -443,6 +446,7 @@ function buildData(){
       tags:'{"env":"prod","team":"platform","app":"api"}'};
     push(d,{...vm,res:"vm-prod-fleet",resName:"prod-vm-fleet",resType:"Virtual Machine",
       sku:"vm-8vcpu-linux",skuPrice:"vm-8vcpu-linux-ondemand-usd",meter:"Linux VM 8 vCPU",
+      details:{OperatingSystem:"Linux"},
       desc:"Linux VM (8 vCPU) on-demand runtime",unit:"Core-Hours",qty:500,price:0.86,
       eff: vmCovered?200.00:430.00, billed: vmCovered?0:430.00,
       pricingCat: vmCovered?"Committed":"Standard",
@@ -456,14 +460,19 @@ function buildData(){
         cud:"cud-vm-1y",cudName:"VM 1-Year Reserved"});
     }
 
-    // AI Model Inference: steady managed endpoint
+    // AI Model Inference: steady managed endpoint, priced per 1000 Tokens but measured in Tokens
+    // (AI Model Billing, 2.2). One meter covers input and output tokens, so SkuPriceDetails
+    // carries the model but MUST NOT carry TokenDirection (3.1.64).
     const w1=1+(rnd()-0.5)*0.06;
+    const tok=r2(60000*w1);
     push(d,{svc:"AI Model Inference",cat:"AI and Machine Learning",subcat:"Generative AI",
       res:"inf-endpoint-01",resName:"inference-endpoint-01",resType:"Inference Endpoint",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"ai-inf-std",skuPrice:"ai-inf-std-usd",meter:"Inference tokens",
+      details:{ModelDeveloper:"Contoso Cloud",ModelId:"contoso-infer-std"},
       tags:'{"env":"prod","team":"ml-platform"}',
-      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:r2(60000*w1),price:0.002});
+      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:tok,price:0.002,
+      cq:Math.round(tok*1000),cunit:"Tokens"});
 
     // AI Model Inference: NEW gpu cluster ramps from June 22 (real consumption growth)
     if(d>=22){
@@ -473,6 +482,7 @@ function buildData(){
         res:"gpu-cluster-07",resName:"gpu-cluster-07",resType:"GPU Cluster",
         sub:"sub-ml-01",subName:"ML Platform",region:"us-west-2",regionName:"US West (Oregon)",
         sku:"gpu-a100-8x",skuPrice:"gpu-a100-8x-ondemand-usd",meter:"A100 GPU runtime",
+      details:{x_GpuModel:"A100"},
         tags:'{"env":"dev","team":"ml-research"}',
         desc:"GPU training cluster (A100) runtime",unit:"GPU-Hours",qty:qty,price:3.00});
     }
@@ -483,6 +493,7 @@ function buildData(){
       res:"blob-archive",resName:"blob-archive",resType:"Object Store",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"obj-std",skuPrice:"obj-std-usd",meter:"Standard storage",
+      details:{StorageClass:"Hot"},
       tags:'{"env":"prod","team":"data"}',
       desc:"Object storage, standard tier",unit:"GB-Months",qty:r2(stCost*50),price:0.02});
 
@@ -521,12 +532,12 @@ function buildData(){
 // Full column order (Mandatory, plus the Conditional and Recommended columns this provider populates), FOCUS 1.5.
 const COLUMNS=[
   "BillingAccountId","BillingAccountName","BillingAccountType","SubAccountId","SubAccountName","SubAccountType",
-  "InvoiceId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
+  "InvoiceId","InvoiceDetailId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
   "ChargePeriodStart","ChargePeriodEnd","BillingCurrency",
   "ServiceProviderName","HostProviderName","ServiceName","ServiceCategory","ServiceSubcategory",
   "ChargeCategory","ChargeClass","ChargeDescription","ChargeFrequency","PricingCategory",
   "ResourceId","ResourceName","ResourceType","RegionId","RegionName","Tags",
-  "SkuId","SkuPriceId","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
+  "SkuId","SkuPriceId","SkuPriceDetails","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
   "ListUnitPrice","ContractedUnitPrice",
   "CommitmentDiscountId","CommitmentDiscountName","CommitmentDiscountType",
   "CommitmentDiscountCategory","CommitmentDiscountStatus","CommitmentDiscountQuantity","CommitmentDiscountUnit",
@@ -545,6 +556,7 @@ const SCHEMA_DOC=[
   ["SubAccountName","C","Display name of the sub-account","3.1.67"],
   ["SubAccountType","C","Kind of sub-account (Subscription). Not null whenever SubAccountId is not null","3.1.68"],
   ["InvoiceId","C","Invoice these charges landed on","3.1.40"],
+  ["InvoiceDetailId","C","Invoice line the row rolls up to (L1 usage, L2 purchases). Unique within an InvoiceId","3.1.39"],
   ["InvoiceIssuerName","M","Entity that issued the invoice","3.1.41"],
   ["BillingPeriodStart","M","Inclusive start of the billing period (2025-06-01)","3.1.14"],
   ["BillingPeriodEnd","M","Exclusive end of the billing period (2025-07-01)","3.1.13"],
@@ -569,11 +581,12 @@ const SCHEMA_DOC=[
   ["Tags","C","JSON object of finalized tags","3.1.69"],
   ["SkuId","C","Provider SKU for the charge","3.1.62"],
   ["SkuPriceId","C","Priced SKU variant. A Usage SKU price never also appears on a Purchase","3.1.65"],
+  ["SkuPriceDetails","C","JSON object of SKU price properties, such as OperatingSystem, StorageClass, or ModelId. Null where none apply","3.1.64"],
   ["SkuMeter","C","What the SKU meters","3.1.63"],
   ["PricingQuantity","M","Quantity the price applies to","3.1.49"],
   ["PricingUnit","M","Unit for PricingQuantity, in 1.5 unit format (Core-Hours, GPU-Hours, GB-Months, 1000 Tokens)","3.1.50"],
   ["ConsumedQuantity","C","Units actually consumed. Null on Purchase rows","3.1.31"],
-  ["ConsumedUnit","C","The unit for ConsumedQuantity","3.1.32"],
+  ["ConsumedUnit","C","The unit for ConsumedQuantity. Tokens for AI token usage, which is priced per 1000 Tokens","3.1.32"],
   ["ListUnitPrice","C","Undiscounted price per pricing unit. Never null while SkuPriceId is set, even at zero usage","3.1.43"],
   ["ContractedUnitPrice","C","Negotiated price per pricing unit (equals list here)","3.1.35"],
   ["CommitmentDiscountId","C","ID of the commitment covering the charge. Null when none applies","3.1.24"],
@@ -605,9 +618,11 @@ function buildFabrikam(){
     CommitmentDiscountType:null, CommitmentDiscountCategory:null, CommitmentDiscountStatus:null,
     CommitmentDiscountQuantity:null, CommitmentDiscountUnit:null
   };
+  // InvoiceDetailId (3.1.39): L1 usage, L2 purchases. Token usage is priced per 1000 Tokens and
+  // measured in Tokens, with model and TokenDirection in SkuPriceDetails (2.2, 3.1.64).
   function add(o){
     const list=r6(o.PricingQuantity*o.ListUnitPrice);
-    rows.push({...base,...o,ContractedUnitPrice:o.ListUnitPrice,
+    rows.push({...base,InvoiceDetailId:o.ChargeCategory==="Usage"?"L1":"L2",SkuPriceDetails:null,...o,ContractedUnitPrice:o.ListUnitPrice,
       ListCost:list,ContractedCost:list,EffectiveCost:list,BilledCost:list});
   }
   // 40 seats, billed once for the month
@@ -621,14 +636,16 @@ function buildFabrikam(){
   for(let d=1; d<=30; d++){
     const start=`2025-06-${pad(d)}T00:00:00Z`, end=d<30?`2025-06-${pad(d+1)}T00:00:00Z`:"2025-07-01T00:00:00Z";
     const w=1+(rnd()-0.5)*0.1;
-    [["Input tokens","chat-large-input",9000,0.003],["Output tokens","chat-large-output",2500,0.015]].forEach(([m,sku,q,p])=>{
+    [["Input tokens","chat-large-input",9000,0.003,{TokenDirection:"Input",TokenCacheAction:"Uncached"}],
+     ["Output tokens","chat-large-output",2500,0.015,{TokenDirection:"Output"}]].forEach(([m,sku,q,p,tk])=>{
       const qty=r2(q*w);
       add({ChargePeriodStart:start,ChargePeriodEnd:end,HostProviderName:"Contoso Cloud",
         ServiceName:"Fabrikam Chat API",ServiceCategory:"AI and Machine Learning",ServiceSubcategory:"Generative AI",
         ChargeCategory:"Usage",ChargeDescription:`Chat model, large (${m.toLowerCase()})`,ChargeFrequency:"Usage-Based",
         ResourceId:"proj-assistant",ResourceName:"assistant-prod",ResourceType:"API Project",
-        Tags:'{"env":"prod","team":"ml-platform"}',SkuId:sku,SkuPriceId:sku+"-usd",SkuMeter:m,
-        PricingQuantity:qty,PricingUnit:"1000 Tokens",ConsumedQuantity:qty,ConsumedUnit:"1000 Tokens",ListUnitPrice:p});
+        Tags:'{"env":"prod","team":"ml-platform"}',SkuId:sku,SkuPriceId:sku+"-usd",
+        SkuPriceDetails:JSON.stringify({ModelDeveloper:"Fabrikam AI",ModelId:"fabrikam-chat-large",...tk}),SkuMeter:m,
+        PricingQuantity:qty,PricingUnit:"1000 Tokens",ConsumedQuantity:Math.round(qty*1000),ConsumedUnit:"Tokens",ListUnitPrice:p});
     });
   }
   return rows;
@@ -636,6 +653,7 @@ function buildFabrikam(){
 
 const CONTOSO=buildData(), FABRIKAM=buildFabrikam();
 const TS_COLS=["BillingPeriodStart","BillingPeriodEnd","ChargePeriodStart","ChargePeriodEnd"];
+const JSON_COLS=["Tags","SkuPriceDetails"];
 const DOC=Object.fromEntries(SCHEMA_DOC.map(([c,l,d,s])=>[c,{l,d,s}]));
 const LEVEL={M:"Mandatory",C:"Conditional",R:"Recommended"};
 const FILE={
@@ -692,7 +710,9 @@ function markDone(n){$("st-"+n).classList.add("done");}
    ============================================================ */
 const state={fmt:null,delivered:false,found:new Set(),mode:null,own:false,fab:false,answered:new Set()};
 const csvText=toCSV(CONTOSO);
-const jsonText=JSON.stringify(CONTOSO,null,1);
+// The API returns JSON columns as nested objects, not escaped strings.
+const asApi=r=>({...r,...Object.fromEntries(JSON_COLS.map(c=>[c,r[c]===null?null:JSON.parse(r[c])]))});
+const jsonText=JSON.stringify(CONTOSO.map(asApi),null,1);
 
 const NOTES={
   csv:{
@@ -821,13 +841,13 @@ function hlCSVLine(line){
 function parquetType(c){
   if(NUMERIC.includes(c)) return `optional double ${c}`;
   if(TS_COLS.includes(c)) return `optional int64 ${c} (TIMESTAMP(MICROS,true))`;
-  if(c==="Tags") return `optional binary ${c} (JSON)`;
+  if(JSON_COLS.includes(c)) return `optional binary ${c} (JSON)`;
   return `optional binary ${c} (STRING)`;
 }
 function sqlType(c){
   if(NUMERIC.includes(c)) return "DOUBLE";
   if(TS_COLS.includes(c)) return "TIMESTAMP WITH TIME ZONE";
-  if(c==="Tags") return "JSON";
+  if(JSON_COLS.includes(c)) return "JSON";
   return "VARCHAR";
 }
 
@@ -837,7 +857,7 @@ function renderRaw(){
     const lines=csvText.split("\n").slice(0,9);
     p.innerHTML=`<p class="xl-crumb">${FILE.csv}, after gunzip: first 8 of ${CONTOSO.length} rows</p>
       <pre class="xl-pre">${lines.map((l,i)=>i===0?`<span class="k">${esc(l)}</span>`:hlCSVLine(l)).join("\n")}</pre>
-      <p class="bf-small" style="color:var(--bf-fg-2)">Line 1 is the header: FOCUS column names, exactly as the specification spells them. Highlighted: the Tags JSON object, wrapped in quotes with its own quotes doubled, so its commas do not split the cell. Empty fields between commas are nulls.</p>`;
+      <p class="bf-small" style="color:var(--bf-fg-2)">Line 1 is the header: FOCUS column names, exactly as the specification spells them. Highlighted: the JSON objects in Tags and SkuPriceDetails, each wrapped in quotes with its own quotes doubled, so its commas do not split the cell. Empty fields stand for nulls, but most imports read them as empty strings.</p>`;
   }else if(f==="parquet"){
     p.innerHTML=`<p class="xl-crumb">part-00000.parquet is binary. A text editor shows <code>PAR1</code> and noise. A Parquet tool shows the schema in the file footer:</p>
       <pre class="xl-pre"><span class="m">$ parquet-tools schema part-00000.parquet</span>
@@ -846,10 +866,10 @@ ${COLUMNS.map(c=>"  "+(NUMERIC.includes(c)||TS_COLS.includes(c)?`<span class="k"
 }</pre>
       <p class="bf-small" style="color:var(--bf-fg-2)">The types travel with the data: costs are doubles and timestamps are UTC timestamps before you do anything.</p>`;
   }else if(f==="json"){
-    const page={data:CONTOSO.slice(0,2),nextPageToken:"eyJvZmZzZXQiOjEwMH0",pageSize:100};
+    const page={data:CONTOSO.slice(0,2).map(asApi),nextPageToken:"eyJvZmZzZXQiOjEwMH0",pageSize:100};
     p.innerHTML=`<p class="xl-crumb">Response body, page 1 (first 2 of 100 records shown)</p>
       <pre class="xl-pre">${esc(JSON.stringify(page,null,2)).replace(/&quot;nextPageToken&quot;/,'<span class="k">&quot;nextPageToken&quot;</span>')}</pre>
-      <p class="bf-small" style="color:var(--bf-fg-2)">One object per row, keyed by FOCUS column name. Nulls are real <code>null</code>, numbers are numbers, and Tags is a nested object rather than an escaped string.</p>`;
+      <p class="bf-small" style="color:var(--bf-fg-2)">One object per row, keyed by FOCUS column name. Nulls are real <code>null</code>, numbers are numbers, and Tags is a nested object rather than an escaped string, as is SkuPriceDetails.</p>`;
   }else{
     p.innerHTML=`<p class="xl-crumb">There is no file. The closest thing to raw is the table definition:</p>
       <pre class="xl-pre"><span class="m">DESCRIBE contoso_share.focus.cost_and_usage;</span>

@@ -357,16 +357,19 @@ function buildData(){
   // columns this provider populates. o supplies per-row values; the rest default.
   // Cost columns follow section 3.1: ListCost = ListUnitPrice x PricingQuantity (3.1.42),
   // ContractedCost = ContractedUnitPrice x PricingQuantity (3.1.34).
+  // InvoiceDetailId (3.1.39) names the invoice line a row rolls up to: L1 usage, L2 purchases.
+  // SkuPriceDetails (3.1.64) holds FOCUS-defined SKU price properties as a JSON string; custom
+  // keys start with x_, and it is null where no property applies.
   function push(d,o){
     const pq   = o.qty;                                      // PricingQuantity
-    const cq   = (o.usage===false?null:pq);                  // ConsumedQuantity (null for purchases, 3.1.31)
+    const cq   = (o.usage===false?null:(o.cq??pq));          // ConsumedQuantity (null for purchases, 3.1.31)
     const list = r6(pq*o.price);
     const eff  = (o.eff!==undefined?o.eff:list);
     const billed = (o.billed!==undefined?o.billed:eff);
     rows.push({
       BillingAccountId:ACCT, BillingAccountName:ACCT_NAME, BillingAccountType:"Enterprise Account",
       SubAccountId:o.sub??null, SubAccountName:o.subName??null, SubAccountType:o.sub?"Subscription":null,
-      InvoiceId:INVOICE, InvoiceIssuerName:ISSUER,
+      InvoiceId:INVOICE, InvoiceDetailId:(o.cc??"Usage")==="Usage"?"L1":"L2", InvoiceIssuerName:ISSUER,
       BillingPeriodStart:BPS, BillingPeriodEnd:BPE,
       ChargePeriodStart:`${dstr(d)}T00:00:00Z`, ChargePeriodEnd:endstr(d),
       BillingCurrency:CUR,
@@ -378,9 +381,9 @@ function buildData(){
       ResourceId:o.res, ResourceName:o.resName, ResourceType:o.resType,
       RegionId:o.region??null, RegionName:o.regionName??null,
       Tags:o.tags??null,
-      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuMeter:o.meter,
+      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuPriceDetails:o.details?JSON.stringify(o.details):null, SkuMeter:o.meter,
       PricingQuantity:pq, PricingUnit:o.unit,
-      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:o.unit,
+      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:(o.cunit??o.unit),
       ListUnitPrice:o.price, ContractedUnitPrice:o.price,
       CommitmentDiscountId:o.cud??null, CommitmentDiscountName:o.cudName??null,
       CommitmentDiscountType:o.cud?"Reserved Instance":null, CommitmentDiscountCategory:o.cud?"Usage":null,
@@ -400,6 +403,7 @@ function buildData(){
       tags:'{"env":"prod","team":"platform","app":"api"}'};
     push(d,{...vm,res:"vm-prod-fleet",resName:"prod-vm-fleet",resType:"Virtual Machine",
       sku:"vm-8vcpu-linux",skuPrice:"vm-8vcpu-linux-ondemand-usd",meter:"Linux VM 8 vCPU",
+      details:{OperatingSystem:"Linux"},
       desc:"Linux VM (8 vCPU) on-demand runtime",unit:"Core-Hours",qty:500,price:0.86,
       eff: vmCovered?200.00:430.00, billed: vmCovered?0:430.00,
       pricingCat: vmCovered?"Committed":"Standard",
@@ -413,14 +417,19 @@ function buildData(){
         cud:"cud-vm-1y",cudName:"VM 1-Year Reserved"});
     }
 
-    // AI Model Inference: steady managed endpoint
+    // AI Model Inference: steady managed endpoint, priced per 1000 Tokens but measured in Tokens
+    // (AI Model Billing, 2.2). One meter covers input and output tokens, so SkuPriceDetails
+    // carries the model but MUST NOT carry TokenDirection (3.1.64).
     const w1=1+(rnd()-0.5)*0.06;
+    const tok=r2(60000*w1);
     push(d,{svc:"AI Model Inference",cat:"AI and Machine Learning",subcat:"Generative AI",
       res:"inf-endpoint-01",resName:"inference-endpoint-01",resType:"Inference Endpoint",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"ai-inf-std",skuPrice:"ai-inf-std-usd",meter:"Inference tokens",
+      details:{ModelDeveloper:"Contoso Cloud",ModelId:"contoso-infer-std"},
       tags:'{"env":"prod","team":"ml-platform"}',
-      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:r2(60000*w1),price:0.002});
+      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:tok,price:0.002,
+      cq:Math.round(tok*1000),cunit:"Tokens"});
 
     // AI Model Inference: NEW gpu cluster ramps from June 22 (real consumption growth)
     if(d>=22){
@@ -430,6 +439,7 @@ function buildData(){
         res:"gpu-cluster-07",resName:"gpu-cluster-07",resType:"GPU Cluster",
         sub:"sub-ml-01",subName:"ML Platform",region:"us-west-2",regionName:"US West (Oregon)",
         sku:"gpu-a100-8x",skuPrice:"gpu-a100-8x-ondemand-usd",meter:"A100 GPU runtime",
+      details:{x_GpuModel:"A100"},
         tags:'{"env":"dev","team":"ml-research"}',
         desc:"GPU training cluster (A100) runtime",unit:"GPU-Hours",qty:qty,price:3.00});
     }
@@ -440,6 +450,7 @@ function buildData(){
       res:"blob-archive",resName:"blob-archive",resType:"Object Store",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"obj-std",skuPrice:"obj-std-usd",meter:"Standard storage",
+      details:{StorageClass:"Hot"},
       tags:'{"env":"prod","team":"data"}',
       desc:"Object storage, standard tier",unit:"GB-Months",qty:r2(stCost*50),price:0.02});
 
@@ -478,12 +489,12 @@ function buildData(){
 // Full column order (Mandatory, plus the Conditional and Recommended columns this provider populates), FOCUS 1.5.
 const COLUMNS=[
   "BillingAccountId","BillingAccountName","BillingAccountType","SubAccountId","SubAccountName","SubAccountType",
-  "InvoiceId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
+  "InvoiceId","InvoiceDetailId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
   "ChargePeriodStart","ChargePeriodEnd","BillingCurrency",
   "ServiceProviderName","HostProviderName","ServiceName","ServiceCategory","ServiceSubcategory",
   "ChargeCategory","ChargeClass","ChargeDescription","ChargeFrequency","PricingCategory",
   "ResourceId","ResourceName","ResourceType","RegionId","RegionName","Tags",
-  "SkuId","SkuPriceId","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
+  "SkuId","SkuPriceId","SkuPriceDetails","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
   "ListUnitPrice","ContractedUnitPrice",
   "CommitmentDiscountId","CommitmentDiscountName","CommitmentDiscountType",
   "CommitmentDiscountCategory","CommitmentDiscountStatus","CommitmentDiscountQuantity","CommitmentDiscountUnit",
