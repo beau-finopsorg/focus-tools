@@ -1,7 +1,9 @@
-/* bf.css: beau-finopsorg design system, v1.2.
+/* bf.css: beau-finopsorg design system, v1.3.
    Tokens, layout, components, and motion hooks for public beau-finopsorg pages.
    v1.1 adds the doc layer (reading pages) and the tool layer (dense interactive pages).
    v1.2 adds the suite nav: sections of one site in the nav, the section's pages in .bf-subnav.
+   v1.3 adds dark mode: light sections follow prefers-color-scheme; <html data-bf-theme="light|dark"> overrides it.
+   It also adds .bf-subnav__menu, a dropdown that groups related pages in the section row.
    Pair with bf.js for parallax, pinning, panning, and reveals.
    Source: github.com/beau-finopsorg/bf-design-system. Docs: README.md there. MIT license. */
 
@@ -70,6 +72,12 @@
   --bf-z-tooltip: 80;
   --bf-z-skip: 100;
   --bf-ease: cubic-bezier(.2, .7, .1, 1);
+
+  /* v1.3: surfaces that components used to hard-code. Dark mode redefines them. */
+  --bf-bg-alt: var(--bf-mist);   /* .bf-alt sections and the footer */
+  --bf-media-bg: #fff;           /* behind .bf-frame and .bf-pan images; stays white in dark mode */
+  --bf-tip-bg: var(--bf-graphite);
+  --bf-dark-edge: none;          /* ring on a .bf-dark tile inside a light section */
 }
 
 /* Section themes. Every section sets one; components read these, not raw colors.
@@ -96,7 +104,7 @@
   --bf-ctl-on: var(--bf-moss);
 }
 .bf-dark, .bf-light, .bf-alt { background: var(--bf-bg); color: var(--bf-fg); }
-.bf-alt { --bf-bg: var(--bf-mist); }
+.bf-alt { --bf-bg: var(--bf-bg-alt); }
 .bf-dark {
   --bf-bg: var(--bf-black);
   --bf-fg: var(--bf-snow);
@@ -118,6 +126,65 @@
   color-scheme: dark;
 }
 
+/* Dark mode (v1.3). Light sections (.bf-light, .bf-alt, and :root) switch to a
+   reading palette: a lifted charcoal, not the true black of .bf-dark heroes, so
+   the page keeps its rhythm. Only tokens change here. Screen only: print stays light.
+   <html data-bf-theme="light"> opts a page out; data-bf-theme="dark" forces it. */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-bf-theme="light"]),
+  :root:not([data-bf-theme="light"]) :is(.bf-light, .bf-alt) {
+    --bf-bg: #1a1b1e;
+    --bf-bg-alt: #202125;
+    --bf-fg: #e8e8e6;
+    --bf-fg-2: var(--bf-snow-2);
+    --bf-line: rgba(255, 255, 255, .12);
+    --bf-card: #26272b;
+    --bf-accent-fg: var(--bf-signal);
+    --bf-btn-bg: var(--bf-signal);
+    --bf-btn-fg: var(--bf-black);
+    --bf-ok-fg: #5fd39b;   --bf-ok-bg: #203730;
+    --bf-warn-fg: #f0b443; --bf-warn-bg: #3f331e;
+    --bf-bad-fg: #ff8a7d;  --bf-bad-bg: #402627;
+    --bf-info-fg: #8fb4ff; --bf-info-bg: #253146;
+    --bf-neutral-fg: var(--bf-snow-2); --bf-neutral-bg: #37383c;
+    --bf-add-bg: #2c3416;  --bf-del-bg: #421c1a;
+    --bf-code-bg: #131417;
+    --bf-ctl-bg: #2c2d32;
+    --bf-ctl-on: var(--bf-signal);
+    --bf-tip-bg: #34353a;
+    --bf-dark-edge: 0 0 0 1px rgba(255, 255, 255, .1);
+    color-scheme: dark;
+  }
+  :root:not([data-bf-theme="light"]) .bf-alt { --bf-bg: var(--bf-bg-alt); }
+}
+@media screen {
+  :root[data-bf-theme="dark"],
+  :root[data-bf-theme="dark"] :is(.bf-light, .bf-alt) {
+    --bf-bg: #1a1b1e;
+    --bf-bg-alt: #202125;
+    --bf-fg: #e8e8e6;
+    --bf-fg-2: var(--bf-snow-2);
+    --bf-line: rgba(255, 255, 255, .12);
+    --bf-card: #26272b;
+    --bf-accent-fg: var(--bf-signal);
+    --bf-btn-bg: var(--bf-signal);
+    --bf-btn-fg: var(--bf-black);
+    --bf-ok-fg: #5fd39b;   --bf-ok-bg: #203730;
+    --bf-warn-fg: #f0b443; --bf-warn-bg: #3f331e;
+    --bf-bad-fg: #ff8a7d;  --bf-bad-bg: #402627;
+    --bf-info-fg: #8fb4ff; --bf-info-bg: #253146;
+    --bf-neutral-fg: var(--bf-snow-2); --bf-neutral-bg: #37383c;
+    --bf-add-bg: #2c3416;  --bf-del-bg: #421c1a;
+    --bf-code-bg: #131417;
+    --bf-ctl-bg: #2c2d32;
+    --bf-ctl-on: var(--bf-signal);
+    --bf-tip-bg: #34353a;
+    --bf-dark-edge: 0 0 0 1px rgba(255, 255, 255, .1);
+    color-scheme: dark;
+  }
+  :root[data-bf-theme="dark"] .bf-alt { --bf-bg: var(--bf-bg-alt); }
+}
+
 /* ------------------------------------------------------------------- base */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bf-nav-h) + 16px); }
@@ -126,7 +193,7 @@ body {
   font: 400 var(--bf-t-body)/1.5 var(--bf-sans);
   letter-spacing: -.01em;
   background: var(--bf-black);
-  color: var(--bf-ink);
+  color: var(--bf-fg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -135,7 +202,7 @@ img { max-width: 100%; height: auto; display: block; }
 a { color: var(--bf-accent-fg, var(--bf-moss)); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--bf-signal); outline-offset: 3px; border-radius: 4px; }
-.bf-light :focus-visible, .bf-alt :focus-visible { outline-color: var(--bf-moss); }
+.bf-light :focus-visible, .bf-alt :focus-visible { outline-color: var(--bf-accent-fg); }
 code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 .bf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .bf-skip { position: absolute; left: 12px; top: -60px; z-index: var(--bf-z-skip); padding: 10px 14px; border-radius: var(--bf-r-sm); background: var(--bf-signal); color: var(--bf-black); font-weight: 600; }
@@ -251,6 +318,20 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 .bf-subnav__links a:hover, .bf-subnav__aside a:hover, .bf-subnav__label:hover { color: var(--bf-snow); }
 .bf-subnav__links.is-overflowing { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
 .bf-subnav__aside { flex: none; margin-left: auto; }
+/* v1.3: a dropdown in the section row. A <details> after .bf-subnav__links, so the scrolling
+   list cannot clip its panel; bf.js closes it on Escape or an outside click. The summary takes
+   aria-current="true" when the current page is inside. */
+.bf-subnav__menu { position: relative; flex: none; }
+.bf-subnav__menu > summary { display: flex; align-items: center; gap: 7px; padding: 12px 0; color: var(--bf-snow-2); font-size: .8125rem; list-style: none; cursor: pointer; transition: color .2s; }
+.bf-subnav__menu > summary::-webkit-details-marker { display: none; }
+.bf-subnav__menu > summary::after { content: ""; width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.bf-subnav__menu[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.bf-subnav__menu > summary:hover, .bf-subnav__menu[open] > summary { color: var(--bf-snow); }
+.bf-subnav__menu > summary[aria-current] { color: var(--bf-snow); text-decoration: underline 2px var(--bf-signal); text-underline-offset: 7px; }
+.bf-subnav__panel { position: absolute; top: 100%; right: -10px; z-index: var(--bf-z-nav); min-width: 220px; margin: 0; padding: 6px; list-style: none; background: var(--bf-night); border-radius: var(--bf-r-sm); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 18px 40px -12px rgba(0, 0, 0, .6); }
+.bf-subnav__panel a { display: block; padding: 9px 12px; border-radius: 7px; color: var(--bf-snow-2); text-decoration: none; }
+.bf-subnav__panel a:hover { background: rgba(255, 255, 255, .06); color: var(--bf-snow); }
+.bf-subnav__panel a[aria-current] { background: rgba(255, 255, 255, .08); color: var(--bf-snow); box-shadow: inset 2px 0 0 var(--bf-signal); }
 @media (max-width: 760px) {
   .bf-nav--suite .bf-nav__links li { display: block; }
   .bf-nav--suite .bf-nav__links { padding: 12px 0; }  /* a scrolling list clips vertically too; keep the underline */
@@ -309,7 +390,7 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 .bf-frame {
   position: relative; overflow: hidden;
   border-radius: var(--bf-r-lg);
-  background: #fff;
+  background: var(--bf-media-bg);
   box-shadow: 0 0 0 1px var(--bf-line), 0 30px 80px -20px rgba(0, 0, 0, .35), 0 12px 24px -12px rgba(0, 0, 0, .2);
 }
 .bf-dark .bf-frame { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 40px 120px -30px rgba(197, 242, 74, .16), 0 30px 80px -20px rgba(0, 0, 0, .8); }
@@ -330,7 +411,7 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 .bf-tile--wide { grid-column: span 6; min-height: 0; }
 .bf-tile--third { grid-column: span 2; }
 .bf-tile--tall { grid-row: span 2; }
-.bf-tile.bf-dark { box-shadow: none; background: var(--bf-night); }
+.bf-tile.bf-dark { box-shadow: var(--bf-dark-edge); background: var(--bf-night); }
 .bf-tile p { margin: .6rem 0 0; color: var(--bf-fg-2); max-width: 46ch; }
 .bf-tile__media { margin-top: auto; padding-top: 28px; }
 .bf-tile__bleed { position: relative; margin: 28px calc(-1 * clamp(24px, 3vw, 40px)) calc(-1 * clamp(24px, 3vw, 40px)); flex: 1; min-height: 260px; overflow: hidden; }
@@ -349,7 +430,7 @@ code, kbd { font-family: var(--bf-mono); font-size: .92em; }
 a.bf-chip:hover { box-shadow: inset 0 0 0 1px var(--bf-fg-2); text-decoration: none; }
 .bf-chip small { color: var(--bf-fg-2); font-size: .8125rem; font-weight: 400; }
 .bf-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bf-signal); flex: none; }
-.bf-light .bf-dot, .bf-alt .bf-dot { background: var(--bf-moss); }
+.bf-light .bf-dot, .bf-alt .bf-dot { background: var(--bf-accent-fg); }
 
 /* ----------------------------------------------------------------- callout */
 .bf-callout {
@@ -375,10 +456,10 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 .bf-card span { color: var(--bf-fg-2); font-size: .875rem; }
 
 /* ----------------------------------------------------------------- footer */
-.bf-footer { padding: 56px 0 64px; background: var(--bf-mist); color: var(--bf-ink-2); font-size: .8125rem; line-height: 1.55; }
+.bf-footer { padding: 56px 0 64px; background: var(--bf-bg-alt); color: var(--bf-fg-2); font-size: .8125rem; line-height: 1.55; }
 .bf-footer p { margin: 0 0 .7rem; max-width: 80ch; }
-.bf-footer a { color: var(--bf-ink); }
-.bf-footer__row { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 18px; margin-top: 18px; border-top: 1px solid rgba(0,0,0,.1); }
+.bf-footer a { color: var(--bf-fg); }
+.bf-footer__row { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--bf-line); }
 
 /* ==================================================== doc layer (v1.1)
    Reading pages: explainers, reports, guides. Prose sections default to
@@ -669,7 +750,7 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
   display: none; position: absolute; z-index: var(--bf-z-tooltip);
   max-width: min(320px, calc(100vw - 2 * var(--bf-gutter)));
   padding: 10px 12px; border-radius: var(--bf-r-sm);
-  background: var(--bf-graphite); color: var(--bf-snow);
+  background: var(--bf-tip-bg); color: var(--bf-snow);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 16px 40px -12px rgba(0, 0, 0, .5);
   font-size: .8125rem; line-height: 1.45; text-align: left; overflow-wrap: anywhere;
   pointer-events: none;
@@ -721,7 +802,7 @@ a.bf-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(-
 .bf-pin__stage { position: sticky; top: var(--bf-nav-h); height: calc(100svh - var(--bf-nav-h)); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 
 /* Pan: a wide image slides left as its pin progresses. bf.js sets --bf-pan-max (px). */
-.bf-pan { position: relative; overflow: hidden; border-radius: var(--bf-r-lg); box-shadow: 0 0 0 1px var(--bf-line), 0 40px 100px -40px rgba(0,0,0,.45); background: #fff; }
+.bf-pan { position: relative; overflow: hidden; border-radius: var(--bf-r-lg); box-shadow: 0 0 0 1px var(--bf-line), 0 40px 100px -40px rgba(0,0,0,.45); background: var(--bf-media-bg); }
 .bf-pan img, .bf-pan__track { width: auto; max-width: none; height: var(--bf-pan-h, min(62svh, 640px)); transform: translate3d(calc(var(--bf-p, 0) * var(--bf-pan-max, 0px) * -1), 0, 0); will-change: transform; }
 .bf-pan__track { display: flex; width: max-content; }
 .bf-progress { height: 3px; margin-top: 22px; border-radius: 2px; background: var(--bf-line); overflow: hidden; }
