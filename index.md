@@ -1,7 +1,7 @@
 ---
 title: "Tools | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-tools/"
-description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a column graph, and seven hands-on labs."
+description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a column graph, and nine hands-on labs."
 ---
 
 # Every column. Every version. At a glance.
@@ -56,13 +56,15 @@ An interactive graph of the rules that connect columns, each one quoted from the
 
 ## Hands-on labs
 
-Seven unofficial labs on the same synthetic FOCUS 1.5 month. The export and anomaly labs use live SQL in your browser and load the SQL engine from a CDN. The pipeline, allocation, commitment, reconciliation, and semantic layer labs are for practitioners who would rather not write SQL, and run offline. The data is fictional and follows the 1.5 Cost and Usage columns. All seven need JavaScript.
+Nine unofficial labs on the same synthetic FOCUS 1.5 month. The export and anomaly labs use live SQL in your browser and load the SQL engine from a CDN. The pipeline, allocation, unit economics, commitment, forecasting, reconciliation, and semantic layer labs are for practitioners who would rather not write SQL, and run offline. The data is fictional and follows the 1.5 Cost and Usage columns. All nine need JavaScript.
 
 - [Start with the export lab](https://beau-finopsorg.github.io/focus-tools/export-lab/focus-export-lab.html)
 - [Pipeline lab](https://beau-finopsorg.github.io/focus-tools/pipeline-lab/focus-pipeline-lab.html): land, validate, conform, and restate a month of FOCUS deliveries, then tie it out.
 - [Open the anomaly lab](https://beau-finopsorg.github.io/focus-tools/anomaly-lab/focus-anomaly-lab.html)
 - [Allocation lab](https://beau-finopsorg.github.io/focus-tools/allocation-lab/focus-allocation-lab.html): split the month across teams and export a showback.
+- [Unit economics lab](https://beau-finopsorg.github.io/focus-tools/unit-economics-lab/focus-unit-economics-lab.html): cost per million tokens, per request, and per customer.
 - [Commitment lab](https://beau-finopsorg.github.io/focus-tools/commitment-lab/focus-commitment-lab.html): size a commitment renewal against usage scenarios.
+- [Forecasting lab](https://beau-finopsorg.github.io/focus-tools/forecast-lab/focus-forecast-lab.html): forecast the month, measure forecast accuracy, and explain the variance to budget.
 - [Reconciliation lab](https://beau-finopsorg.github.io/focus-tools/reconciliation-lab/focus-reconciliation-lab.html): explain why the dashboard does not match the invoice.
 - [Semantic layer lab](https://beau-finopsorg.github.io/focus-tools/semantic-lab/focus-semantic-lab.html): define KPIs once as an Apache Ossie (formerly OSI) semantic model so dashboards and AI agents agree.
 
