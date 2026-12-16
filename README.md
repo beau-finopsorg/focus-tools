@@ -17,7 +17,7 @@ These tools are a personal and community project by Beau Nelford, FOCUS Technica
 
 ## Website
 
-The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare and column history tools, the reference architectures, the column graph, and six hands-on labs (export, anomaly, allocation, commitment, reconciliation, semantic layer), with the unofficial banner on the landing page.
+The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare and column history tools, the reference architectures, the column graph, and seven hands-on labs (export, pipeline, anomaly, allocation, commitment, reconciliation, semantic layer), with the unofficial banner on the landing page.
 
 Version 1.5 was ratified on December 3, 2026.
 
@@ -31,6 +31,7 @@ The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no 
 - [Column history](column-history/focus-column-history.html): every column across 1.0 to 1.5, with a timeline of what changed in each version and a word-level diff of its definition. Its data is generated from the schema maps by `column-history/build-data.py`; rerun it after changing the map (`--check` reports drift). The schema maps open it in their side panel.
 - [Column graph](column-graph/focus-column-graph.html): interactive graph of the rules that connect columns, quoted from the specification. Covers 1.0 through 1.5, including the SKU Price preview dataset.
 - [Export lab](export-lab/focus-export-lab.html): hands-on companion to "From zero to FOCUS in 30 days". Pick a delivery method (CSV, Parquet, API, or data share), open the export as raw text, a spreadsheet, and a database, load it into sql.js with and without types, run four graded queries, and add a second provider. It uses the anomaly lab's dataset and table name, so the two labs chain. It needs JavaScript and loads sql.js from a CDN.
+- [Pipeline lab](pipeline-lab/focus-pipeline-lab.html): no-SQL lab. Land four deliveries of one month, validate them against FOCUS rules, conform a FOCUS 1.2 file to 1.5, handle restated billing periods, and publish a table that ties out to the manifests. Runs offline.
 - [Anomaly lab](anomaly-lab/focus-anomaly-lab.html): hands-on SQL lab on a synthetic FOCUS 1.5 dataset. Five graded questions and four planted cost anomalies, run in the browser with sql.js. It needs JavaScript and loads sql.js from a CDN.
 - [Allocation lab](allocation-lab/focus-allocation-lab.html): no-SQL lab for practitioners. Group the synthetic month by team tag, pick a cost basis, allocate shared and untagged costs, and download a showback CSV. Runs offline.
 - [Commitment lab](commitment-lab/focus-commitment-lab.html): no-SQL lab. Size a renewal of the lapsed VM reservation against usage scenarios and see the FOCUS rows it produces. Runs offline.
