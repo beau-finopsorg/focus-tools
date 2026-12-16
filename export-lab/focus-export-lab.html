@@ -41,7 +41,7 @@ html:not(.bf-js) .xl-live{display:none}
 .xl-steps li.done .n{background:var(--bf-ok-bg);color:var(--bf-ok-fg);box-shadow:inset 0 0 0 1.5px var(--bf-ok-fg)}
 .xl-steps li.done .n::after{content:"\2713"}
 .xl-steps li.done .n span{display:none}
-@media (max-width:720px){.xl-steps .t{display:none}.xl-steps a{justify-content:center}}
+@media (max-width:720px){.xl-steps .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.xl-steps a{justify-content:center}}
 
 /* stations */
 .xl-station{padding:44px 0;border-bottom:1px solid var(--bf-line);scroll-margin-top:calc(var(--bf-nav-h) + 76px)}
@@ -169,6 +169,16 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 .xl-next p{margin:0 0 14px}
 .xl-next .bf-actions{display:flex;flex-wrap:wrap;gap:10px}
 .xl-source{margin:0 0 12px;font-size:.875rem}
+.xl-reveal:focus{outline:2px solid var(--bf-accent-fg);outline-offset:2px}
+
+/* next lab */
+.lab-next{padding:40px 0 56px;border-top:1px solid var(--bf-line)}
+.lab-next__eyebrow{margin:0 0 10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-accent-fg)}
+.lab-next__link{display:flex;flex-direction:column;gap:4px;max-width:560px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-fg);text-decoration:none}
+.lab-next__link:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2);text-decoration:none}
+.lab-next__link b{font-size:1.0625rem}
+.lab-next__link span{color:var(--bf-fg-2);font-size:.9375rem}
+.lab-next__all{margin:12px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
 </style>
@@ -188,7 +198,8 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 <nav class="bf-subnav" aria-label="Tools">
   <div class="bf-wrap bf-subnav__in">
     <a class="bf-subnav__label" href="../">Tools</a>
-    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-history/focus-column-history.html">Column history</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../reference-architectures/focus-reference-architectures.html">Reference architectures</a></li><li><a href="../export-lab/focus-export-lab.html" aria-current="page">Export lab</a></li><li><a href="../pipeline-lab/focus-pipeline-lab.html">Pipeline lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul>
+    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-history/focus-column-history.html">Column history</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../reference-architectures/focus-reference-architectures.html">Reference architectures</a></li></ul>
+    <details class="bf-subnav__menu"><summary aria-current="true">FOCUS Labs</summary><ul class="bf-subnav__panel"><li><a href="../export-lab/focus-export-lab.html" aria-current="page">Export lab</a></li><li><a href="../pipeline-lab/focus-pipeline-lab.html">Pipeline lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../unit-economics-lab/focus-unit-economics-lab.html">Unit economics lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../forecast-lab/focus-forecast-lab.html">Forecasting lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul></details>
     <div class="bf-subnav__aside"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></div>
   </div>
 </nav>
@@ -200,7 +211,7 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
     <nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://beau-finopsorg.github.io/">FOCUS community</a></li><li><a href="../">Tools</a></li><li aria-current="page">Export lab</li></ol></nav>
     <h1 class="bf-doc__title">FOCUS Export Lab</h1>
     <p class="bf-lede">Get a FOCUS export from a provider, open it, load it into a database, and ask it a real question. Then add a second provider and watch the same query cover both.</p>
-    <p class="xl-source">This is the hands-on companion to <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a>. Each station maps to a week of that plan. When you finish, the <a href="../anomaly-lab/focus-anomaly-lab.html">anomaly lab</a> picks up with the same data in the same table.</p>
+    <p class="xl-source">This is the hands-on companion to <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a>: its steps, worked on sample data. The other labs load the same month into the same table.</p>
   </header>
 </div>
 
@@ -211,10 +222,10 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 <nav class="xl-steps" aria-label="Lab stations">
   <div class="bf-wrap">
     <ol>
-      <li id="st-1"><a href="#export"><span class="n"><span>1</span></span><span class="t"><b>Get the export</b>Week 1</span></a></li>
-      <li id="st-2"><a href="#open"><span class="n"><span>2</span></span><span class="t"><b>Open the file</b>Week 1</span></a></li>
-      <li id="st-3"><a href="#load"><span class="n"><span>3</span></span><span class="t"><b>Load it</b>Week 3</span></a></li>
-      <li id="st-4"><a href="#query"><span class="n"><span>4</span></span><span class="t"><b>Query it</b>Weeks 2 to 4</span></a></li>
+      <li id="st-1"><a href="#export"><span class="n"><span>1</span></span><span class="t"><b>Get the export</b></span></a></li>
+      <li id="st-2"><a href="#open"><span class="n"><span>2</span></span><span class="t"><b>Open the file</b></span></a></li>
+      <li id="st-3"><a href="#load"><span class="n"><span>3</span></span><span class="t"><b>Load it</b></span></a></li>
+      <li id="st-4"><a href="#query"><span class="n"><span>4</span></span><span class="t"><b>Query it</b></span></a></li>
     </ol>
   </div>
 </nav>
@@ -223,7 +234,7 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 <section class="xl-station" id="export" aria-labelledby="h-export">
   <div class="bf-wrap">
     <header>
-      <span class="xl-week">Station 1 &middot; Week 1, step 2</span>
+      <span class="xl-week">Station 1 &middot; Get the export</span>
       <h2 id="h-export">Get the export</h2>
       <p>You run FinOps for a team on <b>Contoso Cloud</b>, a fictional provider that publishes FOCUS 1.5. Providers hand over FOCUS data in a few ways. Pick one and walk through it. Every option delivers the same rows; what changes is the container, and that decides your next step.</p>
     </header>
@@ -251,9 +262,9 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 <section class="xl-station" id="open" aria-labelledby="h-open">
   <div class="bf-wrap">
     <header>
-      <span class="xl-week">Station 2 &middot; Week 1, step 3</span>
-      <h2 id="h-open">Open the file and find five columns you recognize</h2>
-      <p>Look at the export three ways: the raw bytes, a spreadsheet, and a database. Then click five column headers in the spreadsheet you could explain to a colleague.</p>
+      <span class="xl-week">Station 2 &middot; Open the file</span>
+      <h2 id="h-open">Open the file and find the cash column</h2>
+      <p>Look at the export three ways: the raw bytes, a spreadsheet, and a database. Then, in the spreadsheet, click headers to see what each column holds, and find the one that matches what the invoice charges.</p>
     </header>
 
     <div class="xl-wait" id="open-wait">Get an export in <a href="#export">station 1</a> first.</div>
@@ -269,7 +280,7 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
         <div class="xl-panel">
           <div role="tabpanel" id="pane-raw" aria-labelledby="tab-raw"></div>
           <div role="tabpanel" id="pane-sheet" aria-labelledby="tab-sheet" hidden>
-            <div class="xl-count" aria-live="polite"><span id="found-text">0 of 5 columns found</span><span class="xl-meter" aria-hidden="true"><i id="found-fill"></i></span></div>
+            <div class="xl-count" aria-live="polite"><span id="found-text">Find the cash column: click its header</span></div>
             <div class="xl-sheet" id="sheet"></div>
           </div>
           <div role="tabpanel" id="pane-db" aria-labelledby="tab-db" hidden></div>
@@ -284,7 +295,7 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 <section class="xl-station" id="load" aria-labelledby="h-load">
   <div class="bf-wrap">
     <header>
-      <span class="xl-week">Station 3 &middot; Week 3, step 1</span>
+      <span class="xl-week">Station 3 &middot; Load it</span>
       <h2 id="h-load">Load it into a database</h2>
       <p>This page has a real SQLite database running in your browser. Import the export into a table named <code>focus</code>. Try the quick import first, because it is what many tools do by default, and see what it gets wrong.</p>
     </header>
@@ -308,10 +319,10 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
       <div class="xl-note">
         <h3>What the import decides</h3>
         <ul>
-          <li><b>Types.</b> A cost stored as text sorts like a word: <code>"94.3"</code> beats <code>"5000"</code>.</li>
+          <li><b>Types.</b> A cost stored as text sorts like a word: <code>"94.26"</code> beats <code>"5000"</code>.</li>
           <li><b>Nulls.</b> An empty CSV cell is not the same as NULL. FOCUS uses null deliberately (for example, ConsumedQuantity on a Purchase row), and <code>WHERE x IS NULL</code> misses empty strings.</li>
           <li><b>Timestamps.</b> FOCUS date/times are ISO 8601 in UTC, ending in <code>Z</code>. Keep them as text or as UTC timestamps; local-time conversion shifts days.</li>
-          <li><b>JSON columns.</b> Tags is a JSON object in one cell. Databases can read inside it; spreadsheets mostly cannot.</li>
+          <li><b>JSON columns.</b> Tags and SkuPriceDetails each hold a JSON object in one cell. Databases can read inside them; spreadsheets mostly cannot.</li>
         </ul>
         <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><span class="bf-callout__title">With Parquet, most of this goes away</span><p>Parquet stores the types in the file, so a typed load is the default. That is a large part of why scheduled exports favor it.</p></div></div>
       </div>
@@ -323,7 +334,7 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 <section class="xl-station" id="query" aria-labelledby="h-query">
   <div class="bf-wrap">
     <header>
-      <span class="xl-week">Station 4 &middot; Weeks 2 to 4</span>
+      <span class="xl-week">Station 4 &middot; Query it</span>
       <h2 id="h-query">Query it, then add a second provider</h2>
       <p>Four short tasks. Each one loads a starting query into the console. Run it, read the result, and answer.</p>
     </header>
@@ -344,17 +355,14 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 
     <div class="xl-next" id="handoff" hidden role="status">
       <h3>You have a working, multi-provider FOCUS table</h3>
-      <p>That is the day-30 outcome of the plan: data flowing, a query you trust, and a second provider that needed no new query. The anomaly lab uses the same Contoso Cloud month in a table that is also named <code>focus</code>, so your queries carry straight over. It asks the next question: why did daily spend jump around in June?</p>
-      <div class="bf-actions">
-        <a class="bf-btn" href="../anomaly-lab/focus-anomaly-lab.html">Open the anomaly lab</a>
-        <a class="bf-btn bf-btn--ghost" href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">Back to the 30-day plan</a>
-      </div>
-      <p style="margin:14px 0 0">Rather work without SQL? The same month powers three more labs: <a href="../allocation-lab/focus-allocation-lab.html">allocation</a> (who pays for what), <a href="../commitment-lab/focus-commitment-lab.html">commitment</a> (renew the lapsed reservation?), and <a href="../reconciliation-lab/focus-reconciliation-lab.html">reconciliation</a> (why the dashboard and invoice differ).</p>
+      <p>That is the day-30 outcome of the plan: data flowing, a query you trust, and a second provider that needed no new query. The other labs load the same Contoso Cloud month into a table also named <code>focus</code>, so your queries carry over.</p>
     </div>
   </div>
 </section>
 
 </div>
+
+<nav class="lab-next" aria-label="Next lab"><div class="bf-wrap"><p class="lab-next__eyebrow">Lab 1 of 9 &middot; Next up</p><a class="lab-next__link" href="../pipeline-lab/focus-pipeline-lab.html"><b>Pipeline lab</b><span>Land, validate, conform, and restate a month of deliveries until it ties out.</span></a><p class="lab-next__all"><a href="../#anomaly">All labs</a> &middot; <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a></p></div></nav>
 
 </main>
 
@@ -400,16 +408,19 @@ function buildData(){
   // columns this provider populates. o supplies per-row values; the rest default.
   // Cost columns follow section 3.1: ListCost = ListUnitPrice x PricingQuantity (3.1.42),
   // ContractedCost = ContractedUnitPrice x PricingQuantity (3.1.34).
+  // InvoiceDetailId (3.1.39) names the invoice line a row rolls up to: L1 usage, L2 purchases.
+  // SkuPriceDetails (3.1.64) holds FOCUS-defined SKU price properties as a JSON string; custom
+  // keys start with x_, and it is null where no property applies.
   function push(d,o){
     const pq   = o.qty;                                      // PricingQuantity
-    const cq   = (o.usage===false?null:pq);                  // ConsumedQuantity (null for purchases, 3.1.31)
+    const cq   = (o.usage===false?null:(o.cq??pq));          // ConsumedQuantity (null for purchases, 3.1.31)
     const list = r6(pq*o.price);
     const eff  = (o.eff!==undefined?o.eff:list);
     const billed = (o.billed!==undefined?o.billed:eff);
     rows.push({
       BillingAccountId:ACCT, BillingAccountName:ACCT_NAME, BillingAccountType:"Enterprise Account",
       SubAccountId:o.sub??null, SubAccountName:o.subName??null, SubAccountType:o.sub?"Subscription":null,
-      InvoiceId:INVOICE, InvoiceIssuerName:ISSUER,
+      InvoiceId:INVOICE, InvoiceDetailId:(o.cc??"Usage")==="Usage"?"L1":"L2", InvoiceIssuerName:ISSUER,
       BillingPeriodStart:BPS, BillingPeriodEnd:BPE,
       ChargePeriodStart:`${dstr(d)}T00:00:00Z`, ChargePeriodEnd:endstr(d),
       BillingCurrency:CUR,
@@ -421,9 +432,9 @@ function buildData(){
       ResourceId:o.res, ResourceName:o.resName, ResourceType:o.resType,
       RegionId:o.region??null, RegionName:o.regionName??null,
       Tags:o.tags??null,
-      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuMeter:o.meter,
+      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuPriceDetails:o.details?JSON.stringify(o.details):null, SkuMeter:o.meter,
       PricingQuantity:pq, PricingUnit:o.unit,
-      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:o.unit,
+      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:(o.cunit??o.unit),
       ListUnitPrice:o.price, ContractedUnitPrice:o.price,
       CommitmentDiscountId:o.cud??null, CommitmentDiscountName:o.cudName??null,
       CommitmentDiscountType:o.cud?"Reserved Instance":null, CommitmentDiscountCategory:o.cud?"Usage":null,
@@ -443,6 +454,7 @@ function buildData(){
       tags:'{"env":"prod","team":"platform","app":"api"}'};
     push(d,{...vm,res:"vm-prod-fleet",resName:"prod-vm-fleet",resType:"Virtual Machine",
       sku:"vm-8vcpu-linux",skuPrice:"vm-8vcpu-linux-ondemand-usd",meter:"Linux VM 8 vCPU",
+      details:{OperatingSystem:"Linux"},
       desc:"Linux VM (8 vCPU) on-demand runtime",unit:"Core-Hours",qty:500,price:0.86,
       eff: vmCovered?200.00:430.00, billed: vmCovered?0:430.00,
       pricingCat: vmCovered?"Committed":"Standard",
@@ -456,14 +468,19 @@ function buildData(){
         cud:"cud-vm-1y",cudName:"VM 1-Year Reserved"});
     }
 
-    // AI Model Inference: steady managed endpoint
+    // AI Model Inference: steady managed endpoint, priced per 1000 Tokens but measured in Tokens
+    // (AI Model Billing, 2.2). One meter covers input and output tokens, so SkuPriceDetails
+    // carries the model but MUST NOT carry TokenDirection (3.1.64).
     const w1=1+(rnd()-0.5)*0.06;
+    const tok=r2(60000*w1);
     push(d,{svc:"AI Model Inference",cat:"AI and Machine Learning",subcat:"Generative AI",
       res:"inf-endpoint-01",resName:"inference-endpoint-01",resType:"Inference Endpoint",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"ai-inf-std",skuPrice:"ai-inf-std-usd",meter:"Inference tokens",
+      details:{ModelDeveloper:"Contoso Cloud",ModelId:"contoso-infer-std"},
       tags:'{"env":"prod","team":"ml-platform"}',
-      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:r2(60000*w1),price:0.002});
+      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:tok,price:0.002,
+      cq:Math.round(tok*1000),cunit:"Tokens"});
 
     // AI Model Inference: NEW gpu cluster ramps from June 22 (real consumption growth)
     if(d>=22){
@@ -473,6 +490,7 @@ function buildData(){
         res:"gpu-cluster-07",resName:"gpu-cluster-07",resType:"GPU Cluster",
         sub:"sub-ml-01",subName:"ML Platform",region:"us-west-2",regionName:"US West (Oregon)",
         sku:"gpu-a100-8x",skuPrice:"gpu-a100-8x-ondemand-usd",meter:"A100 GPU runtime",
+      details:{x_GpuModel:"A100"},
         tags:'{"env":"dev","team":"ml-research"}',
         desc:"GPU training cluster (A100) runtime",unit:"GPU-Hours",qty:qty,price:3.00});
     }
@@ -483,6 +501,7 @@ function buildData(){
       res:"blob-archive",resName:"blob-archive",resType:"Object Store",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"obj-std",skuPrice:"obj-std-usd",meter:"Standard storage",
+      details:{StorageClass:"Hot"},
       tags:'{"env":"prod","team":"data"}',
       desc:"Object storage, standard tier",unit:"GB-Months",qty:r2(stCost*50),price:0.02});
 
@@ -521,12 +540,12 @@ function buildData(){
 // Full column order (Mandatory, plus the Conditional and Recommended columns this provider populates), FOCUS 1.5.
 const COLUMNS=[
   "BillingAccountId","BillingAccountName","BillingAccountType","SubAccountId","SubAccountName","SubAccountType",
-  "InvoiceId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
+  "InvoiceId","InvoiceDetailId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
   "ChargePeriodStart","ChargePeriodEnd","BillingCurrency",
   "ServiceProviderName","HostProviderName","ServiceName","ServiceCategory","ServiceSubcategory",
   "ChargeCategory","ChargeClass","ChargeDescription","ChargeFrequency","PricingCategory",
   "ResourceId","ResourceName","ResourceType","RegionId","RegionName","Tags",
-  "SkuId","SkuPriceId","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
+  "SkuId","SkuPriceId","SkuPriceDetails","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
   "ListUnitPrice","ContractedUnitPrice",
   "CommitmentDiscountId","CommitmentDiscountName","CommitmentDiscountType",
   "CommitmentDiscountCategory","CommitmentDiscountStatus","CommitmentDiscountQuantity","CommitmentDiscountUnit",
@@ -545,6 +564,7 @@ const SCHEMA_DOC=[
   ["SubAccountName","C","Display name of the sub-account","3.1.67"],
   ["SubAccountType","C","Kind of sub-account (Subscription). Not null whenever SubAccountId is not null","3.1.68"],
   ["InvoiceId","C","Invoice these charges landed on","3.1.40"],
+  ["InvoiceDetailId","C","Invoice line the row rolls up to (L1 usage, L2 purchases). Unique within an InvoiceId","3.1.39"],
   ["InvoiceIssuerName","M","Entity that issued the invoice","3.1.41"],
   ["BillingPeriodStart","M","Inclusive start of the billing period (2025-06-01)","3.1.14"],
   ["BillingPeriodEnd","M","Exclusive end of the billing period (2025-07-01)","3.1.13"],
@@ -569,11 +589,12 @@ const SCHEMA_DOC=[
   ["Tags","C","JSON object of finalized tags","3.1.69"],
   ["SkuId","C","Provider SKU for the charge","3.1.62"],
   ["SkuPriceId","C","Priced SKU variant. A Usage SKU price never also appears on a Purchase","3.1.65"],
+  ["SkuPriceDetails","C","JSON object of SKU price properties, such as OperatingSystem, StorageClass, or ModelId. Null where none apply","3.1.64"],
   ["SkuMeter","C","What the SKU meters","3.1.63"],
   ["PricingQuantity","M","Quantity the price applies to","3.1.49"],
   ["PricingUnit","M","Unit for PricingQuantity, in 1.5 unit format (Core-Hours, GPU-Hours, GB-Months, 1000 Tokens)","3.1.50"],
   ["ConsumedQuantity","C","Units actually consumed. Null on Purchase rows","3.1.31"],
-  ["ConsumedUnit","C","The unit for ConsumedQuantity","3.1.32"],
+  ["ConsumedUnit","C","The unit for ConsumedQuantity. Tokens for AI token usage, which is priced per 1000 Tokens","3.1.32"],
   ["ListUnitPrice","C","Undiscounted price per pricing unit. Never null while SkuPriceId is set, even at zero usage","3.1.43"],
   ["ContractedUnitPrice","C","Negotiated price per pricing unit (equals list here)","3.1.35"],
   ["CommitmentDiscountId","C","ID of the commitment covering the charge. Null when none applies","3.1.24"],
@@ -605,9 +626,11 @@ function buildFabrikam(){
     CommitmentDiscountType:null, CommitmentDiscountCategory:null, CommitmentDiscountStatus:null,
     CommitmentDiscountQuantity:null, CommitmentDiscountUnit:null
   };
+  // InvoiceDetailId (3.1.39): L1 usage, L2 purchases. Token usage is priced per 1000 Tokens and
+  // measured in Tokens, with model and TokenDirection in SkuPriceDetails (2.2, 3.1.64).
   function add(o){
     const list=r6(o.PricingQuantity*o.ListUnitPrice);
-    rows.push({...base,...o,ContractedUnitPrice:o.ListUnitPrice,
+    rows.push({...base,InvoiceDetailId:o.ChargeCategory==="Usage"?"L1":"L2",SkuPriceDetails:null,...o,ContractedUnitPrice:o.ListUnitPrice,
       ListCost:list,ContractedCost:list,EffectiveCost:list,BilledCost:list});
   }
   // 40 seats, billed once for the month
@@ -621,14 +644,16 @@ function buildFabrikam(){
   for(let d=1; d<=30; d++){
     const start=`2025-06-${pad(d)}T00:00:00Z`, end=d<30?`2025-06-${pad(d+1)}T00:00:00Z`:"2025-07-01T00:00:00Z";
     const w=1+(rnd()-0.5)*0.1;
-    [["Input tokens","chat-large-input",9000,0.003],["Output tokens","chat-large-output",2500,0.015]].forEach(([m,sku,q,p])=>{
+    [["Input tokens","chat-large-input",9000,0.003,{TokenDirection:"Input",TokenCacheAction:"Uncached"}],
+     ["Output tokens","chat-large-output",2500,0.015,{TokenDirection:"Output"}]].forEach(([m,sku,q,p,tk])=>{
       const qty=r2(q*w);
       add({ChargePeriodStart:start,ChargePeriodEnd:end,HostProviderName:"Contoso Cloud",
         ServiceName:"Fabrikam Chat API",ServiceCategory:"AI and Machine Learning",ServiceSubcategory:"Generative AI",
         ChargeCategory:"Usage",ChargeDescription:`Chat model, large (${m.toLowerCase()})`,ChargeFrequency:"Usage-Based",
         ResourceId:"proj-assistant",ResourceName:"assistant-prod",ResourceType:"API Project",
-        Tags:'{"env":"prod","team":"ml-platform"}',SkuId:sku,SkuPriceId:sku+"-usd",SkuMeter:m,
-        PricingQuantity:qty,PricingUnit:"1000 Tokens",ConsumedQuantity:qty,ConsumedUnit:"1000 Tokens",ListUnitPrice:p});
+        Tags:'{"env":"prod","team":"ml-platform"}',SkuId:sku,SkuPriceId:sku+"-usd",
+        SkuPriceDetails:JSON.stringify({ModelDeveloper:"Fabrikam AI",ModelId:"fabrikam-chat-large",...tk}),SkuMeter:m,
+        PricingQuantity:qty,PricingUnit:"1000 Tokens",ConsumedQuantity:Math.round(qty*1000),ConsumedUnit:"Tokens",ListUnitPrice:p});
     });
   }
   return rows;
@@ -636,6 +661,7 @@ function buildFabrikam(){
 
 const CONTOSO=buildData(), FABRIKAM=buildFabrikam();
 const TS_COLS=["BillingPeriodStart","BillingPeriodEnd","ChargePeriodStart","ChargePeriodEnd"];
+const JSON_COLS=["Tags","SkuPriceDetails"];
 const DOC=Object.fromEntries(SCHEMA_DOC.map(([c,l,d,s])=>[c,{l,d,s}]));
 const LEVEL={M:"Mandatory",C:"Conditional",R:"Recommended"};
 const FILE={
@@ -690,9 +716,11 @@ function markDone(n){$("st-"+n).classList.add("done");}
 /* ============================================================
    3. Station 1: export
    ============================================================ */
-const state={fmt:null,delivered:false,found:new Set(),mode:null,own:false,fab:false,answered:new Set()};
+const state={fmt:null,delivered:false,found:new Set(),pick:null,cash:false,mode:null,own:false,fab:false,answered:new Set()};
 const csvText=toCSV(CONTOSO);
-const jsonText=JSON.stringify(CONTOSO,null,1);
+// The API returns JSON columns as nested objects, not escaped strings.
+const asApi=r=>({...r,...Object.fromEntries(JSON_COLS.map(c=>[c,r[c]===null?null:JSON.parse(r[c])]))});
+const jsonText=JSON.stringify(CONTOSO.map(asApi),null,1);
 
 const NOTES={
   csv:{
@@ -821,13 +849,13 @@ function hlCSVLine(line){
 function parquetType(c){
   if(NUMERIC.includes(c)) return `optional double ${c}`;
   if(TS_COLS.includes(c)) return `optional int64 ${c} (TIMESTAMP(MICROS,true))`;
-  if(c==="Tags") return `optional binary ${c} (JSON)`;
+  if(JSON_COLS.includes(c)) return `optional binary ${c} (JSON)`;
   return `optional binary ${c} (STRING)`;
 }
 function sqlType(c){
   if(NUMERIC.includes(c)) return "DOUBLE";
   if(TS_COLS.includes(c)) return "TIMESTAMP WITH TIME ZONE";
-  if(c==="Tags") return "JSON";
+  if(JSON_COLS.includes(c)) return "JSON";
   return "VARCHAR";
 }
 
@@ -837,7 +865,7 @@ function renderRaw(){
     const lines=csvText.split("\n").slice(0,9);
     p.innerHTML=`<p class="xl-crumb">${FILE.csv}, after gunzip: first 8 of ${CONTOSO.length} rows</p>
       <pre class="xl-pre">${lines.map((l,i)=>i===0?`<span class="k">${esc(l)}</span>`:hlCSVLine(l)).join("\n")}</pre>
-      <p class="bf-small" style="color:var(--bf-fg-2)">Line 1 is the header: FOCUS column names, exactly as the specification spells them. Highlighted: the Tags JSON object, wrapped in quotes with its own quotes doubled, so its commas do not split the cell. Empty fields between commas are nulls.</p>`;
+      <p class="bf-small" style="color:var(--bf-fg-2)">Line 1 is the header: FOCUS column names, exactly as the specification spells them. Highlighted: the JSON objects in Tags and SkuPriceDetails, each wrapped in quotes with its own quotes doubled, so its commas do not split the cell. Empty fields stand for nulls, but most imports read them as empty strings.</p>`;
   }else if(f==="parquet"){
     p.innerHTML=`<p class="xl-crumb">part-00000.parquet is binary. A text editor shows <code>PAR1</code> and noise. A Parquet tool shows the schema in the file footer:</p>
       <pre class="xl-pre"><span class="m">$ parquet-tools schema part-00000.parquet</span>
@@ -846,10 +874,10 @@ ${COLUMNS.map(c=>"  "+(NUMERIC.includes(c)||TS_COLS.includes(c)?`<span class="k"
 }</pre>
       <p class="bf-small" style="color:var(--bf-fg-2)">The types travel with the data: costs are doubles and timestamps are UTC timestamps before you do anything.</p>`;
   }else if(f==="json"){
-    const page={data:CONTOSO.slice(0,2),nextPageToken:"eyJvZmZzZXQiOjEwMH0",pageSize:100};
+    const page={data:CONTOSO.slice(0,2).map(asApi),nextPageToken:"eyJvZmZzZXQiOjEwMH0",pageSize:100};
     p.innerHTML=`<p class="xl-crumb">Response body, page 1 (first 2 of 100 records shown)</p>
       <pre class="xl-pre">${esc(JSON.stringify(page,null,2)).replace(/&quot;nextPageToken&quot;/,'<span class="k">&quot;nextPageToken&quot;</span>')}</pre>
-      <p class="bf-small" style="color:var(--bf-fg-2)">One object per row, keyed by FOCUS column name. Nulls are real <code>null</code>, numbers are numbers, and Tags is a nested object rather than an escaped string.</p>`;
+      <p class="bf-small" style="color:var(--bf-fg-2)">One object per row, keyed by FOCUS column name. Nulls are real <code>null</code>, numbers are numbers, and Tags is a nested object rather than an escaped string, as is SkuPriceDetails.</p>`;
   }else{
     p.innerHTML=`<p class="xl-crumb">There is no file. The closest thing to raw is the table definition:</p>
       <pre class="xl-pre"><span class="m">DESCRIBE contoso_share.focus.cost_and_usage;</span>
@@ -871,21 +899,31 @@ function renderSheet(){
   $("sheet").querySelectorAll(".xl-hdr").forEach(b=>b.addEventListener("click",()=>findCol(b.dataset.col)));
 }
 
+// Station 2 asks for the cash column. Near misses get a reason, not just "wrong".
+const NEAR={
+  EffectiveCost:"Close, but EffectiveCost is the amortized cost of what you used. It spreads the reservation over the days it covers, so it does not match the invoice day by day.",
+  ListCost:"ListCost is the undiscounted price. The invoice charges after discounts.",
+  ContractedCost:"ContractedCost applies negotiated rates but ignores how commitments were paid for, so it is not the invoice either."
+};
 function findCol(c){
   if(state.found.has(c)) state.found.delete(c); else state.found.add(c);
+  if(!state.cash){
+    state.pick=c;
+    if(c==="BilledCost"){state.cash=true; markDone(2);}
+  }
   renderSheet(); renderFound();
+  const b=$("sheet").querySelector(`.xl-hdr[data-col="${c}"]`); if(b) b.focus();
 }
 function renderFound(){
-  const n=Math.min(state.found.size,5);
-  $("found-text").textContent=`${state.found.size} of 5 columns found`;
-  $("found-fill").style.width=(n/5*100)+"%";
-  if(state.found.size>=5) markDone(2);
+  $("found-text").textContent=state.cash?"Found: BilledCost is the cash column":"Find the cash column: click its header";
   const note=$("open-note");
-  note.innerHTML=(state.found.size>=5
-      ? `<div class="bf-callout bf-callout--ok"><div class="bf-callout__body"><span class="bf-callout__title">Week 1 done</span><p>You have a real file and can read it. Week 2 asks you to locate ServiceName, BilledCost, EffectiveCost, and the charge period columns. ${["ServiceName","BilledCost","EffectiveCost","ChargePeriodStart"].every(x=>state.found.has(x))?"You already have them.":"Try finding those next."} Then <a href="#load">load it</a>.</p></div></div>`
-      : `<h3>Click a header you recognize</h3><p>Each click shows what FOCUS 1.5 says the column holds. Not sure where to start? Try ServiceName, BilledCost, EffectiveCost, ChargePeriodStart, and ChargeCategory.</p>`)+
+  const miss=!state.cash&&state.pick&&NEAR[state.pick];
+  note.innerHTML=(state.cash
+      ? `<div class="bf-callout bf-callout--ok"><div class="bf-callout__body"><span class="bf-callout__title">Station 2 done</span><p>BilledCost is what the invoice charges (section 3.1.8). On days the VM reservation covers, it is 0 on the usage row and the fee sits on its own Purchase row. Keep clicking headers to learn the rest, then <a href="#load">load it</a>.</p></div></div>`
+      : `<h3>Which column is the cash column?</h3><p>Click the header of the column that matches what the invoice charges. Each click shows what FOCUS 1.5 says the column holds. Four columns end in Cost, and only one is the answer.</p>`+
+        (miss?`<p class="xl-fb bad">${esc(NEAR[state.pick])}</p>`:""))+
     `<div class="xl-found">${[...state.found].map(c=>{const d=DOC[c];return d?`<div class="xl-card"><b>${c}</b> <span>&middot; ${LEVEL[d.l]} &middot; section ${d.s}</span><br>${esc(d.d)}</div>`:"";}).join("")}</div>`+
-    `<div class="bf-callout bf-callout--warn" style="margin-top:14px"><div class="bf-callout__body"><span class="bf-callout__title">Spreadsheet traps with billing data</span><p>Excel stops at 1,048,576 rows. Spreadsheets may convert ISO timestamps to local time, strip leading zeros from numeric account IDs, and round IDs longer than 15 digits. Import as text, or use a database from week 3.</p></div></div>`;
+    `<div class="bf-callout bf-callout--warn" style="margin-top:14px"><div class="bf-callout__body"><span class="bf-callout__title">Spreadsheet traps with billing data</span><p>Excel stops at 1,048,576 rows. Spreadsheets may convert ISO timestamps to local time, strip leading zeros from numeric account IDs, and round IDs longer than 15 digits. Import as text, or load it into a database, as station 3 does.</p></div></div>`;
 }
 
 function renderDbPane(){
@@ -1069,83 +1107,109 @@ function addFabrikam(){
 }
 
 // Each task: sql to load, then a check whose choices come from the loaded data.
+// choices() lists the correct answer first; shuffled() reorders it with a fixed seed per task,
+// so the answer's position varies between tasks but is the same on every load.
+function shuffled(opts,seed){
+  let s=seed; const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};
+  const idx=opts.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return {opts:idx.map(i=>opts[i]),correct:idx.indexOf(0)};
+}
+const pct=x=>x.toFixed(0)+"%";
 const TASKS=[
-  { week:"Week 1", title:"Does the file match the invoice?",
+  { title:"Does the file match the invoice?", seed:5,
     desc:"Before trusting a dataset, reconcile it. Every row carries the invoice it lands on and its billing period. Sum BilledCost per invoice.",
     sql:"SELECT InvoiceId,\n       substr(BillingPeriodStart,1,10) AS period,\n       COUNT(*) AS line_items,\n       ROUND(SUM(BilledCost),2) AS billed\nFROM focus\nGROUP BY InvoiceId, period;",
     ask:"What is the billed total for invoice CC-2025-06-8842?",
-    choices(){
-      const [[b,l,u]]=q1("SELECT ROUND(SUM(BilledCost),2), ROUND(SUM(ListCost),2), ROUND(SUM(CASE WHEN ChargeCategory='Usage' THEN BilledCost END),2) FROM focus WHERE InvoiceId='CC-2025-06-8842';");
-      return {opts:[b,l,u].map(money),correct:0};
+    options(){
+      const [[b,e,l,u]]=q1("SELECT ROUND(SUM(BilledCost),2), ROUND(SUM(CASE WHEN ChargeCategory='Usage' THEN EffectiveCost END),2), ROUND(SUM(ListCost),2), ROUND(SUM(CASE WHEN ChargeCategory='Usage' THEN BilledCost END),2) FROM focus WHERE InvoiceId='CC-2025-06-8842';");
+      return [b,l,u,e].map(money);
     },
-    why:"BilledCost is the cash column: it is what the invoice says (section 3.1.8). ListCost is the undiscounted price, and usage-only leaves out the purchases that are also on the invoice. A provider's FOCUS export should tie out to its invoice; if yours does not, find out why before you build anything on it." },
-  { week:"Week 2", title:"What is our single biggest cost?",
+    why:"BilledCost is the cash column: it is what the invoice says (section 3.1.8). ListCost is the undiscounted price, and the usage-only totals leave out the purchases that are also on the invoice. A provider's FOCUS export should tie out to its invoice; if yours does not, find out why before you build anything on it." },
+  { title:"What is our single biggest cost?", seed:9,
     desc:"Group by ServiceName and sum EffectiveCost, the amortized cost of what you actually used.",
     sql:"SELECT ServiceName,\n       ROUND(SUM(EffectiveCost),2) AS effective_cost\nFROM focus\nGROUP BY ServiceName\nORDER BY effective_cost DESC;",
     ask:"Which service cost the most in June?",
-    choices(){
-      const rows=q1("SELECT ServiceName, SUM(EffectiveCost) FROM focus WHERE ServiceProviderName='Contoso Cloud' GROUP BY ServiceName ORDER BY 2 DESC;");
-      const opts=rows.map(r=>r[0]).sort();
-      return {opts,correct:opts.indexOf(rows[0][0])};
+    options(){
+      return q1("SELECT ServiceName, SUM(EffectiveCost) FROM focus WHERE ServiceProviderName='Contoso Cloud' GROUP BY ServiceName ORDER BY 2 DESC LIMIT 4;").map(r=>r[0]);
     },
     why(){
       const rows=q1("SELECT ServiceName, SUM(EffectiveCost), SUM(EffectiveCost)*100.0/(SELECT SUM(EffectiveCost) FROM focus WHERE ServiceProviderName='Contoso Cloud') FROM focus WHERE ServiceProviderName='Contoso Cloud' GROUP BY ServiceName ORDER BY 2 DESC LIMIT 1;");
       const [s,c,p]=rows[0];
-      return `That is week 2's last step: one sentence describing your biggest cost. Yours could be:<p class="xl-sentence">In June 2025, ${esc(s)} was our largest Contoso Cloud cost at ${money(c)}, ${p.toFixed(0)}% of the month's effective spend.</p>`;
+      return `In the 30-day plan, week 2 ends with one sentence describing your biggest cost. Yours could be:<p class="xl-sentence">In June 2025, ${esc(s)} was our largest Contoso Cloud cost at ${money(c)}, ${p.toFixed(0)}% of the month's effective spend.</p>`;
     } },
-  { week:"Week 2", title:"Why do BilledCost and EffectiveCost disagree?",
+  { title:"Why do BilledCost and EffectiveCost disagree?", seed:4,
     desc:"Split both cost columns by ChargeCategory. The month's totals match, but the rows underneath tell different stories.",
     sql:"SELECT ChargeCategory,\n       ROUND(SUM(BilledCost),2) AS billed,\n       ROUND(SUM(EffectiveCost),2) AS effective\nFROM focus\nGROUP BY ChargeCategory;",
     ask:"Usage is billed lower than its effective cost, and Purchase the reverse. Why?",
-    choices(){ return {opts:[
+    options(){ return [
       "A commitment is paid on Purchase rows (BilledCost) and its cost is spread onto the Usage it covers (EffectiveCost)",
-      "Tax is added to BilledCost but not to EffectiveCost",
-      "The export is incomplete, so the two columns were taken on different days",
-      "EffectiveCost is in a different currency"],correct:0}; },
-    why:"While the VM reservation lasts, the covered Usage rows show BilledCost 0 and an amortized EffectiveCost, and the daily reservation fee is a Purchase row with BilledCost and an EffectiveCost of 0 (sections 3.1.8 and 3.1.37). Use BilledCost to match invoices, and EffectiveCost to see what consumption truly cost." },
-  { week:"Week 4", title:"Add a second provider. Does the query still work?",
-    desc:"Your team also pays Fabrikam AI, a fictional AI SaaS. Load its FOCUS export into the same focus table, then group by provider and category.",
+      "Usage is invoiced in arrears and purchases in advance, so Usage BilledCost lags until the next invoice",
+      "Usage rows show BilledCost 0 until the billing period closes and the invoice is issued",
+      "Purchase rows carry sales tax in BilledCost, which EffectiveCost leaves out"]; },
+    why:"While the VM reservation lasts, the covered Usage rows show BilledCost 0 and an amortized EffectiveCost, and the daily reservation fee is a Purchase row with BilledCost and an EffectiveCost of 0 (sections 3.1.8 and 3.1.37). Tax would be its own Tax row, and the period here is already invoiced. Use BilledCost to match invoices, and EffectiveCost to see what consumption truly cost." },
+  { title:"Add a second provider. Who hosts your AI spend?", seed:11,
+    desc:"Your team also pays Fabrikam AI, a fictional AI SaaS. Load its FOCUS export into the same focus table, then split AI spend by the provider you pay (ServiceProviderName) and the provider whose infrastructure runs it (HostProviderName).",
     needsFab:true,
-    sql:"SELECT ServiceProviderName,\n       ServiceCategory,\n       ROUND(SUM(EffectiveCost),2) AS effective_cost\nFROM focus\nGROUP BY ServiceProviderName, ServiceCategory\nORDER BY ServiceCategory, effective_cost DESC;",
-    ask:"Which provider had more AI and Machine Learning spend in June?",
-    choices(){
-      const rows=q1("SELECT ServiceProviderName, SUM(EffectiveCost) FROM focus WHERE ServiceCategory='AI and Machine Learning' GROUP BY 1 ORDER BY 2 DESC;");
-      const opts=["Contoso Cloud","Fabrikam AI"];
-      return {opts,correct:opts.indexOf(rows[0][0])};
+    sql:"SELECT ServiceProviderName,\n       HostProviderName,\n       ROUND(SUM(EffectiveCost),2) AS effective_cost\nFROM focus\nWHERE ServiceCategory = 'AI and Machine Learning'\nGROUP BY ServiceProviderName, HostProviderName\nORDER BY effective_cost DESC;",
+    ask:"What share of June AI spend runs on Contoso Cloud infrastructure?",
+    options(){
+      const [[tot,host,sp]]=q1("SELECT SUM(EffectiveCost), SUM(CASE WHEN HostProviderName='Contoso Cloud' THEN EffectiveCost ELSE 0 END), SUM(CASE WHEN ServiceProviderName='Contoso Cloud' THEN EffectiveCost ELSE 0 END) FROM focus WHERE ServiceCategory='AI and Machine Learning';");
+      return [pct(host*100/tot),pct(sp*100/tot),pct((tot-sp)*100/tot),"Cannot tell: Fabrikam's export does not say where it runs"];
     },
-    why:"Notice what you did not do: no mapping, no renamed columns, no second query. Both files use the same FOCUS columns and the same allowed values for ServiceCategory, so one GROUP BY compares them. Also notice HostProviderName: Fabrikam's API runs on Contoso Cloud, but Fabrikam is the ServiceProviderName you pay." }
+    why(){
+      const [[fab]]=q1("SELECT ROUND(SUM(EffectiveCost),2) FROM focus WHERE ServiceProviderName='Fabrikam AI' AND ServiceCategory='AI and Machine Learning';");
+      return `Every AI row has HostProviderName Contoso Cloud, including Fabrikam's ${money(fab)}: Fabrikam is the provider you pay, but its API runs on Contoso Cloud (section 3.1.38). Grouping by ServiceProviderName alone would understate your dependence on one cloud. Notice also what you did not do: no mapping, no renamed columns, no second query. Both files use the same FOCUS columns and allowed values, so one GROUP BY covers both.`;
+    } }
 ];
+function choices(i){ return shuffled(TASKS[i].options(),TASKS[i].seed); }
 
-function renderTasks(){
-  const ready=!!db&&state.mode;
-  $("tasks").innerHTML=TASKS.map((t,i)=>{
-    const locked=t.needsFab&&!state.fab&&!state.own;
-    const done=state.answered.has(i);
-    let body;
-    if(!ready) body=`<p class="desc">${t.desc}</p>`;
-    else if(locked) body=`<p class="desc">${t.desc}</p><button class="bf-btn bf-btn--sm" type="button" data-fab>Load the Fabrikam AI export</button> <span class="bf-small" style="color:var(--bf-fg-2)">${FABRIKAM.length} rows, same columns</span>`;
+function taskHTML(i){
+  const t=TASKS[i], ready=!!db&&state.mode;
+  const locked=t.needsFab&&!state.fab&&!state.own;
+  const done=state.answered.has(i);
+  let body;
+  if(!ready) body=`<p class="desc">${t.desc}</p>`;
+  else if(locked) body=`<p class="desc">${t.desc}</p><button class="bf-btn bf-btn--sm" type="button" data-fab>Load the Fabrikam AI export</button> <span class="bf-small" style="color:var(--bf-fg-2)">${FABRIKAM.length} rows, same columns</span>`;
+  else{
+    body=`<p class="desc">${t.desc}</p><button class="bf-btn bf-btn--sm bf-btn--ghost" type="button" data-load="${i}">Load and run this query</button>`;
+    if(state.own) body+=`<p class="bf-small" style="color:var(--bf-fg-2);margin:10px 0 0">You loaded your own file, so there is no graded answer. Run the query, read your result, and answer it for your team.</p>`;
     else{
-      body=`<p class="desc">${t.desc}</p><button class="bf-btn bf-btn--sm bf-btn--ghost" type="button" data-load="${i}">Load and run this query</button>`;
-      if(state.own) body+=`<p class="bf-small" style="color:var(--bf-fg-2);margin:10px 0 0">You loaded your own file, so there is no graded answer. Read your result and answer it for your team.</p>`;
-      else{
-        const c=t.choices();
-        body+=`<p style="margin:14px 0 0;font-weight:600">${t.ask}</p><div class="xl-choices">`+
-          c.opts.map((o,j)=>`<button type="button" class="xl-choice${done&&j===c.correct?" correct":""}" data-q="${i}" data-j="${j}" ${done?"disabled":""}>${esc(o)}</button>`).join("")+
-          `</div><p class="xl-fb" id="fb-${i}" aria-live="polite"></p>`+
-          (done?`<div class="xl-reveal">${typeof t.why==="function"?t.why():t.why}</div>`:"");
-      }
+      const c=choices(i);
+      body+=`<p style="margin:14px 0 0;font-weight:600">${t.ask}</p><div class="xl-choices">`+
+        c.opts.map((o,j)=>`<button type="button" class="xl-choice${done&&j===c.correct?" correct":""}" data-q="${i}" data-j="${j}" ${done?"disabled":""}>${esc(o)}</button>`).join("")+
+        `</div><p class="xl-fb" id="fb-${i}" aria-live="polite"></p>`+
+        (done?`<div class="xl-reveal" id="why-${i}" tabindex="-1">${typeof t.why==="function"?t.why():t.why}</div>`:"");
     }
-    return `<article class="xl-task${locked?" locked":""}"><span class="num">Task ${i+1} &middot; ${t.week}${done?" &middot; done":""}</span><h3>${t.title}</h3>${body}</article>`;
-  }).join("");
-  $("tasks").querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>loadQuery(TASKS[+b.dataset.load].sql)));
-  $("tasks").querySelectorAll("[data-fab]").forEach(b=>b.addEventListener("click",addFabrikam));
-  $("tasks").querySelectorAll(".xl-choice").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.q,+b.dataset.j,b)));
+  }
+  return `<article class="xl-task${locked?" locked":""}" id="task-${i}"><span class="num">Task ${i+1}${done?" &middot; done":""}</span><h3>${t.title}</h3>${body}</article>`;
+}
+function bindTask(el){
+  el.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{
+    const i=+b.dataset.load;
+    loadQuery(TASKS[i].sql);
+    // With your own file there is nothing to grade: running the query completes the task.
+    if(state.own&&!state.answered.has(i)){ state.answered.add(i); renderTask(i); checkHandoff(); }
+  }));
+  el.querySelectorAll("[data-fab]").forEach(b=>b.addEventListener("click",addFabrikam));
+  el.querySelectorAll(".xl-choice").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.q,+b.dataset.j,b)));
+}
+function renderTask(i){
+  const old=$("task-"+i); old.outerHTML=taskHTML(i); bindTask($("task-"+i));
+}
+function checkHandoff(){
   if(state.answered.size===TASKS.length){markDone(4);$("handoff").hidden=false;}
 }
+function renderTasks(){
+  $("tasks").innerHTML=TASKS.map((_,i)=>taskHTML(i)).join("");
+  bindTask($("tasks"));
+  checkHandoff();
+}
 function answer(i,j,btn){
-  const c=TASKS[i].choices();
-  if(j===c.correct){ state.answered.add(i); renderTasks(); }
-  else{
+  if(j===choices(i).correct){
+    state.answered.add(i); renderTask(i); checkHandoff();
+    $("why-"+i).focus();
+  }else{
     btn.classList.add("wrong"); btn.disabled=true;
     const fb=$("fb-"+i); fb.className="xl-fb bad"; fb.textContent="Not quite. Run the query and look again.";
   }

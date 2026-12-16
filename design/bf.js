@@ -11,6 +11,7 @@
    .bf-nav                gains .is-scrolled once the page moves
    .bf-nav__links         gains .is-overflowing only when its links do not fit (drives the fade)
    .bf-subnav__links      the same (v1.2); in both, a scrolled list starts at its a[aria-current]
+   .bf-subnav__menu       (v1.3) closes on Escape, an outside click, or when another one opens
 
    v1.1 doc and tool helpers (each optional; pages stay usable without JS):
    details.bf-sidenav     closed on screens under 1000px, opened again when wider
@@ -91,6 +92,19 @@
       window.addEventListener('resize', checkNav);
       window.addEventListener('load', checkNav);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkNav);
+    }
+
+    // v1.3: section-row dropdowns close on Escape, an outside click, or opening another.
+    var menus = [].slice.call(document.querySelectorAll('.bf-subnav__menu'));
+    if (menus.length) {
+      menus.forEach(function (m) {
+        m.addEventListener('toggle', function () { if (m.open) menus.forEach(function (o) { if (o !== m) o.open = false; }); });
+      });
+      document.addEventListener('click', function (e) { menus.forEach(function (m) { if (m.open && !m.contains(e.target)) m.open = false; }); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        menus.forEach(function (m) { if (m.open) { m.open = false; m.querySelector('summary').focus(); } });
+      });
     }
 
     document.querySelectorAll('canvas[data-bf-field]').forEach(field);

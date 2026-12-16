@@ -117,6 +117,14 @@ html:not(.bf-js) .rl-live{display:none}
 .rl-done p{margin:0 0 14px}
 .rl-actions{display:flex;flex-wrap:wrap;gap:10px}
 
+.lab-next{padding:40px 0 56px;border-top:1px solid var(--bf-line)}
+.lab-next__eyebrow{margin:0 0 10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-accent-fg)}
+.lab-next__link{display:flex;flex-direction:column;gap:4px;max-width:560px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-fg);text-decoration:none}
+.lab-next__link:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2);text-decoration:none}
+.lab-next__link b{font-size:1.0625rem}
+.lab-next__link span{color:var(--bf-fg-2);font-size:.9375rem}
+.lab-next__all{margin:12px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
 </style>
 </head>
@@ -135,7 +143,8 @@ html:not(.bf-js) .rl-live{display:none}
 <nav class="bf-subnav" aria-label="Tools">
   <div class="bf-wrap bf-subnav__in">
     <a class="bf-subnav__label" href="../">Tools</a>
-    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-history/focus-column-history.html">Column history</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../reference-architectures/focus-reference-architectures.html">Reference architectures</a></li><li><a href="../export-lab/focus-export-lab.html">Export lab</a></li><li><a href="../pipeline-lab/focus-pipeline-lab.html">Pipeline lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html" aria-current="page">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul>
+    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-history/focus-column-history.html">Column history</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../reference-architectures/focus-reference-architectures.html">Reference architectures</a></li></ul>
+    <details class="bf-subnav__menu"><summary aria-current="true">FOCUS Labs</summary><ul class="bf-subnav__panel"><li><a href="../export-lab/focus-export-lab.html">Export lab</a></li><li><a href="../pipeline-lab/focus-pipeline-lab.html">Pipeline lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../unit-economics-lab/focus-unit-economics-lab.html">Unit economics lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../forecast-lab/focus-forecast-lab.html">Forecasting lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html" aria-current="page">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul></details>
     <div class="bf-subnav__aside"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></div>
   </div>
 </nav>
@@ -148,6 +157,7 @@ html:not(.bf-js) .rl-live{display:none}
     <h1 class="bf-doc__title">FOCUS Reconciliation Lab</h1>
     <p class="bf-lede">Finance asks why the June cost dashboard does not match the June invoice. Explain the gap, line by line, until it reaches zero. No SQL required.</p>
     <p class="rl-source">Part of the hands-on path for <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a>. Task 1 of the <a href="../export-lab/focus-export-lab.html#query">export lab</a> ties a FOCUS file to its invoice; this lab explains why a dashboard built on the same file shows a different number.</p>
+    <p class="rl-source">To make the gap, this lab adds rows to the shared Contoso June: a batch reservation paid upfront and the usage it covers, a promotional credit, a late May correction, July's premium SLA billed in advance, and sales tax. So invoice CC-2025-06-8842 totals <span id="n-inv">$34,574.23</span> here, while the other labs, which use only the shared month, sum to <span id="n-base">$28,713.05</span>.</p>
   </header>
 </div>
 
@@ -159,7 +169,7 @@ html:not(.bf-js) .rl-live{display:none}
 <section class="rl-station" id="gap" aria-labelledby="h-gap">
   <div class="bf-wrap">
     <header>
-      <span class="rl-step">Step 1</span>
+      <span class="rl-step">Station 1 &middot; The gap</span>
       <h2 id="h-gap">Two numbers for June</h2>
       <p>You run FinOps for a team on <b>Contoso Cloud</b>, a fictional provider. Both numbers below come from the same FOCUS 1.5 Cost and Usage file. Both are correct. They answer different questions.</p>
     </header>
@@ -183,7 +193,7 @@ html:not(.bf-js) .rl-live{display:none}
 <section class="rl-station" id="invoice" aria-labelledby="h-invoice">
   <div class="bf-wrap">
     <header>
-      <span class="rl-step">Step 2</span>
+      <span class="rl-step">Station 2 &middot; The invoice</span>
       <h2 id="h-invoice">Check the invoice against FOCUS first</h2>
       <p>Before blaming the dashboard, confirm the invoice ties to the data. FOCUS 1.5 has an Invoice Detail dataset (section 3.4): one record per invoice line. It joins to Cost and Usage on InvoiceIssuerName, InvoiceId, and, optionally, InvoiceDetailId.</p>
     </header>
@@ -200,17 +210,18 @@ html:not(.bf-js) .rl-live{display:none}
         </div>
         <div class="bf-table-wrap">
           <table class="bf-table bf-table--compact">
-            <thead><tr><th scope="col">Line</th><th scope="col">InvoiceDetailDescription</th><th scope="col">ChargeCategory</th><th scope="col">ReferenceInvoiceId</th><th scope="col" class="r">Invoice BilledCost</th><th scope="col" class="r">Cost and Usage BilledCost</th><th scope="col">Ties</th></tr></thead>
+            <thead><tr><th scope="col">Line</th><th scope="col">InvoiceDetailDescription</th><th scope="col">ChargeCategory</th><th scope="col">ReferenceInvoiceId</th><th scope="col" class="r">Invoice BilledCost</th><th scope="col" class="r">Cost and Usage BilledCost</th><th scope="col">Ties within tolerance</th></tr></thead>
             <tbody id="inv-rows"></tbody>
           </table>
         </div>
+        <p class="rl-small" style="margin:12px 0 0">A subset of Invoice Detail columns. A conformant record also carries InvoiceDetailCreated, InvoiceDetailGrain, and InvoiceDetailLastUpdated, among other Mandatory columns. This mock is built from the same rows it is checked against, so each line ties by construction; real data usually shows a few cents of rounding.</p>
       </div>
       <div class="rl-note">
         <div>
         <h3>What the join shows</h3>
         <ul>
           <li>Each invoice line is an <b>InvoiceDetailId</b> (section 3.4.10). The same ID on Cost and Usage rows (3.1.39) says which line each row rolls up to.</li>
-          <li>Summed per line, Cost and Usage BilledCost matches the invoice. Once an invoice is Issued, FOCUS allows only a small rounding tolerance between the two, except for Tax (3.4.1).</li>
+          <li>Summed per line, Cost and Usage BilledCost matches the invoice. Once InvoiceIssueStatus is no longer Open, each line may differ by at most MAX(100 &times; Subunit, &radic;Rows &times; 0.5 &times; Subunit), which is $1.00 in US dollars until a line rolls up more than 40,000 rows (3.4.1; appendix, Rounding Variance Tolerance). Tax is exempt only when comparing whole-invoice totals per InvoiceId, never per line.</li>
           <li><b>ReferenceInvoiceId</b> (3.4.22) names the invoice a line adjusts. Line L4 fixes a May charge, so it points at the May invoice.</li>
         </ul>
         </div>
@@ -228,7 +239,7 @@ html:not(.bf-js) .rl-live{display:none}
 <section class="rl-station" id="explain" aria-labelledby="h-explain">
   <div class="bf-wrap">
     <header>
-      <span class="rl-step">Step 3</span>
+      <span class="rl-step">Station 3 &middot; Explain</span>
       <h2 id="h-explain">Explain the gap, item by item</h2>
       <p>These are the charges where the dashboard and the invoice treat money differently, plus two that only look suspicious. Read each card's columns and pick the bucket that explains it. When every card is placed, the unexplained amount reaches zero.</p>
     </header>
@@ -244,7 +255,7 @@ html:not(.bf-js) .rl-live{display:none}
 <section class="rl-station" id="bridge" aria-labelledby="h-bridge">
   <div class="bf-wrap">
     <header>
-      <span class="rl-step">Step 4</span>
+      <span class="rl-step">Station 4 &middot; The bridge</span>
       <h2 id="h-bridge">The bridge for finance</h2>
       <p>A reconciliation bridge walks from one number to the other in named steps. It fills in as you place cards.</p>
     </header>
@@ -267,13 +278,12 @@ html:not(.bf-js) .rl-live{display:none}
     <details class="rl-sql"><summary>Show the SQL</summary>
       <pre id="sql-bridge"></pre>
     </details>
-    <div class="rl-done" id="done" hidden>
+    <div class="rl-done" id="done" tabindex="-1" hidden>
       <h3>Gap explained to the cent</h3>
+      <p id="first-try"></p>
       <p>You can now tell finance exactly why the numbers differ, and which one to use for what: BilledCost by billing period for paying and accruing invoices, EffectiveCost by charge period for understanding consumption.</p>
       <div class="rl-actions">
         <button class="bf-btn" type="button" id="copy">Copy the bridge as text</button>
-        <a class="bf-btn bf-btn--ghost" href="../anomaly-lab/focus-anomaly-lab.html">Try the anomaly lab</a>
-        <a class="bf-btn bf-btn--ghost" href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">Back to the 30-day plan</a>
       </div>
       <p class="rl-small" id="copy-msg" role="status" style="margin:10px 0 0"></p>
     </div>
@@ -282,6 +292,7 @@ html:not(.bf-js) .rl-live{display:none}
 
 </div>
 
+<nav class="lab-next" aria-label="Next lab"><div class="bf-wrap"><p class="lab-next__eyebrow">Lab 8 of 9 &middot; Next up</p><a class="lab-next__link" href="../semantic-lab/focus-semantic-lab.html"><b>Semantic layer lab</b><span>Define each KPI once so dashboards and AI agents agree.</span></a><p class="lab-next__all"><a href="../#anomaly">All labs</a> &middot; <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a></p></div></nav>
 </main>
 
 <footer class="bf-footer">
@@ -325,16 +336,19 @@ function buildData(){
   // columns this provider populates. o supplies per-row values; the rest default.
   // Cost columns follow section 3.1: ListCost = ListUnitPrice x PricingQuantity (3.1.42),
   // ContractedCost = ContractedUnitPrice x PricingQuantity (3.1.34).
+  // InvoiceDetailId (3.1.39) names the invoice line a row rolls up to: L1 usage, L2 purchases.
+  // SkuPriceDetails (3.1.64) holds FOCUS-defined SKU price properties as a JSON string; custom
+  // keys start with x_, and it is null where no property applies.
   function push(d,o){
     const pq   = o.qty;                                      // PricingQuantity
-    const cq   = (o.usage===false?null:pq);                  // ConsumedQuantity (null for purchases, 3.1.31)
+    const cq   = (o.usage===false?null:(o.cq??pq));          // ConsumedQuantity (null for purchases, 3.1.31)
     const list = r6(pq*o.price);
     const eff  = (o.eff!==undefined?o.eff:list);
     const billed = (o.billed!==undefined?o.billed:eff);
     rows.push({
       BillingAccountId:ACCT, BillingAccountName:ACCT_NAME, BillingAccountType:"Enterprise Account",
       SubAccountId:o.sub??null, SubAccountName:o.subName??null, SubAccountType:o.sub?"Subscription":null,
-      InvoiceId:INVOICE, InvoiceIssuerName:ISSUER,
+      InvoiceId:INVOICE, InvoiceDetailId:(o.cc??"Usage")==="Usage"?"L1":"L2", InvoiceIssuerName:ISSUER,
       BillingPeriodStart:BPS, BillingPeriodEnd:BPE,
       ChargePeriodStart:`${dstr(d)}T00:00:00Z`, ChargePeriodEnd:endstr(d),
       BillingCurrency:CUR,
@@ -346,9 +360,9 @@ function buildData(){
       ResourceId:o.res, ResourceName:o.resName, ResourceType:o.resType,
       RegionId:o.region??null, RegionName:o.regionName??null,
       Tags:o.tags??null,
-      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuMeter:o.meter,
+      SkuId:o.sku, SkuPriceId:o.skuPrice, SkuPriceDetails:o.details?JSON.stringify(o.details):null, SkuMeter:o.meter,
       PricingQuantity:pq, PricingUnit:o.unit,
-      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:o.unit,
+      ConsumedQuantity:cq, ConsumedUnit:cq===null?null:(o.cunit??o.unit),
       ListUnitPrice:o.price, ContractedUnitPrice:o.price,
       CommitmentDiscountId:o.cud??null, CommitmentDiscountName:o.cudName??null,
       CommitmentDiscountType:o.cud?"Reserved Instance":null, CommitmentDiscountCategory:o.cud?"Usage":null,
@@ -368,6 +382,7 @@ function buildData(){
       tags:'{"env":"prod","team":"platform","app":"api"}'};
     push(d,{...vm,res:"vm-prod-fleet",resName:"prod-vm-fleet",resType:"Virtual Machine",
       sku:"vm-8vcpu-linux",skuPrice:"vm-8vcpu-linux-ondemand-usd",meter:"Linux VM 8 vCPU",
+      details:{OperatingSystem:"Linux"},
       desc:"Linux VM (8 vCPU) on-demand runtime",unit:"Core-Hours",qty:500,price:0.86,
       eff: vmCovered?200.00:430.00, billed: vmCovered?0:430.00,
       pricingCat: vmCovered?"Committed":"Standard",
@@ -381,14 +396,19 @@ function buildData(){
         cud:"cud-vm-1y",cudName:"VM 1-Year Reserved"});
     }
 
-    // AI Model Inference: steady managed endpoint
+    // AI Model Inference: steady managed endpoint, priced per 1000 Tokens but measured in Tokens
+    // (AI Model Billing, 2.2). One meter covers input and output tokens, so SkuPriceDetails
+    // carries the model but MUST NOT carry TokenDirection (3.1.64).
     const w1=1+(rnd()-0.5)*0.06;
+    const tok=r2(60000*w1);
     push(d,{svc:"AI Model Inference",cat:"AI and Machine Learning",subcat:"Generative AI",
       res:"inf-endpoint-01",resName:"inference-endpoint-01",resType:"Inference Endpoint",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"ai-inf-std",skuPrice:"ai-inf-std-usd",meter:"Inference tokens",
+      details:{ModelDeveloper:"Contoso Cloud",ModelId:"contoso-infer-std"},
       tags:'{"env":"prod","team":"ml-platform"}',
-      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:r2(60000*w1),price:0.002});
+      desc:"Managed inference endpoint",unit:"1000 Tokens",qty:tok,price:0.002,
+      cq:Math.round(tok*1000),cunit:"Tokens"});
 
     // AI Model Inference: NEW gpu cluster ramps from June 22 (real consumption growth)
     if(d>=22){
@@ -398,6 +418,7 @@ function buildData(){
         res:"gpu-cluster-07",resName:"gpu-cluster-07",resType:"GPU Cluster",
         sub:"sub-ml-01",subName:"ML Platform",region:"us-west-2",regionName:"US West (Oregon)",
         sku:"gpu-a100-8x",skuPrice:"gpu-a100-8x-ondemand-usd",meter:"A100 GPU runtime",
+      details:{x_GpuModel:"A100"},
         tags:'{"env":"dev","team":"ml-research"}',
         desc:"GPU training cluster (A100) runtime",unit:"GPU-Hours",qty:qty,price:3.00});
     }
@@ -408,6 +429,7 @@ function buildData(){
       res:"blob-archive",resName:"blob-archive",resType:"Object Store",
       sub:"sub-prod-01",subName:"Production",region:"us-east-1",regionName:"US East (N. Virginia)",
       sku:"obj-std",skuPrice:"obj-std-usd",meter:"Standard storage",
+      details:{StorageClass:"Hot"},
       tags:'{"env":"prod","team":"data"}',
       desc:"Object storage, standard tier",unit:"GB-Months",qty:r2(stCost*50),price:0.02});
 
@@ -446,12 +468,12 @@ function buildData(){
 // Full column order (Mandatory, plus the Conditional and Recommended columns this provider populates), FOCUS 1.5.
 const COLUMNS=[
   "BillingAccountId","BillingAccountName","BillingAccountType","SubAccountId","SubAccountName","SubAccountType",
-  "InvoiceId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
+  "InvoiceId","InvoiceDetailId","InvoiceIssuerName","BillingPeriodStart","BillingPeriodEnd",
   "ChargePeriodStart","ChargePeriodEnd","BillingCurrency",
   "ServiceProviderName","HostProviderName","ServiceName","ServiceCategory","ServiceSubcategory",
   "ChargeCategory","ChargeClass","ChargeDescription","ChargeFrequency","PricingCategory",
   "ResourceId","ResourceName","ResourceType","RegionId","RegionName","Tags",
-  "SkuId","SkuPriceId","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
+  "SkuId","SkuPriceId","SkuPriceDetails","SkuMeter","PricingQuantity","PricingUnit","ConsumedQuantity","ConsumedUnit",
   "ListUnitPrice","ContractedUnitPrice",
   "CommitmentDiscountId","CommitmentDiscountName","CommitmentDiscountType",
   "CommitmentDiscountCategory","CommitmentDiscountStatus","CommitmentDiscountQuantity","CommitmentDiscountUnit",
@@ -467,7 +489,7 @@ const NUMERIC=[
    2. Lab-only rows. Each one creates a known reason for the
       dashboard and the invoice to differ.
    ============================================================ */
-const INVOICE="CC-2025-06-8842", MAY_INVOICE="CC-2025-05-8842", TAX_RATE=0.06;
+const INVOICE="CC-2025-06-8842", MAY_INVOICE="CC-2025-05-8842", TAX_RATE=0.06, SUBUNIT=0.01;
 const r2=x=>Math.round(x*100)/100;
 
 function labRows(base){
@@ -516,7 +538,7 @@ function labRows(base){
 
   // Correction: May 31 database usage that arrived after the May invoice was issued.
   // ChargeClass is Correction; the billing period is the open one (June) and the
-  // charge period stays in May (appendix, Corrections to Closed Billing Period).
+  // charge period stays in May (3.1.18; appendix, Invoice and Billing Period Handling).
   out.push(mk({ChargePeriodStart:"2025-05-31T00:00:00Z",ChargePeriodEnd:"2025-06-01T00:00:00Z",ChargeClass:"Correction",
     HostProviderName:b.ServiceProviderName,ServiceName:"Managed Database",ServiceCategory:"Databases",ServiceSubcategory:"Relational Databases",
     RegionId:"us-east-1",RegionName:"US East (N. Virginia)",Tags:'{"env":"prod","team":"platform"}',
@@ -625,6 +647,8 @@ ORDER BY bucket;`;
 $("t-dash").textContent=money(DASH);
 $("t-inv").textContent=money(INV);
 $("t-gap").textContent=money(GAP);
+$("n-inv").textContent=money(INV);
+$("n-base").textContent=money(CONTOSO.reduce((a,r)=>a+m(r.BilledCost),0));
 $("sql-dash").textContent=SQL_DASH;
 $("sql-inv").textContent=SQL_INV;
 $("sql-join").textContent=SQL_JOIN;
@@ -656,8 +680,10 @@ const INVOICE_DETAIL=LINES.map(l=>({
     const f=ROWS.filter(r=>inInv(r)&&r.InvoiceDetailId===l.InvoiceDetailId);
     const fb=f.reduce((a,r)=>a+m(r.BilledCost),0);
     tot+=m(l.BilledCost); totF+=fb;
-    const ties=Math.abs(m(l.BilledCost)-fb)<=m(0.005);
-    return `<tr><td class="bf-mono">${l.InvoiceDetailId}</td><td>${esc(l.InvoiceDetailDescription)}</td><td>${l.ChargeCategory}</td><td class="bf-mono">${l.ReferenceInvoiceId}</td><td class="r">${money(m(l.BilledCost))}</td><td class="r">${money(fb)} <span class="rl-small">(${f.length} row${f.length===1?"":"s"})</span></td><td>${ties?'<span class="bf-badge bf-badge--ok">Ties</span>':'<span class="bf-badge bf-badge--bad">Off</span>'}</td></tr>`;
+    // Rounding Variance Tolerance (3.4.1): MAX(100 x Subunit, SQRT(Rows) x 0.5 x Subunit), USD Subunit 0.01.
+    const tol=m(Math.max(100*SUBUNIT,Math.sqrt(f.length)*0.5*SUBUNIT)), diff=Math.abs(m(l.BilledCost)-fb);
+    const ties=l.InvoiceIssueStatus==="Open"||diff<=tol;
+    return `<tr><td class="bf-mono">${l.InvoiceDetailId}</td><td>${esc(l.InvoiceDetailDescription)}</td><td>${l.ChargeCategory}</td><td class="bf-mono">${l.ReferenceInvoiceId}</td><td class="r">${money(m(l.BilledCost))}</td><td class="r">${money(fb)} <span class="rl-small">(${f.length} row${f.length===1?"":"s"})</span></td><td>${ties?'<span class="bf-badge bf-badge--ok">Ties</span>':'<span class="bf-badge bf-badge--bad">Off</span>'} <span class="rl-small">off ${money(diff)} of ${money(tol)}</span></td></tr>`;
   }).join("");
   $("inv-rows").innerHTML=rows+`<tr class="rl-total"><td></td><td>Amount due</td><td></td><td></td><td class="r">${money(tot)}</td><td class="r">${money(totF)}</td><td></td></tr>`;
 })();
@@ -689,7 +715,7 @@ const CARDS=[
   {id:"support",title:"Annual support plan",bucket:"none",pick:r=>r.ResourceId==="support-plan-annual",
    where:"ResourceId = 'support-plan-annual'",
    hint:"It is large, but is it treated differently by the two numbers?",
-   why:"The biggest line on the invoice, and on the dashboard too, at the same amount. Big is not the same as different."},
+   why:"The biggest line on the invoice, and on the dashboard too, at the same amount. Big is not the same as different. FOCUS amortizes only purchases that cover other charges (3.1.37), and a support plan covers none; a general ledger may still spread prepaid support over its term."},
   {id:"credit",title:"Promotional credit",bucket:"credit",pick:r=>r.ChargeCategory==="Credit",
    where:"ChargeCategory = 'Credit'",
    hint:"Check ChargeCategory against the dashboard's filter.",
@@ -728,7 +754,8 @@ function facts(rows){
   ];
 }
 
-const placed={};
+const placed={}, misses={};
+let justPlaced=null;
 CARDS.forEach(c=>{c.rows=ROWS.filter(c.pick);c.mu=c.rows.reduce((a,r)=>a+contrib(r),0);});
 // Every row that opens a gap must belong to a card, so the gap closes exactly.
 const residual=GAP-CARDS.reduce((a,c)=>a+c.mu,0);
@@ -753,8 +780,9 @@ FROM focus
 WHERE ${esc(c.where)};</pre></details>`;
     if(placed[c.id]){
       const b=BUCKETS.find(x=>x.id===c.bucket);
-      return `<article class="rl-card done" id="card-${c.id}"><h3>${esc(c.title)}</h3><dl class="rl-facts">${f}</dl>
-        <p class="rl-placed"><span class="bf-badge bf-badge--ok">${b.name}</span> Adds ${money(c.mu,true)} to the gap</p><p class="rl-fb ok">${c.why}</p>${sql}</article>`;
+      const next=c.id===justPlaced&&CARDS.some(x=>!placed[x.id])?`<p><button class="bf-btn bf-btn--sm" type="button" id="next-card">Next card</button></p>`:"";
+      return `<article class="rl-card done" id="card-${c.id}"><h3 id="h-${c.id}" tabindex="-1">${esc(c.title)}</h3><dl class="rl-facts">${f}</dl>
+        <p class="rl-placed"><span class="bf-badge bf-badge--ok">${b.name}</span> Adds ${money(c.mu,true)} to the gap${misses[c.id]?"":" &middot; first try"}</p><p class="rl-fb ok">${c.why}</p>${next}${sql}</article>`;
     }
     return `<article class="rl-card" id="card-${c.id}"><h3>${esc(c.title)}</h3><dl class="rl-facts">${f}</dl>
       <p class="rl-ask" id="ask-${c.id}">Which bucket explains it?</p>
@@ -762,17 +790,23 @@ WHERE ${esc(c.where)};</pre></details>`;
       <p class="rl-fb" id="fb-${c.id}" aria-live="polite"></p>${sql}</article>`;
   }).join("");
   $("cards").querySelectorAll(".rl-chip").forEach(btn=>btn.addEventListener("click",()=>choose(btn.dataset.card,btn.dataset.bucket,btn)));
+  const nb=$("next-card");
+  if(nb) nb.addEventListener("click",()=>{
+    const next=CARDS.find(x=>!placed[x.id]); justPlaced=null; renderCards();
+    const t=next&&document.querySelector(`#card-${next.id} .rl-chip`); if(t) t.focus();
+  });
 }
 function choose(cid,bid,btn){
   const c=CARDS.find(x=>x.id===cid);
   if(bid===c.bucket){
-    placed[cid]=true;
+    placed[cid]=true; justPlaced=cid;
     renderAll();
-    const next=CARDS.find(x=>!placed[x.id]);
-    const target=next?document.querySelector(`#card-${next.id} .rl-chip`):$("card-"+cid);
-    if(target) target.focus({preventScroll:false});
+    const target=CARDS.some(x=>!placed[x.id])?$("h-"+cid):$("done");
+    if(target) target.focus();
     return;
   }
+  misses[cid]=(misses[cid]||0)+1;
+  renderStatus();
   btn.classList.add("wrong"); btn.disabled=true;
   const fb=$("fb-"+cid); fb.className="rl-fb bad";
   fb.textContent=(c.near&&c.near[bid])||("Not this one. "+c.hint);
@@ -781,7 +815,9 @@ function renderStatus(){
   const remain=GAP-CARDS.filter(c=>placed[c.id]).reduce((a,c)=>a+c.mu,0);
   const n=Object.keys(placed).length;
   $("remain").textContent=money(remain);
-  $("placed-count").textContent=`${n} of ${CARDS.length} cards placed`;
+  const first=CARDS.filter(c=>placed[c.id]&&!misses[c.id]).length;
+  $("placed-count").textContent=`${n} of ${CARDS.length} cards placed · placed on first try: ${first} of ${CARDS.length}`;
+  $("first-try").textContent=`Placed on first try: ${first} of ${CARDS.length}.`;
   const absGross=CARDS.reduce((a,c)=>a+Math.abs(c.mu),0)||1;
   const doneGross=CARDS.filter(c=>placed[c.id]).reduce((a,c)=>a+Math.abs(c.mu),0);
   $("remain-fill").style.width=(n===CARDS.length?100:Math.round(doneGross/absGross*100))+"%";
