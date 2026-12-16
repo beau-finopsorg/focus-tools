@@ -93,6 +93,14 @@ html:not(.bf-js) .cl-live{display:none}
 .cl-tablewrap td.num,.cl-tablewrap th.num{text-align:right;font-variant-numeric:tabular-nums}
 .cl-tablewrap tr.you td{font-weight:650}
 #day-rows td,#june-rows td{white-space:nowrap}
+/* narrow screens: one card per row, each cell labelled with its column */
+@media (max-width:760px){
+  #day-rows table,#june-rows table,#day-rows tbody,#june-rows tbody,#day-rows tr,#june-rows tr,#day-rows td,#june-rows td{display:block;width:auto}
+  #day-rows thead,#june-rows thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #day-rows tr,#june-rows tr{margin:0 0 10px;padding:4px 0;border-radius:var(--bf-r-sm);box-shadow:inset 0 0 0 1px var(--bf-line)}
+  #day-rows td,#june-rows td{display:flex;justify-content:space-between;gap:12px;padding:4px 12px;border:0;white-space:normal;overflow-wrap:anywhere;text-align:right}
+  #day-rows td::before,#june-rows td::before{content:attr(data-col);flex:none;font-style:normal;font-weight:600;color:var(--bf-fg-2);text-align:left}
+}
 .cl-tablewrap td.null{color:var(--bf-fg-2);font-style:italic}
 .cl-tablewrap td.neg{color:var(--bf-bad-fg)}
 .cl-tablewrap td.pos{color:var(--bf-ok-fg)}
@@ -103,9 +111,15 @@ html:not(.bf-js) .cl-live{display:none}
 .cl-check{margin:0 0 14px;font-size:.9375rem}
 .cl-next{margin:8px 0 0;padding:22px 24px;border-radius:var(--bf-r);background:var(--bf-ok-bg);box-shadow:inset 0 0 0 1px var(--bf-ok-fg)}
 .cl-next h3{margin:0 0 8px;font-size:1.125rem;color:var(--bf-ok-fg)}
-.cl-next ul{margin:0 0 14px;padding-left:1.15em}
+.cl-next ul{margin:0;padding-left:1.15em}
 .cl-next li{margin:0 0 6px}
-.cl-next .bf-actions{display:flex;flex-wrap:wrap;gap:10px}
+.lab-next{padding:40px 0 56px;border-top:1px solid var(--bf-line)}
+.lab-next__eyebrow{margin:0 0 10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-accent-fg)}
+.lab-next__link{display:flex;flex-direction:column;gap:4px;max-width:560px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-fg);text-decoration:none}
+.lab-next__link:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2);text-decoration:none}
+.lab-next__link b{font-size:1.0625rem}
+.lab-next__link span{color:var(--bf-fg-2);font-size:.9375rem}
+.lab-next__all{margin:12px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
 </style>
 </head>
@@ -148,7 +162,7 @@ html:not(.bf-js) .cl-live{display:none}
 <section class="cl-station" id="june" aria-labelledby="h-june">
   <div class="bf-wrap">
     <header>
-      <span class="cl-step">Part 1 &middot; What happened</span>
+      <span class="cl-step">Station 1 &middot; What happened</span>
       <h2 id="h-june">The reservation ended on June 17</h2>
       <p>The production VM fleet (<code>vm-prod-fleet</code>) runs 500 core-hours every day. A one-year reservation, <code>cud-vm-1y</code>, covered all of it through June 17. Nobody renewed it.</p>
     </header>
@@ -191,7 +205,7 @@ ORDER BY day;</pre>
 <section class="cl-station" id="decide" aria-labelledby="h-decide">
   <div class="bf-wrap">
     <header>
-      <span class="cl-step">Part 2 &middot; Your decision</span>
+      <span class="cl-step">Station 2 &middot; Your decision</span>
       <h2 id="h-decide">Size the renewal</h2>
       <p>A commitment is a bet on future usage. Commit too little and you keep paying on-demand rates. Commit too much and you pay for capacity nobody uses. Pick a future, set a size, and watch both kinds of waste.</p>
     </header>
@@ -249,7 +263,8 @@ ORDER BY day;</pre>
 
         <h3>Try this</h3>
         <ul>
-          <li>On <b>Usage stays flat</b>, press <b>Best size for this future</b>. Why is it below 500 when the fleet averages about 500?</li>
+          <li>On <b>Usage stays flat</b>, press <b>Best size for this future</b>. On what share of days does usage reach that size? Compare it with the break-even above.</li>
+          <li>Switch to <b>Usage drops 30% in month 4</b> and press it again. Why does the best size now land below average usage, when in the other futures it lands above?</li>
           <li>Keep that size and switch to <b>Half migrates in month 7</b>. What happens to utilization and savings?</li>
           <li>Press <b>Best size for any future</b>. Compare its worst case with renewing at 500.</li>
         </ul>
@@ -273,11 +288,19 @@ FROM focus
 WHERE ChargeCategory = 'Usage'
   AND CommitmentDiscountId = 'cud-vm-1y-r2';
 
+-- Effective savings rate: what the commitment saved,
+-- as a share of the same usage at contracted rates
+SELECT SUM(ContractedCost - EffectiveCost)
+     / SUM(ContractedCost) AS effective_savings_rate
+FROM focus
+WHERE ChargeCategory = 'Usage'
+  AND ServiceName = 'Virtual Machines';
+
 -- Unused commitment cost
 SELECT ROUND(SUM(EffectiveCost),2) AS unused_cost
 FROM focus
 WHERE CommitmentDiscountStatus = 'Unused';</pre>
-          <p>Utilization sums CommitmentDiscountQuantity over Usage rows only. Section 3.1.26 warns that adding the Purchase rows' quantities would double count.</p>
+          <p>Utilization sums CommitmentDiscountQuantity over Usage rows only. A Purchase row's quantity is what the day made available (section 3.1.26), the same capacity the Used and Unused rows split between them, so adding it would count that capacity twice. The effective savings rate also uses Usage rows only: the Purchase row's cost is already spread onto them as EffectiveCost.</p>
         </details>
       </div>
     </div>
@@ -288,7 +311,7 @@ WHERE CommitmentDiscountStatus = 'Unused';</pre>
 <section class="cl-station" id="rows" aria-labelledby="h-rows">
   <div class="bf-wrap">
     <header>
-      <span class="cl-step">Part 3 &middot; How it shows up in FOCUS</span>
+      <span class="cl-step">Station 3 &middot; How it shows up in FOCUS</span>
       <h2 id="h-rows">One day of your commitment, as FOCUS 1.5 rows</h2>
       <p>These are the rows a provider would put in the Cost and Usage dataset for one day, at the size and future you chose above. Change either one and the rows change.</p>
     </header>
@@ -311,7 +334,7 @@ WHERE CommitmentDiscountStatus = 'Unused';</pre>
           <li><b>Unused row:</b> the part of the commitment nobody used. FOCUS requires it to exist (section 3.1, dataset requirements). It is a Usage charge with status Unused (section 3.1.27), its ConsumedQuantity is null because nothing was consumed (section 3.1.31), and its EffectiveCost is the money wasted.</li>
           <li><b>On-demand row:</b> usage above the commitment, in a separate row because a discount covering only part of a charge must be split out (section 3.1).</li>
         </ul>
-        <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><span class="bf-callout__title">Where the spec leaves a choice</span><p>FOCUS 1.5 says ResourceId must be the covered resource on a Used row (section 3.1.55) but does not say what goes there on an Unused row. This lab uses the commitment's own ID, as it does on the Purchase row. Providers differ, so check yours before grouping unused cost by resource.</p></div></div>
+        <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><span class="bf-callout__title">Where the spec leaves a choice</span><p>FOCUS 1.5 says ResourceId must be the covered resource on a Used row (section 3.1.55) but does not say what goes there on an Unused row. This lab uses the commitment's own ID, as it does on the Purchase row. It also does not say what ContractedCost an Unused row carries. This lab uses 0, since nothing was consumed, so ContractedCost minus EffectiveCost counts the waste against savings. Providers differ, so check yours before grouping unused cost by resource or computing savings.</p></div></div>
       </div>
     </div>
 
@@ -320,17 +343,15 @@ WHERE CommitmentDiscountStatus = 'Unused';</pre>
       <ul>
         <li>Spotting a lapsed commitment from PricingCategory and BilledCost, not from a dashboard total.</li>
         <li>Sizing a commitment for a range of futures, not the one you hope for.</li>
-        <li>Reading coverage, utilization, and unused cost straight from FOCUS columns, so the same measures work for every provider that publishes FOCUS.</li>
+        <li>Reading coverage, utilization, unused cost, and the effective savings rate straight from FOCUS columns, so the same measures work for every provider that publishes FOCUS.</li>
       </ul>
-      <div class="bf-actions">
-        <a class="bf-btn" href="../anomaly-lab/focus-anomaly-lab.html">Find the lapse yourself in the anomaly lab</a>
-        <a class="bf-btn bf-btn--ghost" href="../export-lab/focus-export-lab.html">Get and load FOCUS data in the export lab</a>
-      </div>
     </div>
   </div>
 </section>
 
 </div>
+
+<nav class="lab-next" aria-label="Next lab"><div class="bf-wrap"><p class="lab-next__eyebrow">Lab 6 of 9 &middot; Next up</p><a class="lab-next__link" href="../forecast-lab/focus-forecast-lab.html"><b>Forecasting lab</b><span>Forecast the rest of the month and explain the variance to budget.</span></a><p class="lab-next__all"><a href="../#anomaly">All labs</a> &middot; <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a></p></div></nav>
 
 </main>
 
@@ -357,6 +378,8 @@ WHERE CommitmentDiscountStatus = 'Unused';</pre>
    1. June 2025, from the anomaly lab's Contoso dataset.
       vm-prod-fleet: 500 Core-Hours a day, ListUnitPrice 0.86.
       Covered by cud-vm-1y through June 17 at $200 a day amortized.
+      These figures ($200, $430, $0.86, June 17) are typed in by hand:
+      keep them in step with the shared DATA block in the anomaly lab.
    ============================================================ */
 const QTY=500, OD=0.86, OLD_FEE=200, LAPSE_DAY=18;
 const RATE=0.40;               // renewal offer, a lab assumption: same rate as the lapsed reservation
@@ -376,9 +399,9 @@ const SVGNS="http://www.w3.org/2000/svg";
    ============================================================ */
 const SCENARIOS=[
   {id:"flat",    label:"Usage stays flat",          mult:d=>1},
-  {id:"drop",    label:"Usage drops 30% in month 4", mult:d=>d<90?1:0.7},
+  {id:"drop",    label:"Usage drops 30% in month 4", mult:d=>d<92?1:0.7},     // from day 92, October 1
   {id:"grow",    label:"Usage grows 20% over the year", mult:d=>1+0.2*d/(DAYS-1)},
-  {id:"migrate", label:"Half migrates in month 7",   mult:d=>d<181?1:0.5}
+  {id:"migrate", label:"Half migrates in month 7",   mult:d=>d<184?1:0.5}      // from day 184, January 1
 ];
 function wobble(d){
   const weekend=(d%7===4||d%7===5)?0.9:1;      // July 1, 2025 is a Tuesday, so d%7 4 and 5 are Saturday and Sunday
@@ -400,7 +423,8 @@ function evaluate(u,C){
   for(const x of u){ const c=Math.min(x,C); use+=x; cov+=c; un+=C-c; od+=x-c; }
   const commitCost=RATE*C*u.length, odCost=OD*od, total=commitCost+odCost, baseline=OD*use;
   return {use,cov,un,od,commitCost,odCost,total,baseline,
-    savings:baseline-total, savingsPct:baseline?(baseline-total)/baseline:0,
+    // effective savings rate: savings as a share of the same usage at contracted (here, on-demand) rates
+    savings:baseline-total, esr:baseline?(baseline-total)/baseline:0,
     coverage:use?cov/use:0, utilization:C?cov/(C*u.length):0, unusedCost:RATE*un};
 }
 const SIZES=[]; for(let c=0;c<=800;c+=10) SIZES.push(c);
@@ -418,10 +442,27 @@ function bestWorstCase(){
   return best;
 }
 const SAFE=bestWorstCase();
+// Share of days usage reaches c. A committed core-hour at level c pays off when this beats BREAKEVEN.
+const reach=(u,c)=>u.filter(x=>x>=c).length/u.length;
+// Charts draw at the container's width so 13px labels stay 13px on a phone.
+const chartW=id=>Math.max(300,Math.min(600,Math.round($(id).clientWidth||600)));
 
 /* ============================================================
-   4. Part 1: June
+   4. Station 1: June
    ============================================================ */
+function renderJune(){
+  const W=chartW("june-chart"),H=200,L=44,B=24,T=8,R=6, max=500;
+  const x=d=>L+(d-1)*(W-L-R)/30, bw=(W-L-R)/30-2, y=v=>T+(H-T-B)*(1-v/max);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily Virtual Machines cost in June 2025: $200 a day through June 17, then $430 a day from June 18 to 30.">`;
+  [0,100,200,300,400,500].forEach(v=>{s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">$${v}</text>`;});
+  for(let d=1; d<=30; d++){
+    const v=d<LAPSE_DAY?OLD_FEE:QTY*OD;
+    s+=`<rect class="${d<LAPSE_DAY?"f-cov":"f-lapse"}" x="${x(d)+1}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="1.5"><title>June ${d}: ${usd(v,2)}</title></rect>`;
+    if(d===1||d===LAPSE_DAY||d===30||(d%7===0&&d<(W<480?15:28))) s+=`<text x="${x(d)+1+bw/2}" y="${H-6}" text-anchor="middle">Jun ${d}</text>`;
+  }
+  s+=`<line class="axis" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
+  $("june-chart").innerHTML=s;
+}
 (function june(){
   const covered=LAPSE_DAY-1, lapsed=30-covered, extra=(QTY*OD-OLD_FEE)*lapsed;
   $("june-kpis").innerHTML=
@@ -430,17 +471,7 @@ const SAFE=bestWorstCase();
     `<li><span>Extra in June</span><b class="bad">${usd(extra)}</b><small>${lapsed} days at ${usd(QTY*OD-OLD_FEE)} more</small></li>`;
   $("june-cost").textContent=`At ${usd(QTY*OD-OLD_FEE)} a day, leaving the fleet on demand for a year costs ${usd((QTY*OD-OLD_FEE)*DAYS)} more than the old reservation, if usage holds at 500 core-hours.`;
 
-  const W=600,H=200,L=44,B=24,T=8,R=6, max=500;
-  const x=d=>L+(d-1)*(W-L-R)/30, bw=(W-L-R)/30-2, y=v=>T+(H-T-B)*(1-v/max);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily Virtual Machines cost in June 2025: $200 a day through June 17, then $430 a day from June 18 to 30.">`;
-  [0,100,200,300,400,500].forEach(v=>{s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">$${v}</text>`;});
-  for(let d=1; d<=30; d++){
-    const v=d<LAPSE_DAY?OLD_FEE:QTY*OD;
-    s+=`<rect class="${d<LAPSE_DAY?"f-cov":"f-lapse"}" x="${x(d)+1}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="1.5"><title>June ${d}: ${usd(v,2)}</title></rect>`;
-    if(d===1||d===LAPSE_DAY||d===30||(d%7===0&&d<28)) s+=`<text x="${x(d)+1+bw/2}" y="${H-6}" text-anchor="middle">Jun ${d}</text>`;
-  }
-  s+=`<line class="axis" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
-  $("june-chart").innerHTML=s;
+  renderJune();
 
   const cols=["Day","PricingCategory","CommitmentDiscountId","ConsumedQuantity","BilledCost","EffectiveCost"];
   const rows=[["June 17","Committed","cud-vm-1y",500,0,200],["June 18","Standard",null,500,430,430]];
@@ -457,7 +488,7 @@ function cell(v){
 }
 function table(cols,rows){
   return `<table class="bf-table bf-table--compact"><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>`+
-    rows.map(r=>`<tr>${r.map(cell).join("")}</tr>`).join("")+`</tbody></table>`;
+    rows.map(r=>`<tr>${r.map((v,i)=>cell(v).replace("<td",`<td data-col="${cols[i]}"`)).join("")}</tr>`).join("")+`</tbody></table>`;
 }
 
 const state={scen:"flat",size:500,day:"typical"};
@@ -484,10 +515,10 @@ $("set-safe").addEventListener("click",()=>setSize(SAFE));
 function setSize(c){state.size=c; slider.value=c; render(); slider.focus();}
 
 /* ============================================================
-   6. Part 2: decision
+   6. Station 2: decision
    ============================================================ */
 function renderYear(u,C){
-  const W=600,H=246,L=40,B=24,T=26,R=6, weeks=Math.ceil(DAYS/7), max=800;
+  const W=chartW("year-chart"),H=246,L=40,B=24,T=26,R=6, weeks=Math.ceil(DAYS/7), max=800;
   const bw=(W-L-R)/weeks, y=v=>T+(H-T-B)*(1-v/max);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly average daily usage for the next 12 months, split into used commitment, on demand, and unused commitment, at a commitment of ${C} core-hours per day.">`;
   [0,200,400,600,800].forEach(v=>{s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;});
@@ -501,9 +532,9 @@ function renderYear(u,C){
       (od>0?`<rect class="f-od" x="${x}" y="${y(cov+od)}" width="${ww}" height="${y(cov)-y(cov+od)}"/>`:"")+
       (un>0?`<rect class="f-unused" x="${x}" y="${y(cov+un)}" width="${ww}" height="${y(cov)-y(cov+un)}"/>`:"")+`</g>`;
   }
-  ["Jul","Oct","Jan","Apr","Jun"].forEach((m,i)=>{
+  ["Jul 2025","Oct","Jan 2026","Apr","Jun"].forEach((m,i)=>{
     const d=[0,92,184,274,364][i];
-    s+=`<text x="${L+(d/7)*bw}" y="${H-6}" text-anchor="${i===4?"end":"start"}">${m} ${i<2?"2025":"2026"}</text>`;
+    s+=`<text x="${i===4?W-R:L+(d/7)*bw}" y="${H-6}" text-anchor="${i===4?"end":"start"}">${m}</text>`;
   });
   s+=`<line class="axis" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/>`;
   s+=`<text x="${L-34}" y="13">Core-hours per day</text></svg>`;
@@ -512,7 +543,7 @@ function renderYear(u,C){
 
 function renderCurve(u,C,best){
   const pts=SIZES.map(c=>[c,evaluate(u,c).savings]);
-  const W=600,H=226,L=56,B=40,T=10,R=8;
+  const W=chartW("curve-chart"),H=226,L=56,B=40,T=10,R=8;
   const lo=Math.min(0,...pts.map(p=>p[1])), hi=Math.max(...pts.map(p=>p[1]));
   const step=hi-lo>60000?20000:10000;
   const ymin=Math.floor(lo/step)*step, ymax=Math.ceil(hi/step)*step;
@@ -534,7 +565,8 @@ function render(){
   $("size-out").textContent=`${C} core-hours`;
   slider.setAttribute("aria-valuetext",`${C} core-hours per day`);
   $("kpis").innerHTML=
-    `<li><span>Net savings</span><b class="${r.savings>=0?"good":"bad"}">${usd(r.savings)}</b><small>${pct(r.savingsPct)} versus all on demand</small></li>`+
+    `<li><span>Net savings</span><b class="${r.savings>=0?"good":"bad"}">${usd(r.savings)}</b><small>versus all on demand</small></li>`+
+    `<li><span>Effective savings rate</span><b class="${r.esr>=0?"good":"bad"}">${pct(r.esr)}</b><small>net savings over the on-demand cost</small></li>`+
     `<li><span>Coverage</span><b>${pct(r.coverage)}</b><small>of usage paid by the commitment</small></li>`+
     `<li><span>Utilization</span><b>${pct(r.utilization)}</b><small>of the commitment used</small></li>`+
     `<li><span>Unused commitment</span><b class="${r.unusedCost>0?"bad":""}">${usd(r.unusedCost)}</b><small>paid for, not used</small></li>`+
@@ -552,18 +584,20 @@ function render(){
     `</tbody></table>`;
   $("robust-note").innerHTML=`Worst case at ${C}: <b>${usd(Math.min(...SCENARIOS.map(s=>evaluate(USAGE[s.id],C).savings)))}</b>. The size with the best worst case is <b>${SAFE}</b> core-hours.`;
 
+  const lvl=u.slice().sort((p,q)=>q-p)[Math.ceil(BREAKEVEN*u.length)-1];   // level reached on BREAKEVEN of days
+  const avg=r.use/u.length, label=SCENARIOS.find(s=>s.id===state.scen).label;
+  $("breakeven").innerHTML=`Divide the commitment rate by the on-demand rate: $0.40 / $0.86 = <b>${pct(BREAKEVEN)}</b>. Each committed core-hour costs $0.40 every day but saves $0.86 only on days usage reaches it, so it pays for itself if usage reaches it on more than ${pct(BREAKEVEN)} of days. The best size is therefore the highest level usage reaches on at least ${pct(BREAKEVEN)} of days: just above the median day, not the average. In <b>${esc(label)}</b>, usage reaches <b>${lvl.toFixed(0)}</b> core-hours on ${pct(BREAKEVEN)} of days, so the best size on the slider is <b>${best}</b>, ${best>=avg?"above":"below"} the ${avg.toFixed(0)} core-hour average.`;
+
   renderYear(u,C); renderCurve(u,C,best); renderRows();
 }
 
-$("breakeven").innerHTML=`Divide the commitment rate by the on-demand rate: $0.40 / $0.86 = <b>${pct(BREAKEVEN)}</b>. A committed core-hour pays for itself if it is used on more than ${pct(BREAKEVEN)} of days. That is why the best size sits below average usage: the top slice of the commitment only gets used on busy days.`;
-
 /* ============================================================
-   7. Part 3: one day as FOCUS rows
+   7. Station 3: one day as FOCUS rows
    ============================================================ */
 function pickDay(u){
   if(state.day==="low"){let m=0;u.forEach((v,i)=>{if(v<u[m])m=i;});return m;}
   if(state.day==="high"){let m=0;u.forEach((v,i)=>{if(v>u[m])m=i;});return m;}
-  // typical: the weekday whose usage is closest to the median weekday, latest in the year
+  // typical: the median weekday by usage
   const wk=u.map((v,i)=>[v,i]).filter(([,i])=>i%7!==4&&i%7!==5).sort((a,b)=>a[0]-b[0]);
   return wk[Math.floor(wk.length/2)][1];
 }
@@ -573,13 +607,15 @@ function dayRows(x,C){
   const r2=n=>Math.round(n*100)/100;
   const cov=Math.min(x,C), un=C-cov, od=x-cov;
   const rows=[];
-  // [ChargeCategory, ChargeFrequency, PricingCategory, ResourceId, CommitmentDiscountId, CommitmentDiscountStatus, CommitmentDiscountQuantity, ConsumedQuantity, BilledCost, EffectiveCost]
+  // [ChargeCategory, ChargeFrequency, PricingCategory, ResourceId, CommitmentDiscountId, CommitmentDiscountStatus, CommitmentDiscountQuantity, ConsumedQuantity, ListCost, ContractedCost, BilledCost, EffectiveCost]
+  // No negotiated discount here, so ContractedCost equals ListCost. The Unused row consumed nothing at
+  // contracted rates, so this lab gives it a ContractedCost of 0 and its savings come out negative: the waste.
   if(C>0){
-    rows.push(["Purchase","Recurring","Standard",CUD,CUD,null,C,null,r2(RATE*C),0]);
-    if(cov>0) rows.push(["Usage","Usage-Based","Committed","vm-prod-fleet",CUD,"Used",r2(cov),r2(cov),0,r2(RATE*cov)]);
-    if(un>0) rows.push(["Usage","Usage-Based","Committed",CUD,CUD,"Unused",r2(un),null,0,r2(RATE*un)]);
+    rows.push(["Purchase","Recurring","Standard",CUD,CUD,null,C,null,r2(RATE*C),r2(RATE*C),r2(RATE*C),0]);
+    if(cov>0) rows.push(["Usage","Usage-Based","Committed","vm-prod-fleet",CUD,"Used",r2(cov),r2(cov),r2(OD*cov),r2(OD*cov),0,r2(RATE*cov)]);
+    if(un>0) rows.push(["Usage","Usage-Based","Committed",CUD,CUD,"Unused",r2(un),null,0,0,0,r2(RATE*un)]);
   }
-  if(od>0) rows.push(["Usage","Usage-Based","Standard","vm-prod-fleet",null,null,null,r2(od),r2(OD*od),r2(OD*od)]);
+  if(od>0) rows.push(["Usage","Usage-Based","Standard","vm-prod-fleet",null,null,null,r2(od),r2(OD*od),r2(OD*od),r2(OD*od),r2(OD*od)]);
   return rows;
 }
 
@@ -587,13 +623,17 @@ function renderRows(){
   document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===state.day)));
   const u=USAGE[state.scen], C=state.size, d=pickDay(u), x=u[d];
   const rows=dayRows(x,C);
-  const cols=["ChargeCategory","ChargeFrequency","PricingCategory","ResourceId","CommitmentDiscountId","CommitmentDiscountStatus","CommitmentDiscountQuantity","ConsumedQuantity","BilledCost","EffectiveCost"];
+  const cols=["ChargeCategory","ChargeFrequency","PricingCategory","ResourceId","CommitmentDiscountId","CommitmentDiscountStatus","CommitmentDiscountQuantity","ConsumedQuantity","ListCost","ContractedCost","BilledCost","EffectiveCost"];
   $("day-rows").innerHTML=`<p class="bf-small" style="margin:10px 14px;color:var(--bf-fg-2)">${dateOf(d)}: the fleet used <b>${x.toFixed(2)}</b> core-hours against a commitment of <b>${C}</b>.</p>`+table(cols,rows);
-  const billed=rows.reduce((a,r)=>a+r[8],0), eff=rows.reduce((a,r)=>a+r[9],0);
-  $("day-check").innerHTML=`Check: BilledCost sums to <b>${usd(billed,2)}</b> and EffectiveCost to <b>${usd(eff,2)}</b>. They match, as FOCUS requires when the covering purchase and the charges it covers are in the same dataset (section 3.1.37).`;
+  const billed=rows.reduce((a,r)=>a+r[10],0), eff=rows.reduce((a,r)=>a+r[11],0);
+  const use=rows.filter(r=>r[0]==="Usage"), con=use.reduce((a,r)=>a+r[9],0), ueff=use.reduce((a,r)=>a+r[11],0);
+  $("day-check").innerHTML=`Check: BilledCost sums to <b>${usd(billed,2)}</b> and EffectiveCost to <b>${usd(eff,2)}</b>. They match, as FOCUS requires when the covering purchase and the charges it covers are in the same dataset (section 3.1.37). `+
+    `Savings: on the Usage rows, ContractedCost ${usd(con,2)} minus EffectiveCost ${usd(ueff,2)} is <b>${usd(con-ueff,2)}</b>, an effective savings rate of <b>${con?pct((con-ueff)/con):"0.0%"}</b> for the day.`;
 }
 
 render();
+let resizeT, lastW=innerWidth;
+addEventListener("resize",()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(innerWidth===lastW)return;lastW=innerWidth;renderJune();render();},150);});
 document.documentElement.setAttribute("data-lab","ready");
 </script>
 </body>

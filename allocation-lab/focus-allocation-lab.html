@@ -107,10 +107,13 @@ html:not(.bf-js) .al-live{display:none}
 .al-recon.ok{background:var(--bf-ok-bg);color:var(--bf-ok-fg)}
 .al-recon.bad{background:var(--bf-bad-bg);color:var(--bf-bad-fg)}
 .al-recon .bf-btn{margin-left:auto}
-.al-next{margin:28px 0 0;padding:22px 24px;border-radius:var(--bf-r);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line)}
-.al-next h3{margin:0 0 8px;font-size:1.125rem}
-.al-next p{margin:0 0 14px}
-.al-next .bf-actions{display:flex;flex-wrap:wrap;gap:10px}
+.lab-next{padding:40px 0 56px;border-top:1px solid var(--bf-line)}
+.lab-next__eyebrow{margin:0 0 10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-accent-fg)}
+.lab-next__link{display:flex;flex-direction:column;gap:4px;max-width:560px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-fg);text-decoration:none}
+.lab-next__link:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2);text-decoration:none}
+.lab-next__link b{font-size:1.0625rem}
+.lab-next__link span{color:var(--bf-fg-2);font-size:.9375rem}
+.lab-next__all{margin:12px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
 
 @media (max-width:560px){.al-slider{grid-template-columns:90px minmax(0,1fr) 48px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
@@ -143,7 +146,7 @@ html:not(.bf-js) .al-live{display:none}
     <nav class="bf-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://beau-finopsorg.github.io/">FOCUS community</a></li><li><a href="../">Tools</a></li><li aria-current="page">Allocation lab</li></ol></nav>
     <h1 class="bf-doc__title">FOCUS Allocation Lab</h1>
     <p class="bf-lede">Who pays for this? Split one month of cloud spend across the teams that caused it, decide what to do with the costs nobody owns, and produce a showback table that accounts for every dollar.</p>
-    <p class="al-source">No SQL needed: every step is clicks and sliders. It uses the same Contoso Cloud month as the <a href="../export-lab/focus-export-lab.html">export lab</a> (start there if FOCUS data is new to you) and the <a href="../anomaly-lab/focus-anomaly-lab.html">anomaly lab</a>. It practices week 3 of <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a>: share an answer with a stakeholder.</p>
+    <p class="al-source">No SQL needed: every station is clicks and sliders. It uses the same Contoso Cloud month as the <a href="../export-lab/focus-export-lab.html">export lab</a> (start there if FOCUS data is new to you) and the <a href="../anomaly-lab/focus-anomaly-lab.html">anomaly lab</a>. It practices week 3 of <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a>: share an answer with a stakeholder.</p>
   </header>
 </div>
 
@@ -155,7 +158,7 @@ html:not(.bf-js) .al-live{display:none}
 <section class="al-step" id="tags" aria-labelledby="h-tags">
   <div class="bf-wrap">
     <header>
-      <span class="al-kicker">Step 1 of 4</span>
+      <span class="al-kicker">Station 1 &middot; Tags</span>
       <h2 id="h-tags">Read the team tag</h2>
       <p>Contoso's engineers tag resources with the team that owns them. In FOCUS, the <code>Tags</code> column holds every tag on a row as one JSON object (section 3.1.69). Grouping by the <code>team</code> key gives each team's direct spend.</p>
     </header>
@@ -179,7 +182,7 @@ html:not(.bf-js) .al-live{display:none}
 <section class="al-step" id="basis" aria-labelledby="h-basis">
   <div class="bf-wrap">
     <header>
-      <span class="al-kicker">Step 2 of 4</span>
+      <span class="al-kicker">Station 2 &middot; Cost basis</span>
       <h2 id="h-basis">Choose what a team's cost means</h2>
       <p>FOCUS gives you more than one cost column. Two choices change every team's number: which cost column you sum, and whether you include Purchase rows or only Usage. Try each combination and watch the platform team.</p>
     </header>
@@ -214,7 +217,7 @@ html:not(.bf-js) .al-live{display:none}
 <section class="al-step" id="shared" aria-labelledby="h-shared">
   <div class="bf-wrap">
     <header>
-      <span class="al-kicker">Step 3 of 4</span>
+      <span class="al-kicker">Station 3 &middot; Shared costs</span>
       <h2 id="h-shared">Split the cost nobody owns</h2>
       <p>Some charges carry no team tag. Pick a rule for them. There is no right answer in the data: this is a business decision, and the point is to make it on purpose and write it down.</p>
     </header>
@@ -243,7 +246,7 @@ html:not(.bf-js) .al-live{display:none}
 <section class="al-step" id="showback" aria-labelledby="h-showback">
   <div class="bf-wrap">
     <header>
-      <span class="al-kicker">Step 4 of 4</span>
+      <span class="al-kicker">Station 4 &middot; Showback</span>
       <h2 id="h-showback">Send the showback</h2>
       <p>The table a team lead would receive. The last check is the one that earns trust: every dollar on the invoice lands somewhere, and the lines add back to the month's total.</p>
     </header>
@@ -259,19 +262,12 @@ html:not(.bf-js) .al-live{display:none}
       </div>
       <div class="al-note" id="n4" aria-live="polite"></div>
     </div>
-
-    <div class="al-next">
-      <h3>Where to next</h3>
-      <p>Showback tells teams what they caused. The next questions are why it moved, and whether you are paying the right rate for it.</p>
-      <div class="bf-actions">
-        <a class="bf-btn" href="../anomaly-lab/focus-anomaly-lab.html">Explain the spikes in the anomaly lab</a>
-        <a class="bf-btn bf-btn--ghost" href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">Back to the 30-day plan</a>
-      </div>
-    </div>
   </div>
 </section>
 
 </div>
+
+<nav class="lab-next" aria-label="Next lab"><div class="bf-wrap"><p class="lab-next__eyebrow">Lab 4 of 9 &middot; Next up</p><a class="lab-next__link" href="../unit-economics-lab/focus-unit-economics-lab.html"><b>Unit economics lab</b><span>Turn cost into cost per token, per request, and per customer.</span></a><p class="lab-next__all"><a href="../#anomaly">All labs</a> &middot; <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a></p></div></nav>
 
 </main>
 
@@ -512,7 +508,7 @@ const SCHEMA_DOC=[
   ["CommitmentDiscountUnit","C","Unit for that quantity (Core-Hours)","3.1.29"],
   ["ListCost","M","Undiscounted cost: ListUnitPrice x PricingQuantity","3.1.42"],
   ["ContractedCost","M","Cost at negotiated rates, before any commitment discount","3.1.34"],
-  ["EffectiveCost","M","Amortized, discount-adjusted cost: what the day truly cost you","3.1.37"],
+  ["EffectiveCost","M","Discount-adjusted cost, with commitment purchases spread onto the usage they cover. Equals BilledCost on a purchase that covers nothing else, such as the support plan","3.1.37"],
   ["BilledCost","M","Cost as invoiced (cash basis). 0 for usage fully covered by a commitment purchase","3.1.8"]
 ];
 
@@ -552,7 +548,7 @@ function view(){
 }
 
 /* ============================================================
-   3. Step 1: tags
+   3. Station 1: tags
    ============================================================ */
 function step1(){
   const vm=ROWS.find(r=>r.ResourceId==="vm-prod-fleet");
@@ -585,7 +581,7 @@ ORDER BY effective_cost DESC;`;
 }
 
 /* ============================================================
-   4. Step 2: basis
+   4. Station 2: basis
    ============================================================ */
 function step2(){
   const v=view(), base=sumBy(ROWS,"EffectiveCost");
@@ -601,10 +597,10 @@ function step2(){
   const plat=v.by.platform?v.by.platform.cost-base.platform.cost:0;
   let msg;
   if(isBase) msg=`<p>This is the baseline: EffectiveCost (section ${DOC.EffectiveCost.s}) over every charge. Switch to <b>BilledCost</b> with <b>Usage only</b> to see the trap.</p>`;
-  else if(state.basis==="BilledCost"&&state.scope==="usage") msg=`<div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><span class="bf-callout__title">The trap</span><p>Platform looks ${money(-plat)} cheaper. While the VM reservation covered it, each Usage row had BilledCost 0 (section ${DOC.BilledCost.s}); the cash sat on a Purchase row this view leaves out. Teams on reservations look free, and the reservation's owner looks expensive.</p></div></div>`;
+  else if(state.basis==="BilledCost"&&state.scope==="usage") msg=`<div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><span class="bf-callout__title">The trap</span><p>Platform looks ${money(-plat)} cheaper. While the VM reservation covered it, each Usage row had BilledCost 0 (section ${DOC.BilledCost.s}); the cash sat on a Purchase row this view leaves out. Teams on reservations look free, and the reservation's owner looks expensive.</p><p style="margin-top:8px">The total falls by ${money(v.monthTotal-Object.values(v.by).reduce((a,b)=>a+b.cost,0))}, not just ${money(-plat)}: the ${money(base[UNTAGGED].cost-v.by[UNTAGGED].cost)} support plan is a Purchase row too, so it vanishes from this view as well.</p></div></div>`;
   else if(state.basis==="BilledCost") msg=`<p>Same team totals. Here the daily reservation fee is tagged to platform, so the cash (BilledCost on the Purchase row) and the amortized cost (EffectiveCost on the Usage rows) land on the same team. When a central team buys commitments, they would not, and BilledCost would bill the central team for everyone's discount.</p>`;
   else msg=`<p>EffectiveCost already folds the reservation fee into the Usage it covered (section ${DOC.EffectiveCost.s}), so Usage only drops just the Purchase rows that are not usage at all: here, the support plan. That is ${money(v.excluded)} you would now need to report separately.</p>`;
-  $("n2").innerHTML=msg+`<div class="bf-callout"><div class="bf-callout__body"><span class="bf-callout__title">Common practice</span><p>Showback and chargeback usually use EffectiveCost over all charges: it is what consumption truly cost, including discounts. BilledCost answers a different question: what did the invoice say?</p></div></div><p style="font-size:.875rem">Steps 3 and 4 use the view you leave selected here.</p>`;
+  $("n2").innerHTML=msg+`<div class="bf-callout"><div class="bf-callout__body"><span class="bf-callout__title">Common practice</span><p>Showback and chargeback usually use EffectiveCost over all charges: it is what consumption truly cost, including discounts. BilledCost answers a different question: what did the invoice say?</p></div></div><p style="font-size:.875rem">Stations 3 and 4 use the view you leave selected here.</p>`;
 
   if(!state.answered.q2){
     // Computed answer: the team whose Usage-only BilledCost differs most from baseline.
@@ -622,7 +618,7 @@ ORDER BY cost DESC;`;
 }
 
 /* ============================================================
-   5. Step 3: shared costs
+   5. Station 3: shared costs
    ============================================================ */
 function shares(by){
   const pool=by[UNTAGGED].cost, direct=TEAMS.map(t=>by[t].cost), dsum=direct.reduce((a,b)=>a+b,0);
@@ -647,12 +643,19 @@ function renderSliders(){
   }
   const s=TEAMS.reduce((a,t)=>a+state.fixed[t],0), f=$("fsum");
   f.className="al-sum "+(s===100?"ok":"bad");
-  f.innerHTML=s===100?`Total 100%. Ready.`:`Total ${s}%. Percentages must add to 100% before they apply. <button type="button" class="bf-btn bf-btn--sm bf-btn--ghost" id="fixbal">Adjust the last team to fit</button>`;
+  const last=TEAMS[TEAMS.length-1], others=s-state.fixed[last], over=others>100;
+  f.innerHTML=s===100?`Total 100%. Ready.`:`Total ${s}%. Percentages must add to 100% before they apply. <button type="button" class="bf-btn bf-btn--sm bf-btn--ghost" id="fixbal">${over?`The others already pass 100%: scale them to fit`:`Adjust ${esc(last)} to fit`}</button>`;
   const fb=$("fixbal");
   if(fb) fb.addEventListener("click",()=>{
-    const last=TEAMS[TEAMS.length-1], others=s-state.fixed[last];
-    state.fixed[last]=Math.max(0,Math.min(100,100-others));
-    $("sl-"+last).value=state.fixed[last]; $("o-"+last).textContent=state.fixed[last]+"%";
+    if(!over) state.fixed[last]=100-others;
+    else{
+      // Scale the other teams down to 100% (largest remainder keeps whole percentages) and set the last to 0.
+      const rest=TEAMS.slice(0,-1), raw=rest.map(t=>state.fixed[t]*100/others), fl=raw.map(Math.floor);
+      let left=100-fl.reduce((a,b)=>a+b,0);
+      raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){fl[i]++;left--;}});
+      rest.forEach((t,i)=>state.fixed[t]=fl[i]); state.fixed[last]=0;
+    }
+    TEAMS.forEach(t=>{$("sl-"+t).value=state.fixed[t]; $("o-"+t).textContent=state.fixed[t]+"%";});
     step3(); step4();
   });
 }
@@ -668,7 +671,7 @@ function step3(){
     fixed:"Best when there is a better driver than spend, such as headcount or how much of the support plan each team actually uses. Agree it before the month starts, not after."
   }[state.method];
   $("n3").innerHTML=(sh.pool<0.005
-    ? `<div class="bf-callout bf-callout--note"><div class="bf-callout__body"><span class="bf-callout__title">Nothing to split in this view</span><p>In step 2 you chose Usage only, which leaves out the untagged support plan. It will appear in step 4 as excluded, so it is still accounted for.</p></div></div>`
+    ? `<div class="bf-callout bf-callout--note"><div class="bf-callout__body"><span class="bf-callout__title">Nothing to split in this view</span><p>In station 2 you chose Usage only, which leaves out the untagged support plan. It will appear in station 4 as excluded, so it is still accounted for.</p></div></div>`
     : `<h3>Your rule</h3><p>${note}</p>`)+
     `<p style="font-size:.875rem">Whatever you pick, write the rule next to the showback. A number people cannot trace back to a rule is a number they will argue with.</p>`;
   const sel=state.method==="none"?"0":state.method==="even"?`1.0 / (SELECT COUNT(*) FROM teams)`:state.method==="prop"?`t.direct / (SELECT SUM(direct) FROM teams)`:`p.pct / 100.0`;
@@ -688,26 +691,32 @@ FROM teams t${state.method==="fixed"?"\nJOIN pcts p ON p.team = t.team":""};`;
 }
 
 /* ============================================================
-   6. Step 4: showback and reconciliation
+   6. Station 4: showback and reconciliation
    ============================================================ */
 let lastShowback=[];
 function step4(){
   const v=view(), sh=shares(v.by);
   const unalloc=sh.valid?sh.pool-sh.alloc.reduce((a,b)=>a+b,0):sh.pool;
-  // Every line, rounded so the cents add up exactly to the month total.
   const lines=TEAMS.map((t,i)=>({name:t,direct:v.by[t].cost,shared:sh.alloc[i]}));
   const extra=[];
   if(Math.abs(unalloc)>=0.005) extra.push({name:"Shared, not allocated",direct:0,shared:unalloc});
-  if(Math.abs(v.excluded)>=0.005) extra.push({name:"Excluded by your step 2 choice",direct:0,shared:0,excl:v.excluded});
+  if(Math.abs(v.excluded)>=0.005) extra.push({name:"Excluded by your station 2 choice",direct:0,shared:0,excl:v.excluded});
   const all=lines.concat(extra);
-  // Round each figure to the cent as a reader would. Any leftover cent goes on a visible rounding line.
-  all.forEach(l=>{l.directR=cents(l.direct)/100;l.sharedR=cents(l.shared)/100;l.total=l.excl!==undefined?cents(l.excl)/100:Math.round((l.directR+l.sharedR)*100)/100;});
-  const diff=(cents(v.monthTotal)-all.reduce((a,l)=>a+cents(l.total),0))/100;
-  if(diff!==0) all.push({name:"Rounding to the cent",direct:0,shared:0,excl:diff,total:diff,rounding:true});
+  // Largest-remainder rounding: floor every figure to the cent, then hand the leftover cents to the
+  // figures with the largest fractions, so the lines add up exactly to the month total.
+  const parts=all.flatMap(l=>l.excl!==undefined?[l.excl]:[l.direct,l.shared]).map(x=>x*100);
+  const fl=parts.map(x=>Math.floor(x+1e-6));
+  let left=cents(v.monthTotal)-fl.reduce((a,b)=>a+b,0);
+  parts.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){fl[i]++;left--;}});
+  let k=0;
+  all.forEach(l=>{
+    if(l.excl!==undefined) l.total=fl[k++]/100;
+    else{ l.directR=fl[k++]/100; l.sharedR=fl[k++]/100; l.total=(Math.round(l.directR*100)+Math.round(l.sharedR*100))/100; }
+  });
   const sum=all.reduce((a,l)=>a+cents(l.total),0)/100;
   const ok=cents(sum)===cents(v.monthTotal);
   lastShowback=all;
-  $("t4").innerHTML=all.map(l=>`<tr class="${l.name.startsWith("Shared")||l.excl!==undefined?"sub":""}"><td>${l.excl!==undefined||l.name.startsWith("Shared")?esc(l.name):"<b>"+esc(l.name)+"</b>"}</td><td class="n">${l.excl!==undefined?"":money(l.directR)}</td><td class="n">${l.excl!==undefined?"":money(l.sharedR)}</td><td class="n">${money(l.total)}</td><td class="n">${l.rounding?"":(l.total/v.monthTotal*100).toFixed(1)+"%"}</td></tr>`).join("")+
+  $("t4").innerHTML=all.map(l=>`<tr class="${l.name.startsWith("Shared")||l.excl!==undefined?"sub":""}"><td>${l.excl!==undefined||l.name.startsWith("Shared")?esc(l.name):"<b>"+esc(l.name)+"</b>"}</td><td class="n">${l.excl!==undefined?"":money(l.directR)}</td><td class="n">${l.excl!==undefined?"":money(l.sharedR)}</td><td class="n">${money(l.total)}</td><td class="n">${(l.total/v.monthTotal*100).toFixed(1)}%</td></tr>`).join("")+
     `<tr class="total"><td>Sum of lines</td><td></td><td></td><td class="n">${money(sum)}</td><td class="n">100%</td></tr>`;
   $("recon").innerHTML=`<p class="al-recon ${ok?"ok":"bad"}"><span>${ok?"&#10003;":"&#10007;"} Lines add to ${money(sum)}. Month total of ${state.basis} on invoice ${esc(ROWS[0].InvoiceId)}: ${money(v.monthTotal)}.</span><button class="bf-btn bf-btn--sm" type="button" id="dl">Download CSV</button></p>`;
   $("dl").addEventListener("click",download);
