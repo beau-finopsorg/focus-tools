@@ -37,7 +37,7 @@ html:not(.bf-js) .pl-live{display:none}
 .pl-steps a:hover{background:var(--bf-code-bg);color:var(--bf-fg)}
 .pl-steps b{display:block;color:var(--bf-fg);font-weight:650}
 .pl-steps .n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--bf-code-bg);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-accent-fg);font-weight:700}
-@media (max-width:760px){.pl-steps .t{display:none}.pl-steps a{justify-content:center}}
+@media (max-width:760px){.pl-steps .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.pl-steps a{justify-content:center}}
 .pl-station{padding:44px 0;border-bottom:1px solid var(--bf-line);scroll-margin-top:calc(var(--bf-nav-h) + 76px)}
 .pl-station:last-of-type{border-bottom:0}
 .pl-station>.bf-wrap>header{max-width:var(--bf-text);margin:0 0 22px}
@@ -74,11 +74,24 @@ html:not(.bf-js) .pl-live{display:none}
 .pl-gates li>span:first-child{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:700;font-size:.8125rem}
 .pl-gates li.ok>span:first-child{background:var(--bf-ok-bg);color:var(--bf-ok-fg)}
 .pl-gates li.bad>span:first-child{background:var(--bf-bad-bg);color:var(--bf-bad-fg)}
+.pl-gates li.wait>span:first-child{background:var(--bf-neutral-bg);color:var(--bf-neutral-fg)}
+.pl-gatesum{margin:0 0 10px;font-size:.875rem;color:var(--bf-fg-2)}
+.pl-snap{margin:12px 0 0}
+.pl-snap tr.on td{font-weight:650}
+.pl-tot{white-space:normal !important}
+.pl-tot span{display:block;margin:2px 0 0}
+.pl-note{max-width:var(--bf-text);margin:14px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
 .pl-done{padding:18px 20px;border-radius:var(--bf-r-sm);background:var(--bf-ok-bg)}
 .pl-done h3{margin:0 0 6px}
 .pl-done p{margin:0 0 12px}
+.lab-next{padding:40px 0 56px;border-top:1px solid var(--bf-line)}
+.lab-next__eyebrow{margin:0 0 10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-accent-fg)}
+.lab-next__link{display:flex;flex-direction:column;gap:4px;max-width:560px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-fg);text-decoration:none}
+.lab-next__link:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2);text-decoration:none}
+.lab-next__link b{font-size:1.0625rem}
+.lab-next__link span{color:var(--bf-fg-2);font-size:.9375rem}
+.lab-next__all{margin:12px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
 </style>
-</head>
 </head>
 <body>
 <a class="bf-skip" href="#main">Skip to content</a>
@@ -131,7 +144,7 @@ html:not(.bf-js) .pl-live{display:none}
   <div class="bf-wrap">
     <header>
       <span class="pl-week">Station 1 &middot; Land</span>
-      <h2 id="h-land">Land every file exactly as it arrives</h2>
+      <h2 id="h-land" tabindex="-1">Land every file exactly as it arrives</h2>
       <p>It is early July. Each provider drops June's FOCUS export into your storage bucket, along with a manifest: the row count and BilledCost total the provider says the file holds. Land the files into the raw layer, one by one.</p>
     </header>
     <div class="pl-two">
@@ -169,7 +182,7 @@ html:not(.bf-js) .pl-live{display:none}
     <header>
       <span class="pl-week">Station 3 &middot; Conform</span>
       <h2 id="h-conform">Bring an older FOCUS version up to 1.5</h2>
-      <p>Contoso Cloud exports FOCUS 1.5. Fabrikam AI still exports FOCUS 1.2, which has ProviderName and PublisherName. FOCUS 1.3 replaced them with ServiceProviderName and HostProviderName. Map Fabrikam's columns so both providers land in one 1.5 table.</p>
+      <p>Contoso Cloud exports FOCUS 1.5. This Fabrikam AI file comes from an older feed, a legacy integration not yet upgraded, so it is FOCUS 1.2, with ProviderName and PublisherName. FOCUS 1.3 introduced ServiceProviderName and HostProviderName and deprecated those two columns; 1.4 removed them. Map Fabrikam's columns so both providers land in one 1.5 table.</p>
     </header>
     <div class="pl-two">
       <div>
@@ -177,10 +190,11 @@ html:not(.bf-js) .pl-live{display:none}
           <caption class="bf-sr">Column mapping from FOCUS 1.2 to 1.5</caption>
           <thead><tr><th scope="col">FOCUS 1.5 column</th><th scope="col">Comes from the 1.2 file</th></tr></thead>
           <tbody>
-            <tr><td><code>ServiceProviderName</code></td><td><code>ProviderName</code> <span class="pl-muted">(1.3 introduced it as the replacement)</span></td></tr>
+            <tr><td><code>ServiceProviderName</code></td><td><code>ProviderName</code> <span class="pl-muted">(1.3 introduced it as the replacement. Not one-to-one for marketplace purchases: there, 1.2's ProviderName names the marketplace, while ServiceProviderName names the seller.)</span></td></tr>
             <tr><td><code>HostProviderName</code></td><td id="hpn-cell"></td></tr>
           </tbody>
         </table></div>
+        <div class="bf-table-wrap" style="margin-top:14px"><table class="bf-table bf-table--compact" id="host-map"></table></div>
         <div class="bf-table-wrap" style="margin-top:14px"><table class="bf-table bf-table--compact" id="conf-preview"></table></div>
         <details class="pl-sql"><summary>The SQL</summary><pre class="bf-pre" id="sql-conform"></pre></details>
       </div>
@@ -200,6 +214,7 @@ html:not(.bf-js) .pl-live{display:none}
       <div>
         <div class="bf-table-wrap"><table class="bf-table bf-table--compact" id="restate-table"></table></div>
         <details class="pl-sql"><summary>The SQL</summary><pre class="bf-pre" id="sql-restate"></pre></details>
+        <p class="pl-note">Once the period closes, a later correction to June does not restate June. It usually arrives as a charge in a later, open billing period; the <a href="../reconciliation-lab/focus-reconciliation-lab.html">reconciliation lab</a> has one for May.</p>
       </div>
       <div class="pl-q" id="q-strat"></div>
     </div>
@@ -220,12 +235,12 @@ html:not(.bf-js) .pl-live{display:none}
       </div>
       <div>
         <h3 class="pl-h3">Release checks</h3>
-        <ul class="pl-gates" id="gates" aria-live="polite"></ul>
+        <p class="pl-gatesum" id="gate-sum"></p>
+        <ul class="pl-gates" id="gates"></ul>
         <div class="pl-done" id="done" hidden>
           <h3>The month ties out</h3>
-          <p>You kept raw files as delivered, held back what you could not trust, conformed an old version without inventing data, and let the final delivery replace the preliminary ones. That is most of what a FOCUS pipeline does. Next, define the KPIs that read this table once, in the <a href="../semantic-lab/focus-semantic-lab.html">semantic layer lab</a>.</p>
+          <p>Raw holds every file as delivered, the published table matches both final manifests row for row and dollar for dollar, and every value in it came from a provider. That is most of what a FOCUS pipeline does.</p>
           <div class="bf-actions">
-            <a class="bf-btn" href="../semantic-lab/focus-semantic-lab.html">Open the semantic layer lab</a>
             <button class="bf-btn bf-btn--ghost" type="button" id="reset">Start over</button>
           </div>
         </div>
@@ -235,7 +250,9 @@ html:not(.bf-js) .pl-live{display:none}
   </div>
 </section>
 
+<p class="bf-sr" id="announce" aria-live="polite"></p>
 </div>
+<nav class="lab-next" aria-label="Next lab"><div class="bf-wrap"><p class="lab-next__eyebrow">Lab 2 of 9 &middot; Next up</p><a class="lab-next__link" href="../anomaly-lab/focus-anomaly-lab.html"><b>Anomaly lab</b><span>Find the planted anomalies with live SQL, and rule out the noise.</span></a><p class="lab-next__all"><a href="../#anomaly">All labs</a> &middot; <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a></p></div></nav>
 </main>
 
 <footer class="bf-footer">
@@ -463,16 +480,22 @@ function buildFabrikam(){
 
 /* ============================================================
    2. Deliveries. Contoso arrives three times (preliminary, retry,
-      final); Fabrikam arrives once, in FOCUS 1.2 shape.
+      final); Fabrikam arrives once, in FOCUS 1.2 shape, from a
+      legacy feed.
    ============================================================ */
 const CONTOSO=buildData(), FAB15=buildFabrikam();
 const r2=x=>Math.round(x*100)/100;
 const ALLOWED_CC=["Adjustment","Credit","Purchase","Tax","Usage"];
+const isCdn=(r,day)=>r.ChargePeriodStart.startsWith("2025-06-"+day)&&r.ServiceName==="Content Delivery";
 
-// Preliminary: June 30 not yet billed, and one June 29 row still unpriced.
+// Preliminary: June 30 not yet billed, one June 28 amount still preliminary (revised in the final),
+// and one June 29 row left blank by a bug in Contoso's export job (BilledCost MUST NOT be null, 3.1.8).
 const PRELIM=CONTOSO.filter(r=>r.ChargePeriodStart<"2025-06-30").map(r=>({...r}));
-const unpriced=PRELIM.find(r=>r.ChargePeriodStart.startsWith("2025-06-29")&&r.ServiceName==="Content Delivery");
+const revised=PRELIM.find(r=>isCdn(r,"28"));
+revised.BilledCost=revised.EffectiveCost=r2(revised.BilledCost*0.9);
+const unpriced=PRELIM.find(r=>isCdn(r,"29"));
 unpriced.EffectiveCost=null; unpriced.BilledCost=null;
+const UNPRICED_FINAL=CONTOSO.find(r=>isCdn(r,"29")).BilledCost;
 
 // FOCUS 1.2: ProviderName and PublisherName instead of ServiceProviderName and HostProviderName.
 // Two June 14 rows carry ChargeCategory "usage", which is not an allowed value.
@@ -482,16 +505,19 @@ const FAB12=FAB15.map(r=>{
   if(o.ChargePeriodStart.startsWith("2025-06-14")) o.ChargeCategory="usage";
   return o;
 });
+// Host mapping confirmed with Fabrikam, keyed by ServiceName, taken from its current 1.5 export.
+const HOST_MAP={};
+FAB15.forEach(r=>{HOST_MAP[r.ServiceName]=r.HostProviderName;});
 
 const sumBilled=rows=>r2(rows.reduce((a,r)=>a+(r.BilledCost??0),0));
 const FILES=[
-  {id:"c1",name:"contoso/2025-06/delivery-01.parquet",prov:"Contoso Cloud",arrived:"Jul 1, 06:10",rows:PRELIM,note:"Period open"},
-  {id:"f1",name:"fabrikam/2025-06/focus-1.2.csv",prov:"Fabrikam AI",arrived:"Jul 1, 09:30",rows:FAB12,note:"FOCUS 1.2"},
-  {id:"c1r",name:"contoso/2025-06/delivery-01.parquet",prov:"Contoso Cloud",arrived:"Jul 2, 06:10",rows:PRELIM,note:"Retry, same file",dupOf:"c1"},
-  {id:"c2",name:"contoso/2025-06/delivery-02.parquet",prov:"Contoso Cloud",arrived:"Jul 3, 06:10",rows:CONTOSO,note:"Final"}
+  {id:"c1",name:"contoso/2025-06/delivery-01.parquet",prov:"Contoso Cloud",arrived:"Jul 1, 06:10",rows:PRELIM,note:"Preliminary, period open",hash:"4f1a9c"},
+  {id:"f1",name:"fabrikam/2025-06/focus-1.2.csv",prov:"Fabrikam AI",arrived:"Jul 1, 09:30",rows:FAB12,note:"FOCUS 1.2, legacy feed",hash:"b07c2e"},
+  {id:"c1r",name:"contoso/2025-06/delivery-01.parquet",prov:"Contoso Cloud",arrived:"Jul 2, 06:10",rows:PRELIM,note:"Retry: new load, same file",hash:"4f1a9c"},
+  {id:"c2",name:"contoso/2025-06/delivery-02.parquet",prov:"Contoso Cloud",arrived:"Jul 3, 06:10",rows:CONTOSO,note:"Final",hash:"e93d51"}
 ];
 FILES.forEach(f=>f.total=sumBilled(f.rows));
-const FINAL={"Contoso Cloud":FILES[3].total,"Fabrikam AI":FILES[1].total};
+const FINAL={"Contoso Cloud":FILES[3],"Fabrikam AI":FILES[1]};
 
 /* ============================================================
    3. State and the pipeline. Every render rebuilds the whole
@@ -500,42 +526,45 @@ const FINAL={"Contoso Cloud":FILES[3].total,"Fabrikam AI":FILES[1].total};
 const DEFAULTS={landed:0,raw:null,cc:null,nul:null,hpn:null,strat:null};
 let S={...DEFAULTS};
 
-function pipeline(){
-  const landed=FILES.slice(0,S.landed);
-  // Raw layer: rows exactly as delivered (unless the reader chose to patch raw).
+function pipeline(st=S){
+  const landed=FILES.slice(0,st.landed);
+  // Raw layer: rows exactly as delivered (unless the reader chose to patch raw), with lineage.
   const raw=[];
   landed.forEach(f=>f.rows.forEach(r=>{
-    const o={...r,_file:f.id,_arrived:f.arrived};
-    if(S.raw==="patch"&&o.BilledCost===null){o.BilledCost=0;o.EffectiveCost=0;}
+    const o={...r,_load:f.id,_hash:f.hash,_prov:f.prov};
+    if(st.raw==="patch"&&o.BilledCost===null){o.BilledCost=0;o.EffectiveCost=0;o._patched=true;}
     raw.push(o);
   }));
-  // Restate: choose which Contoso deliveries feed the clean layer.
+  // Restate: choose which Contoso loads feed the clean layer.
   const cFiles=landed.filter(f=>f.prov==="Contoso Cloud");
   let keep;
-  if(S.strat==="replace") keep=cFiles.length?[cFiles[cFiles.length-1].id]:[];
-  else if(S.strat==="dedupe") keep=cFiles.filter(f=>!f.dupOf).map(f=>f.id);
+  if(st.strat==="replace") keep=cFiles.length?[cFiles[cFiles.length-1].id]:[];
+  else if(st.strat==="dedupe") keep=cFiles.filter((f,i)=>cFiles.findIndex(g=>g.hash===f.hash)===i).map(f=>f.id);
   else keep=cFiles.map(f=>f.id);
-  const fromRestate=raw.filter(r=>r._file==="f1"||keep.includes(r._file));
+  const fromRestate=raw.filter(r=>r._prov!=="Contoso Cloud"||keep.includes(r._load));
   // Validate.
   const quarantine=[], clean=[];
   fromRestate.forEach(r=>{
     const o={...r};
     if(o.BilledCost===null){
-      if(S.nul==="quarantine"){quarantine.push(o);return;}
-      if(S.nul==="zero"){o.BilledCost=0;o.EffectiveCost=0;}
+      if(st.nul==="quarantine"){quarantine.push(o);return;}
+      if(st.nul==="zero"){o.BilledCost=0;o.EffectiveCost=0;o._zero_filled=true;}
     }
     if(!ALLOWED_CC.includes(o.ChargeCategory)){
-      if(S.cc==="quarantine"){quarantine.push(o);return;}
-      if(S.cc==="fix"){const m=ALLOWED_CC.find(v=>v.toLowerCase()===String(o.ChargeCategory).toLowerCase());if(m)o.ChargeCategory=m;}
+      if(st.cc==="quarantine"){quarantine.push(o);return;}
+      if(st.cc==="fix"){const m=ALLOWED_CC.find(v=>v.toLowerCase()===String(o.ChargeCategory).toLowerCase());if(m)o.ChargeCategory=m;}
     }
     clean.push(o);
   });
   // Conform Fabrikam 1.2 to 1.5.
   const silver=clean.map(r=>{
-    if(r._file!=="f1") return r;
+    if(r._load!=="f1") return r;
     const {ProviderName,PublisherName,...rest}=r;
-    const host=S.hpn==="publisher"?PublisherName:S.hpn==="copy"?ProviderName:null;
-    return {...rest,ServiceProviderName:ProviderName,HostProviderName:host};
+    let host=null, src=null;
+    if(st.hpn==="map"){host=HOST_MAP[r.ServiceName]??null;src=r.ServiceName in HOST_MAP?"fabrikam_host_map":"unmapped";}
+    else if(st.hpn==="publisher"){host=PublisherName;src="PublisherName";}
+    else if(st.hpn==="copy"){host=ProviderName;src="ProviderName";}
+    return {...rest,ServiceProviderName:ProviderName,HostProviderName:host,_host_source:src};
   });
   return {landed,raw,keep,quarantine,silver};
 }
@@ -546,12 +575,16 @@ function pipeline(){
 const $=id=>document.getElementById(id);
 const money=v=>(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cell=v=>v===null||v===undefined?'<span class="pl-null">null</span>':esc(typeof v==="number"?money(v):v);
+const FB={};
+let gateLine="";
 
 // A question: options with feedback; the chosen option's feedback shows.
 function question(host,key,title,prompt,opts){
   const cur=S[key];
   const btns=opts.map(o=>`<button type="button" data-k="${key}" data-v="${o.v}" aria-pressed="${cur===o.v}">${o.label}</button>`).join("");
   const pick=opts.find(o=>o.v===cur);
+  FB[key]=pick||null;
   const fb=pick?`<p class="pl-fb ${pick.ok?"ok":"bad"}"><b>${pick.ok?"Right.":"Not quite."}</b> ${pick.fb}</p>`:"";
   host.innerHTML=`<h3 class="pl-h3">${title}</h3><p>${prompt}</p><div class="bf-seg pl-seg" role="group" aria-label="${esc(title)}">${btns}</div>${fb}`;
 }
@@ -559,25 +592,45 @@ function question(host,key,title,prompt,opts){
 function renderLand(p){
   $("files").innerHTML=FILES.map((f,i)=>{
     const st=i<S.landed?'<span class="bf-status bf-status--ok">Landed</span>':(i===S.landed?'<span class="bf-status bf-status--info">Next</span>':'<span class="bf-status bf-status--neutral">Waiting</span>');
-    return `<tr><td><code>${f.name}</code><br><span class="pl-muted">${f.note}</span></td><td>${f.arrived}</td><td class="bf-num">${f.rows.length}</td><td class="bf-num">${money(f.total)}</td><td>${st}</td></tr>`;
+    return `<tr><td><code>${f.name}</code><br><span class="pl-muted">${f.note} &middot; load <code>${f.id}</code>, hash <code>${f.hash}</code></span></td><td>${f.arrived}</td><td class="bf-num">${f.rows.length}</td><td class="bf-num">${money(f.total)}</td><td>${st}</td></tr>`;
   }).join("");
   $("land-next").disabled=S.landed>=FILES.length;
   $("land-all").disabled=S.landed>=FILES.length;
   $("sql-land").textContent=
-`-- Raw (bronze): one append per file, untouched, with lineage columns.
+`-- Raw (bronze): one append per landing, untouched, plus lineage columns.
+-- Every landing gets a new load id, and the loader hashes the file, so a
+-- retry has a new load id but the same content hash.
+INSERT INTO raw_loads (load_id, provider, file, content_hash, loaded_at)
+VALUES ('c1', 'Contoso Cloud', '${FILES[0].name}', '${FILES[0].hash}', CURRENT_TIMESTAMP);
+
 INSERT INTO raw_contoso
-SELECT *, '${FILES[0].name}' AS _file, CURRENT_TIMESTAMP AS _loaded_at
+SELECT *, 'c1' AS _load_id, '${FILES[0].hash}' AS _content_hash, CURRENT_TIMESTAMP AS _loaded_at
 FROM read_parquet('s3://focus-landing/${FILES[0].name}');
 
--- Fabrikam is FOCUS 1.2, so it lands in its own raw table with its own columns.
+-- Fabrikam's legacy feed is FOCUS 1.2, so it lands in its own raw table with its own columns.
 INSERT INTO raw_fabrikam_v1_2
-SELECT *, '${FILES[1].name}' AS _file, CURRENT_TIMESTAMP AS _loaded_at
+SELECT *, 'f1' AS _load_id, '${FILES[1].hash}' AS _content_hash, CURRENT_TIMESTAMP AS _loaded_at
 FROM read_csv('s3://focus-landing/${FILES[1].name}', header = true);`;
   question($("q-raw"),"raw","One row has no cost",
-    `The preliminary Contoso file has a June 29 Content Delivery row with an empty BilledCost and EffectiveCost. The provider had not priced it yet. Do you fix it as you land it?`,[
-    {v:"patch",label:"Set it to 0 in raw",ok:false,fb:"The raw layer is your record of what the provider actually sent. Once you edit it, you cannot prove what arrived, replay the pipeline, or show an auditor the original. Fix data on the way out of raw, never in it."},
+    `The preliminary Contoso file has a June 29 Content Delivery row with an empty BilledCost and EffectiveCost. FOCUS says BilledCost must not be null (3.1.8): a month-to-date export sends preliminary amounts that change later, not blanks. This blank is a bug in Contoso's export job. Do you fix it as you land it?`,[
+    {v:"patch",label:"Set it to 0 in raw",ok:false,fb:"The raw layer is your record of what the provider actually sent. Once you edit it, you cannot prove what arrived, replay the pipeline, or show Contoso the bug. Fix data on the way out of raw, never in it."},
     {v:"asis",label:"Land it as delivered",ok:true,fb:"Raw stays a faithful copy of every delivery, empty cells included. Decisions about bad rows happen in the next station, where they can be changed and replayed."}
   ]);
+}
+
+// What a dashboard reading the clean layer would have shown on July 1, after only the preliminary file.
+function snapshot(){
+  const opts=[["zero","Fix: set to 0"],["quarantine","Quarantine"],["pass","Let it pass"]];
+  const rows=opts.map(([v,label])=>{
+    const q=pipeline({...S,landed:1,nul:v});
+    const c=q.silver.filter(r=>r._prov==="Contoso Cloud");
+    return `<tr${S.nul===v?' class="on"':""}><th scope="row">${label}${S.nul===v?' <span class="bf-sr">(your choice)</span>':""}</th><td class="bf-num">${c.length}</td><td class="bf-num">${c.filter(r=>r.BilledCost!==null).length}</td><td class="bf-num">${q.quarantine.length}</td><td class="bf-num">${money(sumBilled(c))}</td></tr>`;
+  }).join("");
+  const patched=S.raw==="patch"?`<p class="pl-muted">Raw was patched in station 1, so no blank is left to catch: every choice shows a complete month that is not.</p>`:"";
+  return `<div class="bf-table-wrap pl-snap"><table class="bf-table bf-table--compact">
+    <caption class="pl-cap">Contoso Cloud, June to date, as a dashboard showed it on July 1</caption>
+    <thead><tr><th scope="col">Choice</th><th scope="col" class="bf-num">Rows</th><th scope="col" class="bf-num">Priced rows</th><th scope="col" class="bf-num">Held back</th><th scope="col" class="bf-num">BilledCost</th></tr></thead>
+    <tbody>${rows}</tbody></table></div><p class="pl-muted">The total is the same every time. What changes is whether the counts tell the reader one row is missing.</p>${patched}`;
 }
 
 function renderValidate(p){
@@ -587,12 +640,12 @@ function renderValidate(p){
   const ccCost=r2(ccRows.reduce((a,r)=>a+r.BilledCost,0));
   const checks=[
     {key:"nul",name:"BilledCost and EffectiveCost are not null",ref:"3.1.8, 3.1.37: Mandatory, must not be null",rows:nulRows.length,
-     detail:nulRows.length?`The June 29 Content Delivery row in Contoso delivery-01${nulRows.length>1?", landed twice because of the retry":""}.`:"",
+     detail:nulRows.length?`The June 29 Content Delivery row in Contoso delivery-01${nulRows.length>1?", landed twice because of the retry":""}. The final delivery prices it at ${money(UNPRICED_FINAL)}.`:"",
      opts:[
-      {v:"zero",label:"Fix: set to 0",ok:false,fb:"Zero is a claim that the charge was free. It was not; it was unpriced. A zero quietly understates the month and is indistinguishable from a real free charge."},
-      {v:"quarantine",label:"Quarantine",ok:true,fb:"Hold the row back and say so. The provider's next delivery will price it, and the quarantine shows anyone reading the preliminary numbers exactly what is missing."},
-      {v:"pass",label:"Let it pass",ok:false,fb:"SUM ignores nulls, so the month comes out short with no warning. Worse, the row is counted in row totals but not in cost totals, so the two never reconcile."}
-    ]},
+      {v:"zero",label:"Fix: set to 0",ok:false,fb:`Zero is a claim that the charge was free. It was not: it costs ${money(UNPRICED_FINAL)}. On July 1 the dashboard shows every row priced and nothing held back, a complete month that is not.`},
+      {v:"quarantine",label:"Quarantine",ok:true,fb:"Hold the row back, say so, and report the bug to Contoso. On July 1 the dashboard shows one row held back, so anyone reading the preliminary number knows exactly what is missing."},
+      {v:"pass",label:"Let it pass",ok:false,fb:"SUM skips nulls, so the July 1 total is short with no warning. The row counts toward rows but not cost, so the two never reconcile, and a null BilledCost fails FOCUS validation downstream."}
+    ],extra:snapshot},
     {key:"cc",name:"ChargeCategory is an allowed value",ref:"3.1.17: Adjustment, Credit, Purchase, Tax, or Usage",rows:ccRows.length,
      detail:ccRows.length?`${ccRows.length} Fabrikam rows say <code>usage</code> in lowercase, ${money(ccCost)} of cost.`:"",
      opts:[
@@ -603,80 +656,133 @@ function renderValidate(p){
   ];
   $("checks").innerHTML=checks.map(c=>`<div class="pl-check" id="check-${c.key}">
       <div class="pl-check__head"><span class="bf-status ${c.rows?"bf-status--bad":(S.landed?"bf-status--ok":"bf-status--neutral")}">${c.rows?c.rows+" failing":(S.landed?"Passing":"No data yet")}</span><b>${c.name}</b><span class="pl-muted">FOCUS ${c.ref}</span></div>
-      ${c.rows?`<p>${c.detail}</p><div class="pl-q"></div>`:(S.landed?"":`<p class="pl-muted">Land the files in station 1 to run this check.</p>`)}
+      ${c.rows?`<p>${c.detail}</p><div class="pl-q"></div>${c.extra?c.extra():""}`:(S.landed?"":`<p class="pl-muted">Land the files in station 1 to run this check.</p>`)}
     </div>`).join("");
   checks.forEach(c=>{if(c.rows) question($("check-"+c.key).querySelector(".pl-q"),c.key,"What do you do with these rows?","",c.opts);});
+  const contosoView=S.nul==="quarantine"?"SELECT * FROM raw_contoso\nWHERE BilledCost IS NOT NULL AND EffectiveCost IS NOT NULL;   -- the rest wait in quarantine"
+    :S.nul==="zero"?"SELECT * REPLACE (COALESCE(BilledCost, 0) AS BilledCost, COALESCE(EffectiveCost, 0) AS EffectiveCost)\nFROM raw_contoso;"
+    :"SELECT * FROM raw_contoso;";
+  const fabView=S.cc==="fix"?`SELECT * REPLACE (
+  CASE LOWER(ChargeCategory)
+    WHEN 'adjustment' THEN 'Adjustment' WHEN 'credit' THEN 'Credit'
+    WHEN 'purchase' THEN 'Purchase' WHEN 'tax' THEN 'Tax' WHEN 'usage' THEN 'Usage'
+    ELSE ChargeCategory
+  END AS ChargeCategory)
+FROM raw_fabrikam_v1_2;   -- a logged fix: allowed values matched ignoring case`
+    :S.cc==="quarantine"?"SELECT * FROM raw_fabrikam_v1_2\nWHERE ChargeCategory IN ('Adjustment', 'Credit', 'Purchase', 'Tax', 'Usage');"
+    :"SELECT * FROM raw_fabrikam_v1_2;";
   $("sql-validate").textContent=
 `-- Checks run on every load; failures go to a quarantine table, never deleted.
-SELECT 'null_cost' AS check_name, _file, COUNT(*) AS failing_rows
+SELECT 'null_cost' AS check_name, _load_id, COUNT(*) AS failing_rows
 FROM raw_contoso
 WHERE BilledCost IS NULL OR EffectiveCost IS NULL
-GROUP BY _file
+GROUP BY _load_id
 UNION ALL
-SELECT 'charge_category', _file, COUNT(*)
+SELECT 'charge_category', _load_id, COUNT(*)
 FROM raw_fabrikam_v1_2
 WHERE ChargeCategory NOT IN ('Adjustment', 'Credit', 'Purchase', 'Tax', 'Usage')
-GROUP BY _file;
+GROUP BY _load_id;
 
--- A fix is a logged transformation, applied on the way to the clean layer.
-CASE WHEN LOWER(ChargeCategory) = 'usage' THEN 'Usage' ELSE ChargeCategory END AS ChargeCategory`;
+-- Your choices, applied on the way to the clean layer.
+CREATE OR REPLACE VIEW validated_contoso AS
+${contosoView}
+
+CREATE OR REPLACE VIEW validated_fabrikam AS
+${fabView}`;
 }
 
 function renderConform(p){
-  const host={publisher:"<code>PublisherName</code>",copy:"<code>ProviderName</code> again",nul:"Nothing: leave it null and flag it"}[S.hpn]||'<span class="pl-muted">Your choice, on the right</span>';
+  const host={map:"<code>ServiceName</code>, looked up in a host mapping confirmed with Fabrikam",publisher:"<code>PublisherName</code>",copy:"<code>ProviderName</code> again",nul:"Nothing: leave it null and flag it"}[S.hpn]||'<span class="pl-muted">Your choice, on the right</span>';
   $("hpn-cell").innerHTML=host;
-  const row=p.silver.find(r=>r._file==="f1"&&r.ServiceName==="Fabrikam Chat API");
-  const cols=["ServiceName","ServiceProviderName","HostProviderName","ChargeCategory","BilledCost"];
-  $("conf-preview").innerHTML=row?`<caption class="pl-cap">One conformed Fabrikam row, as the clean layer now holds it</caption><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead><tbody><tr>${cols.map(c=>`<td>${row[c]===null?'<span class="pl-null">null</span>':esc(typeof row[c]==="number"?money(row[c]):row[c])}</td>`).join("")}</tr></tbody>`
+  $("host-map").innerHTML=`<caption class="pl-cap">fabrikam_host_map: confirmed with Fabrikam from its current FOCUS 1.5 export, which names the host</caption>
+    <thead><tr><th scope="col">ServiceName</th><th scope="col">HostProviderName</th></tr></thead>
+    <tbody>${Object.entries(HOST_MAP).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${cell(v)}${v===null?' <span class="pl-muted">(seat licenses; 3.1.38 allows null when no infrastructure is involved)</span>':""}</td></tr>`).join("")}</tbody>`;
+  const row=p.silver.find(r=>r._load==="f1"&&r.ServiceName==="Fabrikam Chat API");
+  const cols=["ServiceName","ServiceProviderName","HostProviderName","_host_source","ChargeCategory","BilledCost"];
+  $("conf-preview").innerHTML=row?`<caption class="pl-cap">One conformed Fabrikam row, as the clean layer now holds it</caption><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead><tbody><tr>${cols.map(c=>`<td>${cell(row[c])}</td>`).join("")}</tr></tbody>`
     :`<caption class="pl-cap">Land the Fabrikam file in station 1 to preview a conformed row.</caption>`;
   question($("q-hpn"),"hpn","Where does HostProviderName come from?",
-    "HostProviderName is the entity whose infrastructure runs the service. FOCUS 1.2 has no such column. What goes in it for Fabrikam's rows?",[
-    {v:"publisher",label:"PublisherName",ok:false,fb:"Publisher is who produced the service, not who hosts it. The names look alike and the values happen to match here, but the meaning does not. Fabrikam's own 1.5 export, in the export lab, names Contoso Cloud as the host."},
-    {v:"copy",label:"Copy ProviderName",ok:false,fb:"FOCUS does say the host matches the service provider when the provider does not expose its host. But Fabrikam does expose it, just not in a 1.2 file. Copying would state, wrongly, that Fabrikam runs its own infrastructure."},
-    {v:"nul",label:"Leave it null and flag it",ok:true,fb:"A conversion cannot create information the old file never had. Leave it empty, flag the rows, and ask Fabrikam for a 1.3 or later export, which names the host. Empty and known is better than filled and wrong."}
+    "HostProviderName is the entity whose infrastructure runs the service. FOCUS 1.2 has no such column. In 1.5 it must not be null unless the service runs on no infrastructure or the host cannot be determined, and it must name the host when the provider exposes it (3.1.38). Fabrikam's current 1.5 export names it. What goes in it for these rows?",[
+    {v:"publisher",label:"PublisherName",ok:false,fb:"Publisher is who produced the service, not who hosts it. Here it says Fabrikam AI, so every row would claim Fabrikam hosts its own Chat API. Fabrikam's 1.5 export names Contoso Cloud."},
+    {v:"copy",label:"Copy ProviderName",ok:false,fb:"FOCUS uses the service provider's name only when the provider does not expose its host. Fabrikam does expose it, just not in this old feed. Copying asserts that Fabrikam runs its own infrastructure."},
+    {v:"nul",label:"Leave it null",ok:false,fb:"Honest, but not conformant. Fabrikam exposes its host, so 3.1.38 says HostProviderName must not be null, and every Chat API row fails validation downstream. The host is not unknown; it is one question to Fabrikam away."},
+    {v:"map",label:"Map it from Fabrikam's host list",ok:true,fb:"Confirm the host for each service with Fabrikam, keep it as a small reference table, and record where each value came from in <code>_host_source</code>. Nothing is guessed, the rows conform, and the mapping retires when the legacy feed moves to 1.5."}
   ]);
+  const hostSql=S.hpn==="map"?"h.HostProviderName,\n  CASE WHEN h.ServiceName IS NULL THEN 'unmapped' ELSE 'fabrikam_host_map' END AS _host_source,"
+    :S.hpn==="publisher"?"r.PublisherName AS HostProviderName,\n  'PublisherName' AS _host_source,"
+    :S.hpn==="copy"?"r.ProviderName AS HostProviderName,\n  'ProviderName' AS _host_source,"
+    :"CAST(NULL AS VARCHAR) AS HostProviderName,\n  CAST(NULL AS VARCHAR) AS _host_source,";
   $("sql-conform").textContent=
 `-- Conform FOCUS 1.2 to 1.5 in the clean layer; the raw table keeps the 1.2 columns.
-SELECT
-  * EXCLUDE (ProviderName, PublisherName),
-  ProviderName AS ServiceProviderName,      -- 1.3 introduced it as the replacement
-  ${S.hpn==="publisher"?"PublisherName":S.hpn==="copy"?"ProviderName ":"CAST(NULL AS VARCHAR)"} AS HostProviderName,${S.hpn==="nul"?"   -- not in 1.2; flagged":""}
+${S.hpn==="map"?`-- fabrikam_host_map (ServiceName, HostProviderName) is confirmed with Fabrikam
+-- against its current 1.5 export; an unmapped service fails the host check.
+`:""}SELECT
+  r.* EXCLUDE (ProviderName, PublisherName),
+  r.ProviderName AS ServiceProviderName,      -- 1.3 introduced it as the replacement
+  ${hostSql}
   '1.2' AS _source_focus_version
-FROM raw_fabrikam_v1_2;`;
+FROM validated_fabrikam r${S.hpn==="map"?"\nLEFT JOIN fabrikam_host_map h ON h.ServiceName = r.ServiceName":""};`;
 }
 
 function renderRestate(p){
   const cFiles=p.landed.filter(f=>f.prov==="Contoso Cloud");
-  const used=p.silver.filter(r=>r._file!=="f1");
+  const used=p.silver.filter(r=>r._prov==="Contoso Cloud");
   const total=sumBilled(used), target=FINAL["Contoso Cloud"];
-  const diff=r2(total-target);
+  const diff=r2(total-target.total);
+  let note;
+  if(!cFiles.length) note="";
+  else if(!p.landed.includes(target)) note=`<span class="pl-muted">The final delivery has not arrived, so there is nothing to tie out yet.</span>`;
+  else note=Math.abs(diff)<0.005?`<span class="pl-okt">Matches the final manifest</span>`:`<span class="pl-badt">${(diff>0?"+":"")+money(diff)} against the final manifest (${money(target.total)})</span>`;
   $("restate-table").innerHTML=`<caption class="pl-cap">Contoso Cloud, June 2025, in the clean layer</caption>
     <thead><tr><th scope="col">Delivery</th><th scope="col" class="bf-num">Rows</th><th scope="col">Loaded into clean</th></tr></thead>
-    <tbody>${cFiles.map(f=>`<tr><td><code>${f.name.split("/").pop()}</code> <span class="pl-muted">${f.arrived}</span></td><td class="bf-num">${f.rows.length}</td><td>${p.keep.includes(f.id)?"Yes":'<span class="pl-muted">No</span>'}</td></tr>`).join("")||'<tr><td colspan="3" class="pl-muted">Land the Contoso files in station 1.</td></tr>'}</tbody>
-    <tfoot><tr><th scope="row">BilledCost in clean</th><td class="bf-num" colspan="2">${money(total)} <span class="${Math.abs(diff)<0.005?"pl-okt":"pl-badt"}">${Math.abs(diff)<0.005?"matches the final manifest":(diff>0?"+":"")+money(diff)+" against the final manifest ("+money(target)+")"}</span></td></tr></tfoot>`;
+    <tbody>${cFiles.map(f=>`<tr><td><code>${f.name.split("/").pop()}</code> <span class="pl-muted">load ${f.id}, ${f.arrived}</span></td><td class="bf-num">${f.rows.length}</td><td>${p.keep.includes(f.id)?"Yes":'<span class="pl-muted">No</span>'}</td></tr>`).join("")||'<tr><td colspan="3" class="pl-muted">Land the Contoso files in station 1.</td></tr>'}</tbody>
+    <tfoot><tr><th scope="row">BilledCost in clean</th><td class="bf-num pl-tot" colspan="2">${cFiles.length?money(total):'<span class="pl-muted">Nothing loaded yet</span>'}${note}</td></tr></tfoot>`;
   question($("q-strat"),"strat","How do redeliveries load?",
     "Contoso's files overlap: each one is the whole of June as known on the day it was cut.",[
     {v:"append",label:"Append every file",ok:false,fb:"June 1 to 29 is now counted three times. Appending works for event streams, not for billing exports, which restate a whole period each time."},
-    {v:"dedupe",label:"Skip duplicate files",ok:false,fb:"This catches the retry, which matters, but the preliminary and final deliveries are different files covering the same month. June 1 to 29 is still counted twice."},
-    {v:"replace",label:"Replace the period with the latest delivery",ok:true,fb:"Delete and reload by billing account and BillingPeriodStart, keeping only the newest delivery. The final file replaces the preliminary one, and the unpriced row you quarantined is now priced. Keep doing this until the provider marks the period closed."}
+    {v:"dedupe",label:"Skip duplicate files",ok:false,fb:"The content hash catches the retry, which matters, but the preliminary and final deliveries are different files covering the same month. June 1 to 29 is still counted twice."},
+    {v:"replace",label:"Replace the period with the latest delivery",ok:true,fb:"In one transaction, delete the billing account's period and reload it from the newest load. The final file replaces the preliminary one, prices the row the bug left blank, and revises a June 28 amount. Keep doing this until the period closes, which FOCUS 1.4 and later report as BillingPeriodStatus = 'Closed' in the Billing Period dataset."}
   ]);
-  $("sql-restate").textContent=
-`-- Replace a whole billing period with its newest delivery.
+  const head="-- validated_contoso holds every Contoso load; _load_id comes from raw_loads, not the file name,\n-- because the retry reuses the original's name.\n";
+  $("sql-restate").textContent=head+(S.strat==="replace"?
+`-- Replace the whole billing period with its newest load, atomically.
+BEGIN TRANSACTION;
+
 DELETE FROM clean_cost_and_usage
 WHERE BillingAccountId = 'acct-8842'
   AND BillingPeriodStart = '2025-06-01T00:00:00Z';
 
 INSERT INTO clean_cost_and_usage
 SELECT * FROM validated_contoso
-WHERE _file = (
-  SELECT _file FROM raw_contoso
-  WHERE BillingAccountId = 'acct-8842'
-    AND BillingPeriodStart = '2025-06-01T00:00:00Z'
-  ORDER BY _loaded_at DESC LIMIT 1
-);`;
+WHERE BillingAccountId = 'acct-8842'
+  AND BillingPeriodStart = '2025-06-01T00:00:00Z'
+  AND _load_id = (
+    SELECT load_id FROM raw_loads
+    WHERE provider = 'Contoso Cloud'
+    ORDER BY loaded_at DESC LIMIT 1
+  );
+
+COMMIT;`
+  :S.strat==="dedupe"?
+`-- Load each new delivery unless an earlier load had the same content hash.
+BEGIN TRANSACTION;
+
+INSERT INTO clean_cost_and_usage
+SELECT v.* FROM validated_contoso v
+WHERE v._load_id = 'c2'                     -- the load being processed
+  AND v._content_hash NOT IN (
+    SELECT content_hash FROM raw_loads WHERE load_id <> 'c2'
+  );
+
+COMMIT;`
+  :`-- ${S.strat==="append"?"Append":"No strategy chosen yet, so the naive load appends"} each delivery as it lands.
+INSERT INTO clean_cost_and_usage
+SELECT * FROM validated_contoso
+WHERE _load_id = 'c2';                      -- the load being processed`);
 }
 
 function team(r){try{return JSON.parse(r.Tags||"{}").team||"(untagged)";}catch(e){return "(untagged)";}}
+const n=x=>x.toLocaleString("en-US");
 function renderPublish(p){
   const g={};
   p.silver.forEach(r=>{const k=r.ServiceProviderName+"|"+team(r);(g[k]=g[k]||{prov:r.ServiceProviderName,team:team(r),b:0,e:0});g[k].b+=r.BilledCost??0;g[k].e+=r.EffectiveCost??0;});
@@ -684,17 +790,60 @@ function renderPublish(p){
   $("gold").innerHTML=rows.length?`<caption class="pl-cap">business_cost_by_team, June 2025</caption><thead><tr><th scope="col">Provider</th><th scope="col">Team</th><th scope="col" class="bf-num">BilledCost</th><th scope="col" class="bf-num">EffectiveCost</th></tr></thead>
     <tbody>${rows.map(x=>`<tr><td>${esc(x.prov)}</td><td>${esc(x.team)}</td><td class="bf-num">${money(r2(x.b))}</td><td class="bf-num">${money(r2(x.e))}</td></tr>`).join("")}</tbody>`
     :`<caption class="pl-cap">Nothing published yet. Land the files in station 1.</caption>`;
-  const tot=prov=>sumBilled(p.silver.filter(r=>r.ServiceProviderName===prov));
+
   const all=S.landed===FILES.length;
+  const of=prov=>p.silver.filter(r=>r._prov===prov);
+  const held=prov=>p.quarantine.filter(r=>r._prov===prov);
+  const has=prov=>p.landed.includes(FINAL[prov]);
+  // Each gate: ok, bad (with reasons), or wait (the files it needs have not landed).
+  const gate=(txt,need,reasons)=>({txt,st:reasons.length?"bad":(need?"ok":"wait"),why:reasons});
+  const totalGate=(prov,short)=>{
+    const t=sumBilled(of(prov)), m=FINAL[prov].total;
+    if(!has(prov)) return {txt:`${short}: BilledCost against the final manifest`,st:"wait",why:[`Waiting for ${short}'s final delivery.`]};
+    const why=[];
+    if(Math.abs(t-m)>=0.005){
+      if(prov==="Contoso Cloud"&&p.keep.length>1) why.push(`${p.keep.length} Contoso loads are in clean for one billing period; see station 4.`);
+      const h=held(prov).filter(r=>r.BilledCost!==null); if(h.length) why.push(`${h.length} ${short} row${h.length>1?"s":""} (${money(sumBilled(h))}) in quarantine; see station 2.`);
+      if(!why.length) why.push("See stations 2 and 4.");
+    }
+    return {txt:`${short}: ${money(t)} against a final manifest of ${money(m)}`,st:why.length?"bad":"ok",why};
+  };
+  const countWhy=[];
+  [["Contoso Cloud","Contoso"],["Fabrikam AI","Fabrikam"]].forEach(([prov,short])=>{
+    if(!has(prov)) return;
+    const c=of(prov).length, m=FINAL[prov].rows.length;
+    if(c!==m) countWhy.push(`${short}: ${n(c)} rows in clean against ${n(m)} in the manifest.`);
+  });
+  const ccBad=p.silver.filter(r=>!ALLOWED_CC.includes(r.ChargeCategory)).length;
+  const nullCost=p.silver.filter(r=>r.BilledCost===null||r.EffectiveCost===null).length;
+  const fab=of("Fabrikam AI");
+  const hostNull=fab.filter(r=>r.HostProviderName===null&&HOST_MAP[r.ServiceName]).length;
+  const hostWrong=fab.filter(r=>r.HostProviderName!==null&&r.HostProviderName!==HOST_MAP[r.ServiceName]).length;
+  const patched=p.raw.filter(r=>r._patched).length;
+  const zeroed=p.silver.filter(r=>r._zero_filled).length;
+  const rules=[], invented=[];
+  if(ccBad) rules.push(`${ccBad} rows have a ChargeCategory that is not allowed; see station 2.`);
+  if(nullCost) rules.push(`${nullCost} row${nullCost>1?"s have":" has"} a null cost; see station 2.`);
+  if(hostNull) rules.push(`${hostNull} Fabrikam rows have a null HostProviderName although Fabrikam names the host (3.1.38); see station 3.`);
+  if(patched) invented.push(`${patched} raw row${patched>1?"s were":" was"} edited on landing; see station 1.`);
+  if(zeroed) invented.push(`${zeroed} published row${zeroed>1?"s carry":" carries"} a 0 the provider never sent; see station 2.`);
+  if(hostWrong) invented.push(`${hostWrong} Fabrikam rows name a host Fabrikam did not report; see station 3.`);
+  const cDone=has("Contoso Cloud")&&has("Fabrikam AI");
   const gates=[
-    {ok:all,txt:"All four deliveries landed",why:"Land the remaining files in station 1."},
-    {ok:all&&Math.abs(tot("Contoso Cloud")-FINAL["Contoso Cloud"])<0.005,txt:`Contoso Cloud: ${money(tot("Contoso Cloud"))} against a final manifest of ${money(FINAL["Contoso Cloud"])}`,why:"See station 4."},
-    {ok:all&&Math.abs(tot("Fabrikam AI")-FINAL["Fabrikam AI"])<0.005,txt:`Fabrikam AI: ${money(tot("Fabrikam AI"))} against a manifest of ${money(FINAL["Fabrikam AI"])}`,why:"See station 2: quarantining good rows drops real spend."},
-    {ok:all&&p.silver.every(r=>ALLOWED_CC.includes(r.ChargeCategory)),txt:"Every ChargeCategory is an allowed value",why:"See station 2."},
-    {ok:S.raw==="asis"&&S.nul==="quarantine"&&S.hpn==="nul",txt:"Raw kept as delivered, and nothing invented",why:"See stations 1, 2, and 3: no zero-filled costs, patched raw files, or guessed host providers."}
+    {txt:`${S.landed} of ${FILES.length} deliveries landed`,st:all?"ok":"wait",why:all?[]:["Land the remaining files in station 1."]},
+    totalGate("Contoso Cloud","Contoso Cloud"),
+    totalGate("Fabrikam AI","Fabrikam AI"),
+    gate(cDone&&!countWhy.length?`Row counts match the manifests: Contoso ${n(of("Contoso Cloud").length)}, Fabrikam ${n(fab.length)}`:"Row counts match the final manifests",cDone,countWhy),
+    gate("Every published row meets the FOCUS 1.5 rules checked here",all,rules),
+    gate("Raw kept as delivered, and every published value came from a provider",all,invented)
   ];
-  $("gates").innerHTML=gates.map(x=>`<li class="${x.ok?"ok":"bad"}"><span aria-hidden="true">${x.ok?"✓":"✕"}</span><span>${x.txt}${x.ok?"":`<br><span class="pl-muted">${x.why}</span>`}</span><span class="bf-sr">${x.ok?"passing":"failing"}</span></li>`).join("");
-  $("done").hidden=!gates.every(x=>x.ok);
+  gates.forEach(x=>{if(x.st==="wait"&&!x.why.length) x.why=["Waiting for files."];});
+  const icon={ok:"✓",bad:"✕",wait:"…"}, word={ok:"passing",bad:"failing",wait:"waiting for files"};
+  $("gates").innerHTML=gates.map(x=>`<li class="${x.st}"><span aria-hidden="true">${icon[x.st]}</span><span>${x.txt}${x.st==="ok"?"":`<br><span class="pl-muted">${x.why.join(" ")}</span>`}</span><span class="bf-sr">${word[x.st]}</span></li>`).join("");
+  const cnt=k=>gates.filter(x=>x.st===k).length;
+  gateLine=`Release checks: ${cnt("ok")} of ${gates.length} passing`+(cnt("bad")?`, ${cnt("bad")} failing`:"")+(cnt("wait")?`, ${cnt("wait")} waiting for files`:"")+".";
+  $("gate-sum").textContent=gateLine;
+  $("done").hidden=cnt("ok")!==gates.length;
   $("sql-publish").textContent=
 `-- Business-ready (gold): the table dashboards and the semantic layer read.
 CREATE OR REPLACE TABLE business_cost_by_team AS
@@ -706,25 +855,41 @@ FROM clean_cost_and_usage
 WHERE BillingPeriodStart = '2025-06-01T00:00:00Z'
 GROUP BY ALL;
 
--- Release gate: totals must match the providers' final manifests.
-SELECT m.provider, m.billed_cost AS manifest, SUM(c.BilledCost) AS loaded
-FROM manifests m JOIN clean_cost_and_usage c ON c.ServiceProviderName = m.provider
-GROUP BY m.provider, m.billed_cost
-HAVING ABS(manifest - loaded) > 0.005;   -- any row returned blocks the release`;
+-- Release gate: per provider, cost and row count must match the newest manifest.
+-- LEFT JOIN keeps a provider with no loaded rows, so it fails instead of vanishing.
+SELECT m.provider,
+       m.billed_cost                   AS manifest_cost,
+       COALESCE(SUM(c.BilledCost), 0)  AS loaded_cost,
+       m.row_count                     AS manifest_rows,
+       COUNT(c.ServiceProviderName)    AS loaded_rows
+FROM latest_manifests m               -- one row per provider and period
+LEFT JOIN clean_cost_and_usage c
+  ON c.ServiceProviderName = m.provider
+ AND c.BillingPeriodStart = m.billing_period_start
+WHERE m.billing_period_start = '2025-06-01T00:00:00Z'
+GROUP BY m.provider, m.billed_cost, m.row_count
+HAVING ABS(manifest_cost - loaded_cost) > 0.005
+    OR manifest_rows <> loaded_rows;   -- any row returned blocks the release`;
 }
 
 function render(){
   const p=pipeline();
   renderLand(p); renderValidate(p); renderConform(p); renderRestate(p); renderPublish(p);
 }
+function announce(msg){const a=$("announce");a.textContent="";setTimeout(()=>{a.textContent=msg;},50);}
+const plain=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent;};
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button[data-k]");
-  if(b){const k=b.dataset.k,v=b.dataset.v;S[k]=v;render();const n=document.querySelector(`button[data-k="${k}"][data-v="${v}"]`);if(n)n.focus();return;}
+  if(b){
+    const k=b.dataset.k,v=b.dataset.v;S[k]=v;render();
+    const nb=document.querySelector(`button[data-k="${k}"][data-v="${v}"]`);if(nb)nb.focus();
+    const f=FB[k];announce((f?`${f.ok?"Right.":"Not quite."} ${plain(f.fb)} `:"")+gateLine);
+  }
 });
-$("land-next").addEventListener("click",()=>{S.landed=Math.min(FILES.length,S.landed+1);render();});
-$("land-all").addEventListener("click",()=>{S.landed=FILES.length;render();});
-$("reset").addEventListener("click",()=>{S={...DEFAULTS};render();$("land").scrollIntoView({behavior:"smooth"});});
+$("land-next").addEventListener("click",()=>{S.landed=Math.min(FILES.length,S.landed+1);render();announce(`Landed ${FILES[S.landed-1].name.split("/").pop()}. ${gateLine}`);});
+$("land-all").addEventListener("click",()=>{S.landed=FILES.length;render();announce(`All four deliveries landed. ${gateLine}`);});
+$("reset").addEventListener("click",()=>{S={...DEFAULTS};render();const h=$("h-land");h.scrollIntoView({behavior:"smooth"});h.focus({preventScroll:true});announce("Started over. Nothing has landed.");});
 render();
 </script>
 </body>
