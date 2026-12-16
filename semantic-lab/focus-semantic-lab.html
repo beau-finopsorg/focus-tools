@@ -38,7 +38,7 @@ html:not(.bf-js) .sl-live{display:none}
 .sl-steps a:hover{background:var(--bf-code-bg);color:var(--bf-fg)}
 .sl-steps b{display:block;color:var(--bf-fg);font-weight:650}
 .sl-steps .n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--bf-code-bg);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-accent-fg);font-weight:700}
-@media (max-width:760px){.sl-steps .t{display:none}.sl-steps a{justify-content:center}}
+@media (max-width:760px){.sl-steps .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl-steps a{justify-content:center}}
 
 .sl-station{padding:44px 0;border-bottom:1px solid var(--bf-line);scroll-margin-top:calc(var(--bf-nav-h) + 76px)}
 .sl-station:last-of-type{border-bottom:0}
@@ -137,6 +137,14 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
 .sl-log{margin:10px 0 0;padding-left:1.2em;font-size:.9375rem}
 .sl-log li{margin:0 0 4px}
 
+.lab-next{padding:40px 0 56px;border-top:1px solid var(--bf-line)}
+.lab-next__eyebrow{margin:0 0 10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-accent-fg)}
+.lab-next__link{display:flex;flex-direction:column;gap:4px;max-width:560px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-fg);text-decoration:none}
+.lab-next__link:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2);text-decoration:none}
+.lab-next__link b{font-size:1.0625rem}
+.lab-next__link span{color:var(--bf-fg-2);font-size:.9375rem}
+.lab-next__all{margin:12px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
 </style>
 </head>
@@ -191,7 +199,7 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
 <section class="sl-station" id="drift" aria-labelledby="h-drift">
   <div class="bf-wrap">
     <header>
-      <span class="sl-week">Step 1 &middot; The problem</span>
+      <span class="sl-week">Station 1 &middot; The problem</span>
       <h2 id="h-drift">Three answers to one question</h2>
       <p>Finance, engineering, and an AI agent all read the same FOCUS table for June 2025. Each wrote its own SQL. Pick a question and compare.</p>
     </header>
@@ -208,7 +216,7 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
 <section class="sl-station" id="define" aria-labelledby="h-define">
   <div class="bf-wrap">
     <header>
-      <span class="sl-week">Step 2 &middot; The model</span>
+      <span class="sl-week">Station 2 &middot; The model</span>
       <h2 id="h-define">Define each KPI once</h2>
       <p>A semantic layer is a shared file of definitions: which column, which rows, which time window, and the words people use for it. Pick each KPI's definition. The linter flags choices that would make the number wrong or fragile, and the model on the right updates as you go.</p>
       <p>The format is <a href="https://ossie.apache.org/">Apache Ossie</a>, formerly the Open Semantic Interchange (OSI): a vendor-neutral YAML model that BI tools and agents can read. This lab writes version <code>0.3.0.dev0</code>, a draft. Ossie is pre-1.0, and its schema may change.</p>
@@ -226,7 +234,7 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
       <div class="sl-sticky">
         <div class="sl-yamlbar"><span>Draft model<b id="draft-ver"></b>, Apache Ossie YAML</span><button class="bf-btn bf-btn--sm bf-btn--ghost" type="button" id="dl-yaml">Download YAML</button></div>
         <pre class="sl-pre" id="yaml" tabindex="0" aria-label="Draft semantic model YAML"></pre>
-        <p class="sl-note">Each KPI is a dataset-scoped metric over the <code>cost_and_usage</code> dataset. Each FOCUS column's section and feature level ride in <code>nonportable_extensions</code>, because Ossie core has no slot for them.</p>
+        <p class="sl-note">Each KPI is a dataset-scoped metric over the <code>cost_and_usage</code> dataset. Each FOCUS column's section and feature level ride in <code>nonportable_extensions</code>, because Ossie core has no slot for them. Each metric's time window lives in its <code>ai_context</code> instructions, which Ossie passes to agents but does not enforce.</p>
       </div>
     </div>
   </div>
@@ -236,7 +244,7 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
 <section class="sl-station" id="publish" aria-labelledby="h-publish">
   <div class="bf-wrap">
     <header>
-      <span class="sl-week">Step 3 &middot; Connect consumers</span>
+      <span class="sl-week">Station 3 &middot; Connect consumers</span>
       <h2 id="h-publish">Publish, and point every consumer at the model</h2>
       <p>Publishing makes the model the one place KPIs are defined. Each consumer stops writing its own SQL and asks for a metric by name. Then try bypassing the layer for one consumer and watch the drift return.</p>
     </header>
@@ -253,7 +261,7 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
 <section class="sl-station" id="agent" aria-labelledby="h-agent">
   <div class="bf-wrap">
     <header>
-      <span class="sl-week">Step 4 &middot; Grounding</span>
+      <span class="sl-week">Station 4 &middot; Grounding</span>
       <h2 id="h-agent">Ask the agent</h2>
       <p>This is a mock agent with no language model: it matches the words in your question to the synonyms in the published model, exactly and visibly. A real agent uses a language model to read the question, but the grounding works the same way: it may only answer with a governed metric, and when nothing matches, or two things match, it says so instead of guessing.</p>
     </header>
@@ -271,7 +279,7 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
 <section class="sl-station" id="change" aria-labelledby="h-change">
   <div class="bf-wrap">
     <header>
-      <span class="sl-week">Step 5 &middot; Versioning</span>
+      <span class="sl-week">Station 5 &middot; Versioning</span>
       <h2 id="h-change">Change a definition, everywhere at once</h2>
       <p>Definitions change: a policy shifts, or someone finds a bug. With a semantic layer you change the model, publish a new version, and every consumer moves together. Without one, you hunt down every copy of the SQL.</p>
     </header>
@@ -279,7 +287,7 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
       <div>
         <div class="sl-card">
           <h3>Suggested change</h3>
-          <p class="sl-note" style="margin:0 0 10px">The FinOps team decides the annual support plan is a shared cost allocated by policy, so it should not count against tagging. Untagged spend should mean usage without a team tag.</p>
+          <p class="sl-note" style="margin:0 0 10px">Model providers quote token prices per million tokens, and the FinOps team wants internal reports in the same unit. Report the token unit cost per 1 million tokens, and swap the synonym "cost per 1000 tokens" for "cost per million tokens".</p>
           <button class="bf-btn bf-btn--sm" type="button" id="suggest">Apply this to the draft</button>
           <p class="sl-note">Also fix the synonym trap from step 2 if you have not. Any edit in step 2 counts.</p>
         </div>
@@ -303,10 +311,9 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
     </div>
     <div class="sl-next" id="handoff" hidden role="status">
       <h3>One definition, every consumer</h3>
-      <p>You published a model, connected two dashboards and an agent to it, and shipped a change that reached all three at once. Next, bring the same idea to your own data: start with the <a href="../export-lab/focus-export-lab.html">export lab</a>, then write your first metrics against your own FOCUS table.</p>
+      <p>You published a model, connected two dashboards and an agent to it, and shipped a change that reached all three at once.</p>
       <div class="bf-actions">
         <a class="bf-btn" href="https://ossie.apache.org/">Read the Ossie specification</a>
-        <a class="bf-btn bf-btn--ghost" href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">Back to the 30-day plan</a>
       </div>
     </div>
   </div>
@@ -314,11 +321,12 @@ details.sl-sql summary{cursor:pointer;font-weight:600;color:var(--bf-accent-fg);
 
 </div>
 
+<nav class="lab-next" aria-label="Next lab"><div class="bf-wrap"><p class="lab-next__eyebrow">Lab 9 of 9 &middot; You finished the labs</p><a class="lab-next__link" href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html"><b>From zero to FOCUS in 30 days</b><span>Take the same steps on your own data.</span></a><p class="lab-next__all"><a href="../#anomaly">All labs</a> &middot; <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a></p></div></nav>
 </main>
 
 <footer class="bf-footer">
   <div class="bf-wrap">
-    <p class="sl-source">Contoso Cloud and its data are fictional and synthetic; the month is the same one the export and anomaly labs use. Column names and section numbers follow the <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/releases/tag/v1.5" rel="noopener">FOCUS 1.5 release</a>. The model format is the <a href="https://ossie.apache.org/">Apache Ossie</a> (formerly the Open Semantic Interchange, or OSI) core specification, draft 0.3.0.dev0, which is pre-1.0 and may change. KPI formulas for effective savings rate and untagged cost follow the <a href="https://www.finops.org/kpi/effective-savings-rate-percentage/">FinOps Framework</a> <a href="https://www.finops.org/kpi/percentage-of-costs-associated-with-untagged-csp-cloud-resources/">KPI library</a>. The agent is a deterministic mock. This lab is a teaching exercise and is not itself normative.</p>
+    <p class="sl-source">Contoso Cloud and its data are fictional and synthetic; the month is the same one the export and anomaly labs use. Column names and section numbers follow the <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/releases/tag/v1.5" rel="noopener">FOCUS 1.5 release</a>. The model format is the <a href="https://ossie.apache.org/">Apache Ossie</a> (formerly the Open Semantic Interchange, or OSI) core specification, draft 0.3.0.dev0, which is pre-1.0 and may change. KPI formulas for effective savings rate and untagged cost follow the <a href="https://www.finops.org/kpi/effective-savings-rate-percentage/">FinOps Framework</a> <a href="https://www.finops.org/kpi/percentage-of-costs-associated-with-untagged-csp-cloud-resources/">KPI library</a>; effective savings rate uses ContractedCost as the on-demand equivalent, as the FOCUS <a href="https://focus.finops.org/focus_query/determine-effective-savings-rate-v1-5/">effective savings rate query</a> does. The agent is a deterministic mock. This lab is a teaching exercise and is not itself normative.</p>
 <!-- suite-footer: generated by beau-finopsorg.github.io/scripts/sync_chrome.py; edit there -->
     <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
     <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
@@ -573,12 +581,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const money=n=>(n<0?"-":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const sum=(rs,f)=>rs.reduce((a,r)=>a+(+r[f]||0),0);
 const clone=o=>JSON.parse(JSON.stringify(o));
-function fmtVal(kind,v){
+function fmtVal(kind,v,d){
   if(v===null||!isFinite(v)) return "n/a";
   if(kind==="money") return money(v);
   if(kind==="pct") return v.toFixed(2)+"%";
   if(kind==="ratio") return (v*100).toFixed(2)+"%";
-  if(kind==="unit") return "$"+v.toFixed(4)+" per 1,000 tokens";
+  if(kind==="unit") return d&&d.per==="m"?"$"+v.toFixed(2)+" per 1 million tokens":"$"+v.toFixed(4)+" per 1,000 tokens";
   return String(v);
 }
 function download(name,text){
@@ -605,12 +613,12 @@ const TIME={
 
 const OWN={
   finance:{name:"Finance dashboard",who:"Built by the finance analyst for the monthly close",
-    total:{sql:`SELECT SUM(BilledCost)\nFROM focus\nWHERE BillingPeriodStart = '${START}';`,
-      calc:()=>sum(TIME.billing.rows(),"BilledCost"),
-      note:"BilledCost by billing period is right for the invoice. It matches total effective spend this month only because the reservation's fees and its amortized cost both land in June. A month with an upfront purchase would split them."},
-    ai:{sql:`SELECT SUM(BilledCost)\nFROM focus\nWHERE BillingPeriodStart = '${START}'\n  AND ServiceName = 'AI Model Inference';`,
-      calc:()=>sum(TIME.billing.rows().filter(r=>r.ServiceName==="AI Model Inference"),"BilledCost"),
-      note:"Hard-codes one service name. It works until a provider adds or renames an AI service."}},
+    total:{sql:`SELECT SUM(CASE WHEN ChargeCategory = 'Purchase'\n                 AND ChargeFrequency = 'One-Time'\n                THEN BilledCost / 12 ELSE BilledCost END)\nFROM focus\nWHERE BillingPeriodStart = '${START}';`,
+      calc:()=>TIME.billing.rows().reduce((a,r)=>a+(r.ChargeCategory==="Purchase"&&r.ChargeFrequency==="One-Time"?r.BilledCost/12:r.BilledCost),0),
+      note:"Spreads the prepaid annual support plan over 12 months, as the general ledger does, so June carries $416.67 of the $5,000.00. Right for the books, but invisible to everyone else."},
+    ai:{sql:`SELECT SUM(BilledCost)\nFROM focus\nWHERE BillingPeriodStart = '${START}'\n  AND SubAccountName = 'ML Platform';`,
+      calc:()=>sum(TIME.billing.rows().filter(r=>r.SubAccountName==="ML Platform"),"BilledCost"),
+      note:"Treats the ML Platform sub-account as the AI cost center. The inference endpoint runs in the Production sub-account, so it is missed."}},
   eng:{name:"Engineering dashboard",who:"Built by a platform engineer for the weekly review",
     total:{sql:`SELECT SUM(EffectiveCost)\nFROM focus\nWHERE ChargeCategory = 'Usage'\n  AND ChargePeriodStart BETWEEN '2025-06-01' AND '2025-06-30';`,
       calc:()=>sum(TIME.closed.rows().filter(r=>r.ChargeCategory==="Usage"),"EffectiveCost"),
@@ -622,9 +630,9 @@ const OWN={
     total:{sql:`SELECT SUM(ListCost)\nFROM focus;`,
       calc:()=>sum(ROWS,"ListCost"),
       note:"Picked ListCost because the user said 'cost', and ignored discounts. It also has no time filter; this table happens to hold only June."},
-    ai:{sql:`SELECT SUM(ListCost)\nFROM focus\nWHERE ResourceType = 'GPU Cluster';`,
-      calc:()=>sum(ROWS.filter(r=>r.ResourceType==="GPU Cluster"),"ListCost"),
-      note:"Matched 'AI' to GPUs. It found the new GPU cluster and missed the inference endpoint."}}
+    ai:{sql:`SELECT SUM(ListCost)\nFROM focus\nWHERE ChargeDescription LIKE '%inference%';`,
+      calc:()=>sum(ROWS.filter(r=>/inference/i.test(r.ChargeDescription||"")),"ListCost"),
+      note:"Matched 'AI' to the word inference in charge descriptions. It found the inference endpoint and missed the GPU training cluster."}}
 };
 const CONSUMERS=["finance","eng","agent"];
 
@@ -663,7 +671,8 @@ const FIELDS=[
   {name:"effective_cost",col:"EffectiveCost",datatype:"Decimal"},
   {name:"billed_cost",col:"BilledCost",datatype:"Decimal"},
   {name:"list_cost",col:"ListCost",datatype:"Decimal"},
-  {name:"consumed_quantity",col:"ConsumedQuantity",datatype:"Decimal"}
+  {name:"contracted_cost",col:"ContractedCost",datatype:"Decimal"},
+  {name:"pricing_quantity",col:"PricingQuantity",datatype:"Decimal"}
 ];
 const COSTF={EffectiveCost:"effective_cost",BilledCost:"billed_cost",ListCost:"list_cost"};
 
@@ -696,27 +705,28 @@ const KPIS={
     rec:{cost:"EffectiveCost",scope:"category",time:"charge"},
     syn:["ai spend","spend on ai","ai cost","machine learning spend"]},
   untagged_pct:{display:"Untagged spend share",kind:"pct",direction:"lower_is_better",
-    desc:"FinOps Framework KPI: effective cost without the required tag, as a percentage of total effective cost.",
+    desc:"FinOps Framework KPI: effective cost without the required tag, as a percentage of total effective cost. Depends on the team field, which has only engine-specific expressions, so an engine without one cannot compute it.",
     controls:{cost:COST_OPTS,untag:[
       ["all","Any charge without a team tag","Counts every untagged dollar, purchases included."],
       ["usage","Usage without a team tag","Leaves out purchases, which often cannot carry resource tags."]],time:TIME_OPTS},
     rec:{cost:"EffectiveCost",untag:"all",time:"charge"},
     syn:["untagged","untagged spend","tagging coverage","missing tags"]},
   esr:{display:"Effective savings rate",kind:"ratio",direction:"higher_is_better",
-    desc:"FinOps Framework KPI, option 2: 1 minus actual spend with discounts over the same usage at list price.",
-    controls:{cats:[["usage","Usage only","Compares each usage row's effective cost with its list cost."],["all","All charge categories","Adds purchase rows too."]],time:TIME_OPTS},
+    desc:"FinOps KPI library, option 2: 1 minus actual spend with discounts over the same usage at the on-demand rate. In FOCUS that on-demand equivalent is ContractedCost (section 3.1.34): negotiated rates, before commitment discounts.",
+    controls:{cats:[["usage","Usage only","Compares each usage row's effective cost with its contracted cost."],["all","All charge categories","Adds purchase rows too."]],time:TIME_OPTS},
     rec:{cats:"usage",time:"charge"},
     syn:["effective savings rate","savings rate","esr","discount rate"]},
-  unit_tokens:{display:"Cost per 1,000 tokens",kind:"unit",direction:"lower_is_better",
-    desc:"Unit cost for inference: cost divided by consumed quantity, in one unit.",
+  unit_tokens:{display:"Token unit cost",kind:"unit",direction:"lower_is_better",
+    desc:"Unit cost for inference: cost divided by pricing quantity, in one unit.",
     controls:{cost:COST_OPTS,unit:[
       ["tokens","Only rows priced in '1000 Tokens'","One unit on both sides of the division."],
-      ["none","Every row with a quantity","Divides by whatever ConsumedQuantity holds."]],time:TIME_OPTS},
-    rec:{cost:"EffectiveCost",unit:"tokens",time:"charge"},
+      ["none","Every row with a quantity","Divides by whatever PricingQuantity holds."]],
+      per:[["k","Per 1,000 tokens","The unit this provider prices in."],["m","Per 1 million tokens","The unit most model providers quote."]],time:TIME_OPTS},
+    rec:{cost:"EffectiveCost",unit:"tokens",time:"charge"},init:{per:"k"},
     syn:["cost per token","unit cost","cost per 1000 tokens","token cost"]}
 };
 const KEYS=Object.keys(KPIS);
-const CTRL_LABEL={cost:"Cost column",cats:"Rows to include",time:"Time window",scope:"What counts as AI",untag:"What counts as untagged",unit:"Units in the division"};
+const CTRL_LABEL={cost:"Cost column",cats:"Rows to include",time:"Time window",scope:"What counts as AI",untag:"What counts as untagged",unit:"Units in the division",per:"Reporting unit"};
 
 const FIELD_SYN0={
   charge_period_start:["usage date","charge date","when it was used"],
@@ -724,7 +734,7 @@ const FIELD_SYN0={
 };
 function freshDraft(){
   const d={kpis:{},fieldSyn:clone(FIELD_SYN0)};
-  KEYS.forEach(k=>d.kpis[k]={...KPIS[k].rec,syn:[...KPIS[k].syn]});
+  KEYS.forEach(k=>d.kpis[k]={...KPIS[k].rec,...(KPIS[k].init||{}),syn:[...KPIS[k].syn]});
   return d;
 }
 let draft=freshDraft(), published=null, version=null, history=[];
@@ -739,11 +749,11 @@ function metricSql(k,d){
     case "ai_spend": return `SUM(${c}) FILTER (WHERE ${AI_PRED[d.scope]})`;
     case "untagged_pct": return `100.0 * COALESCE(SUM(${c}) FILTER (WHERE team IS NULL${d.untag==="usage"?" AND charge_category = 'Usage'":""}), 0) / SUM(${c})`;
     case "esr": return d.cats==="usage"
-      ?"1 - SUM(effective_cost) FILTER (WHERE charge_category = 'Usage') / SUM(list_cost) FILTER (WHERE charge_category = 'Usage')"
-      :"1 - SUM(effective_cost) / SUM(list_cost)";
-    case "unit_tokens": return d.unit==="tokens"
-      ?`SUM(${c}) FILTER (WHERE pricing_unit = '1000 Tokens') / SUM(consumed_quantity) FILTER (WHERE pricing_unit = '1000 Tokens')`
-      :`SUM(${c}) / SUM(consumed_quantity)`;
+      ?"1 - SUM(effective_cost) FILTER (WHERE charge_category = 'Usage') / SUM(contracted_cost) FILTER (WHERE charge_category = 'Usage')"
+      :"1 - SUM(effective_cost) / SUM(contracted_cost)";
+    case "unit_tokens": return (d.per==="m"?"1000 * ":"")+(d.unit==="tokens"
+      ?`SUM(${c}) FILTER (WHERE pricing_unit = '1000 Tokens') / SUM(pricing_quantity) FILTER (WHERE pricing_unit = '1000 Tokens')`
+      :`SUM(${c}) / SUM(pricing_quantity)`);
   }
 }
 // The same metric compiled to SQLite over the raw FOCUS table, for "Show the SQL".
@@ -770,12 +780,12 @@ function compute(k,d,rows){
       return 100*sum(rows.filter(r=>r.team===null&&(d.untag!=="usage"||U(r))),c)/t;
     }
     case "esr": {
-      const rs=d.cats==="usage"?rows.filter(U):rows, l=sum(rs,"ListCost");
+      const rs=d.cats==="usage"?rows.filter(U):rows, l=sum(rs,"ContractedCost");
       return l?1-sum(rs,"EffectiveCost")/l:null;
     }
     case "unit_tokens": {
       const rs=d.unit==="tokens"?rows.filter(r=>r.PricingUnit==="1000 Tokens"):rows;
-      const q=sum(rs,"ConsumedQuantity"); return q?sum(rs,c)/q:null;
+      const q=sum(rs,"PricingQuantity"); return q?(d.per==="m"?1000:1)*sum(rs,c)/q:null;
     }
   }
 }
@@ -784,14 +794,14 @@ function compute(k,d,rows){
 function lint(k,d,model){
   const out=[], c=d.cost;
   if(d.time==="closed") out.push(["bad","Closed date range drops June 30. FOCUS charge periods are half-open: start is inclusive and end is exclusive (sections 3.1.22 and 3.1.21). '2025-06-30T00:00:00Z' sorts after '2025-06-30', so BETWEEN misses the last day."]);
-  if(d.time==="billing"&&k!=="total_spend") out.push(["warn","The billing period groups cost by invoice, not by when it was used. Trends and unit costs should follow the charge period."]);
+  if(d.time==="billing") out.push(["warn","The billing period groups cost by invoice, not by when it was used. Trends and unit costs should follow the charge period."]);
   if(c==="ListCost") out.push(["bad","ListCost ignores every discount and commitment, so it overstates what you pay."]);
   if(c==="BilledCost"&&k==="unit_tokens") out.push(["bad","Unit economics need EffectiveCost. BilledCost is cash basis: usage covered by a commitment shows 0, and the fee shows up elsewhere."]);
   else if(c==="BilledCost") out.push(["warn","BilledCost is cash basis. Usage covered by a commitment shows 0 here, and the fee lands on Purchase rows. Use it to match invoices, not to measure consumption."]);
   if(k==="run_rate"&&d.cats==="all") out.push(["warn","Including Purchase rows puts the one-time $5,000.00 support plan into a run rate."]);
   if(k==="ai_spend"&&d.scope==="name") out.push(["warn","Name matching is fragile: it breaks when a provider adds or renames a service. ServiceCategory has allowed values (section 3.1.58)."]);
   if(k==="ai_spend"&&(d.scope==="team"||d.scope==="resource")) out.push(["bad","This measures something else: "+(d.scope==="team"?"team tags say who owns spend, not what the service is.":"one resource type, not the category of service.")]);
-  if(k==="esr"&&d.cats==="all") out.push(["bad","Purchase rows break the ratio: each prepaid reservation fee row has a list cost but an effective cost of 0, so it counts as pure savings."]);
+  if(k==="esr"&&d.cats==="all") out.push(["bad","Purchase rows break the ratio: each prepaid reservation fee row has a contracted cost but an effective cost of 0, so it counts as pure savings."]);
   if(k==="unit_tokens"&&d.unit==="none") out.push(["bad","Mixes units: GPU-Hours, Core-Hours, and GB all end up in the denominator. A unit cost needs one PricingUnit."]);
   // synonyms: shared across metrics or matching a field's own name
   const own=d.syn||[];
@@ -818,7 +828,7 @@ const worst=ls=>ls.some(l=>l[0]==="bad")?"bad":ls.some(l=>l[0]==="warn")?"warn":
 const q=s=>JSON.stringify(String(s));
 function focusExt(col,ind){
   const d=DOC[col];
-  return [`${ind}nonportable_extensions:`,`${ind}  - vendor_name: "FOCUS"`,`${ind}    data:`,
+  return [`${ind}nonportable_extensions:`,`${ind}  - vendor_name: "focus-community-lab"`,`${ind}    data:`,
     `${ind}      column: ${q(col)}`,`${ind}      section: ${q(d.s)}`,`${ind}      feature_level: ${q(LEVEL[d.l])}`,`${ind}      focus_version: "1.5"`];
 }
 function toYaml(model,ver){
@@ -851,12 +861,12 @@ function toYaml(model,ver){
     const K=KPIS[k], d=model.kpis[k];
     const tw=d.time==="charge"?"Filter on charge_period_start, half-open: >= start AND < end.":d.time==="billing"?"Filter on billing_period_start = the period start.":"Filter with charge_period_start BETWEEN the first and last day.";
     L.push(`      - name: ${q(k)}`,`        display_name: ${q(K.display)}`,`        expression:`,`          sql: ${q(metricSql(k,d))}`,
-      `        description: ${q(K.desc)}`,`        datatype: "Decimal"`,
+      `        description: ${q(K.desc+(k==="unit_tokens"?(d.per==="m"?" Reported per 1 million tokens.":" Reported per 1,000 tokens."):""))}`,`        datatype: "Decimal"`,
       `        ai_context:`,`          instructions: ${q(tw)}`);
     if(d.syn.length) L.push(`          synonyms:`,...d.syn.map(s=>`            - ${q(s)}`));
     L.push(`        extended_metadata:`,`          desired_direction: ${q(K.direction)}`);
   });
-  L.push(`nonportable_extensions:`,`  - vendor_name: "focus-semantic-lab"`,`    data:`,
+  L.push(`nonportable_extensions:`,`  - vendor_name: "focus-community-lab"`,`    data:`,
     `      model_version: ${q(ver||"draft")}`,
     `      note: "Ossie core has no field for a model's own version, so this lab keeps it here."`);
   return L.join("\n")+"\n";
@@ -880,8 +890,8 @@ function renderEditor(){
     h+=`<fieldset class="sl-choice"><legend>${CTRL_LABEL[ctl]}</legend><div class="sl-opts">`+opts.map(([val,lab,help])=>
       `<label class="sl-opt"><input type="radio" name="c-${ctl}" value="${val}" ${d[ctl]===val?"checked":""}><span>${esc(lab)}${K.rec[ctl]===val?'<span class="sl-rec">Recommended</span>':""}<small>${esc(help)}</small></span></label>`).join("")+`</div></fieldset>`;
   });
-  h+=`<div class="sl-value" aria-live="polite"><span>June 2025 value</span><b>${fmtVal(K.kind,v)}</b></div>`;
-  h+=`<div class="sl-lints" aria-live="polite">`+(ls.length?ls.map(([s,m])=>`<p class="sl-lint ${s}"><b>${s==="bad"?"Error":"Warning"}:</b> ${esc(m)}</p>`).join(""):`<p class="sl-lint ok">No issues. This definition matches the recommendation.</p>`)+`</div>`;
+  h+=`<div class="sl-value" aria-live="polite"><span>June 2025 value</span><b>${fmtVal(K.kind,v,d)}</b></div>`;
+  h+=`<div class="sl-lints" aria-live="polite">`+(ls.length?ls.map(([s,m])=>`<p class="sl-lint ${s}"><b>${s==="bad"?"Error":"Warning"}:</b> ${esc(m)}</p>`).join(""):`<p class="sl-lint ok">No issues.${Object.keys(K.rec).every(c=>d[c]===K.rec[c])?" This definition matches the recommendation.":""}</p>`)+`</div>`;
   h+=`<fieldset class="sl-choice"><legend>Synonyms (the words people and agents use)</legend>`+synEditor("k",sel,d.syn)+`</fieldset>`;
   h+=`<details class="sl-sql"><summary>Show the SQL</summary><p class="sl-note">Metric expression in the model:</p><pre class="sl-pre">${esc(metricSql(sel,d))}</pre><p class="sl-note">Compiled to SQLite over the FOCUS table:</p><pre class="sl-pre">${esc(compiledSql(sel,d))}</pre></details>`;
   $("editor").innerHTML=h;
@@ -938,7 +948,7 @@ function changes(){
     const a=published.kpis[k], b=draft.kpis[k], K=KPIS[k];
     Object.keys(K.controls).forEach(c=>{ if(a[c]!==b[c]){
       const lab=v=>(K.controls[c].find(o=>o[0]===v)||[])[1];
-      out.push(`${K.display}: ${CTRL_LABEL[c].toLowerCase()} changed from "${lab(a[c])}" to "${lab(b[c])}". Value ${fmtVal(K.kind,compute(k,a))} becomes ${fmtVal(K.kind,compute(k,b))}.`);
+      out.push(`${K.display}: ${CTRL_LABEL[c].toLowerCase()} changed from "${lab(a[c])}" to "${lab(b[c])}". Value ${fmtVal(K.kind,compute(k,a),a)} becomes ${fmtVal(K.kind,compute(k,b),b)}.`);
     }});
     const add=b.syn.filter(s=>!a.syn.includes(s)), rm=a.syn.filter(s=>!b.syn.includes(s));
     if(add.length) out.push(`${K.display}: added synonym${add.length>1?"s":""} "${add.join('", "')}".`);
@@ -982,7 +992,7 @@ function renderConsumers(){
       tiles=[["total_spend","Total spend",o.total.calc()],["ai_spend","AI spend",o.ai.calc()]].map(([k,lab,v])=>
         `<div class="sl-tile own"><span>${lab}<small>own SQL</small></span><b>${money(v)}</b></div>`).join("");
     }else{
-      tiles=VIEWS[c].map(k=>`<div class="sl-tile"><span>${KPIS[k].display}<small>metric("${k}") v${version}</small></span><b>${fmtVal(KPIS[k].kind,compute(k,published.kpis[k]))}</b></div>`).join("");
+      tiles=VIEWS[c].map(k=>`<div class="sl-tile"><span>${KPIS[k].display}<small>metric("${k}") v${version}</small></span><b>${fmtVal(KPIS[k].kind,compute(k,published.kpis[k]),published.kpis[k])}</b></div>`).join("");
     }
     return `<article class="sl-card"><h3>${o.name}</h3><p class="who">${by?"Writing its own SQL":"Reading the semantic model"}</p><div class="sl-tiles">${tiles}</div>`+
       (published?`<label class="sl-switch"><input type="checkbox" data-by="${c}" ${bypass[c]?"checked":""}>Bypass the semantic layer</label>`:"")+`</article>`;
@@ -1004,7 +1014,7 @@ function renderConsumers(){
 /* ============================================================
    8. Step 4: mock agent
    ============================================================ */
-const PRESETS=["What did we spend on AI in June?","What was our total cloud spend in June?","What is our effective savings rate?","How much of our spend is untagged?","What was our cost per 1000 tokens in June?","Show total spend by charge period start","What will we spend next quarter?"];
+const PRESETS=["What did we spend on AI in June?","What was our total cloud spend in June?","What is our effective savings rate?","How much of our spend is untagged?","What was our cost per token in June?","Show total spend by charge period start","What will we spend next quarter?"];
 $("presets").innerHTML=PRESETS.map(p=>`<button type="button" class="sl-q">${esc(p)}</button>`).join("");
 $("presets").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>ask(b.textContent)));
 $("askform").addEventListener("submit",e=>{e.preventDefault();const v=$("askin").value.trim();if(v){ask(v);$("askin").value="";}});
@@ -1049,22 +1059,22 @@ function ask(question){
     }else{
       const k=r.metric.k, d=published.kpis[k], K=KPIS[k];
       const call={tool:"query_metric",arguments:{model:"focus_cost_and_usage",model_version:version,metric:`cost_and_usage.${k}`,
-        time_filter:{field:d.time==="billing"?"billing_period_start":"charge_period_start",gte:START,lt:END}}};
+        time_filter:d.time==="billing"?{field:"billing_period_start",eq:START}:{field:"charge_period_start",gte:START,lt:END}}};
       let answer;
       if(r.group){
         const F=FIELDS.find(f=>f.name===r.group.f);
         call.arguments.group_by=[r.group.f];
         const rows=TIME[d.time].rows(), groups={};
         rows.forEach(x=>{const g=F.json?(x.team||"(none)"):String(x[F.col]).slice(0,F.time?10:undefined);(groups[g]=groups[g]||[]).push(x);});
-        const keys=Object.keys(groups).sort();
+        const keys=Object.keys(groups).sort().filter(g=>{const v=compute(k,d,groups[g]);return v!==null&&isFinite(v)&&!(K.kind==="money"&&Math.abs(v)<0.005);});
         answer=`${K.display} by ${r.group.f}, June 2025: ${keys.length} group${keys.length===1?"":"s"}.<ul class="sl-trace">`+
-          keys.slice(0,6).map(g=>`<li>${esc(g)}: ${fmtVal(K.kind,compute(k,d,groups[g]))}</li>`).join("")+(keys.length>6?`<li>and ${keys.length-6} more</li>`:"")+`</ul>`;
+          keys.slice(0,6).map(g=>`<li>${esc(g)}: ${fmtVal(K.kind,compute(k,d,groups[g]),d)}</li>`).join("")+(keys.length>6?`<li>and ${keys.length-6} more</li>`:"")+`</ul>`;
       }else{
-        answer=`${K.display} for June 2025 is <b>${fmtVal(K.kind,compute(k,d))}</b>.`;
+        answer=`${K.display} for June 2025 is <b>${fmtVal(K.kind,compute(k,d),d)}</b>.`;
       }
       html+=`<div class="sl-msg agent">${answer}<ul class="sl-trace"><li>Matched "${esc(r.metric.s)}" to metric <code>${k}</code> in model v${version}.</li>`+
         (r.group?`<li>Matched "by ${esc(r.group.s)}" to field <code>${r.group.f}</code>.</li>`:"")+
-        `<li>Time window from the metric's instructions: half-open, June 1 to July 1.</li></ul>`+
+        `<li>Time window from the metric's instructions: ${d.time==="billing"?"billing period starting June 1":"charge period, half-open, June 1 to July 1"}.</li></ul>`+
         `<details class="sl-sql"><summary>Show the tool call</summary><p class="sl-note">Illustrative: Ossie defines the model, not the agent's tool interface.</p><pre class="sl-pre">${esc(JSON.stringify(call,null,2))}</pre></details></div>`;
     }
   }
@@ -1075,7 +1085,9 @@ function ask(question){
    9. Step 5: change, diff, history
    ============================================================ */
 $("suggest").addEventListener("click",()=>{
-  draft.kpis.untagged_pct.untag="usage"; sel="untagged_pct"; refreshDraft();
+  const t=draft.kpis.unit_tokens; t.per="m";
+  t.syn=t.syn.filter(x=>x!=="cost per 1000 tokens"); if(!t.syn.includes("cost per million tokens")) t.syn.push("cost per million tokens");
+  sel="unit_tokens"; refreshDraft();
   $("define").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 });
 function lineDiff(a,b){
