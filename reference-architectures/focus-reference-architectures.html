@@ -73,7 +73,7 @@
 <nav class="bf-subnav" aria-label="Tools">
   <div class="bf-wrap bf-subnav__in">
     <a class="bf-subnav__label" href="../">Tools</a>
-    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-history/focus-column-history.html">Column history</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../reference-architectures/focus-reference-architectures.html" aria-current="page">Reference architectures</a></li><li><a href="../export-lab/focus-export-lab.html">Export lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul>
+    <ul class="bf-subnav__links"><li><a href="../schema-maps/FOCUS_Schema_Maps.html">Schema maps</a></li><li><a href="../spec-compare/focus-spec-compare.html">Spec compare</a></li><li><a href="../column-history/focus-column-history.html">Column history</a></li><li><a href="../column-graph/focus-column-graph.html">Column graph</a></li><li><a href="../reference-architectures/focus-reference-architectures.html" aria-current="page">Reference architectures</a></li><li><a href="../export-lab/focus-export-lab.html">Export lab</a></li><li><a href="../pipeline-lab/focus-pipeline-lab.html">Pipeline lab</a></li><li><a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a></li><li><a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li><li><a href="../commitment-lab/focus-commitment-lab.html">Commitment lab</a></li><li><a href="../reconciliation-lab/focus-reconciliation-lab.html">Reconciliation lab</a></li><li><a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li></ul>
     <div class="bf-subnav__aside"><a href="https://github.com/beau-finopsorg/focus-tools">GitHub</a></div>
   </div>
 </nav>
@@ -111,7 +111,7 @@
 
   <section class="ra-arch" id="warehouse" role="tabpanel" aria-labelledby="h-warehouse">
     <h2 id="h-warehouse">Team warehouse: load, model, report</h2>
-    <p class="ra-sum">Land every provider's export in one warehouse and model it in tested, version-controlled steps. The most common build for a team with data engineers.</p>
+    <p class="ra-sum">Land every provider's export in one warehouse and model it in tested, version-controlled steps. The most common build for a team with data engineers. The <a href="../pipeline-lab/focus-pipeline-lab.html">pipeline lab</a> walks through the hard parts.</p>
     <ol class="ra-flow">
       <li><span class="ra-step">1 · Get the data</span><b>Scheduled exports</b><span>Parquet into object storage from each provider. A converter fills in for sources without native FOCUS.</span></li>
       <li><span class="ra-step">2 · Prepare it</span><b>A warehouse with dbt</b><span>Raw, cleaned, and business-ready layers. Add owners, allocation, and currency here.</span></li>
@@ -160,7 +160,7 @@
     <h2 id="h-steps">The four steps, and where to practice them</h2>
     <ol>
       <li><b>Get the data.</b> Each provider's FOCUS export, as files or through an API. <a href="../export-lab/focus-export-lab.html">Export lab</a></li>
-      <li><b>Prepare it.</b> Load it, check it, and add who owns what. <a href="../allocation-lab/focus-allocation-lab.html">Allocation lab</a></li>
+      <li><b>Prepare it.</b> Load it, check it, and add who owns what. <a href="../pipeline-lab/focus-pipeline-lab.html">Pipeline lab</a> and <a href="../allocation-lab/focus-allocation-lab.html">allocation lab</a></li>
       <li><b>Define the metrics.</b> Write each KPI down once, including which cost column it uses. <a href="../semantic-lab/focus-semantic-lab.html">Semantic layer lab</a></li>
       <li><b>Use the numbers.</b> Dashboards, spreadsheets, and AI agents. <a href="../anomaly-lab/focus-anomaly-lab.html">Anomaly lab</a> and <a href="../reconciliation-lab/focus-reconciliation-lab.html">reconciliation lab</a></li>
     </ol>

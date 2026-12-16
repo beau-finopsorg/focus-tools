@@ -1,7 +1,7 @@
 ---
 title: "Tools | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-tools/"
-description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a column graph, and six hands-on labs."
+description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a column graph, and seven hands-on labs."
 ---
 
 # Every column. Every version. At a glance.
@@ -56,9 +56,10 @@ An interactive graph of the rules that connect columns, each one quoted from the
 
 ## Hands-on labs
 
-Six unofficial labs on the same synthetic FOCUS 1.5 month. The export and anomaly labs use live SQL in your browser and load the SQL engine from a CDN. The allocation, commitment, reconciliation, and semantic layer labs are for practitioners who would rather not write SQL, and run offline. The data is fictional and follows the 1.5 Cost and Usage columns. All six need JavaScript.
+Seven unofficial labs on the same synthetic FOCUS 1.5 month. The export and anomaly labs use live SQL in your browser and load the SQL engine from a CDN. The pipeline, allocation, commitment, reconciliation, and semantic layer labs are for practitioners who would rather not write SQL, and run offline. The data is fictional and follows the 1.5 Cost and Usage columns. All seven need JavaScript.
 
 - [Start with the export lab](https://beau-finopsorg.github.io/focus-tools/export-lab/focus-export-lab.html)
+- [Pipeline lab](https://beau-finopsorg.github.io/focus-tools/pipeline-lab/focus-pipeline-lab.html): land, validate, conform, and restate a month of FOCUS deliveries, then tie it out.
 - [Open the anomaly lab](https://beau-finopsorg.github.io/focus-tools/anomaly-lab/focus-anomaly-lab.html)
 - [Allocation lab](https://beau-finopsorg.github.io/focus-tools/allocation-lab/focus-allocation-lab.html): split the month across teams and export a showback.
 - [Commitment lab](https://beau-finopsorg.github.io/focus-tools/commitment-lab/focus-commitment-lab.html): size a commitment renewal against usage scenarios.
