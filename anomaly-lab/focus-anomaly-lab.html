@@ -96,6 +96,15 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
 .lab-source{margin:0 0 12px;font-size:.875rem}
 .lab-schema .lab-source{color:var(--bf-fg-2)}
 
+/* next lab */
+.lab-next{padding:40px 0 56px;border-top:1px solid var(--bf-line)}
+.lab-next__eyebrow{margin:0 0 10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-accent-fg)}
+.lab-next__link{display:flex;flex-direction:column;gap:4px;max-width:560px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line);color:var(--bf-fg);text-decoration:none}
+.lab-next__link:hover{box-shadow:inset 0 0 0 1px var(--bf-fg-2);text-decoration:none}
+.lab-next__link b{font-size:1.0625rem}
+.lab-next__link span{color:var(--bf-fg-2);font-size:.9375rem}
+.lab-next__all{margin:12px 0 0;font-size:.875rem;color:var(--bf-fg-2)}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
 </style>
 </head>
@@ -145,7 +154,7 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
     <button class="bf-btn bf-btn--sm bf-btn--ghost" id="resetbtn" type="button">Reset</button>
     <span class="bf-toolbar__spacer"></span>
     <div class="lab-prog" aria-live="polite">
-      <span id="progtext">0 of 5 answered</span>
+      <span id="progtext">0 of 7 answered</span>
       <span class="lab-meter" aria-hidden="true"><i id="fill"></i></span>
     </div>
   </div>
@@ -189,7 +198,8 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
             <li>The biggest daily total (June 10) was a <b>one-time Purchase</b>, a prepaid support plan, not a usage spike. Run-rate analysis filters <code>ChargeCategory = 'Usage'</code> (section 3.1.17).</li>
             <li><b>Virtual Machines</b> stepped up on June 18 with <b>flat usage</b>: a <b>rate change</b> from a lapsed commitment discount (section 3.1.24).</li>
             <li><b>AI Model Inference</b> rose from June 22 because a <b>new resource</b> (<code>gpu-cluster-07</code>) ramped up. Cost and quantity grew together, so this is <b>real consumption</b>.</li>
-            <li><b>Managed Database</b> fell to <b>zero</b> on June 25 and 26: a negative anomaly, either a data gap or a deleted resource.</li>
+            <li><b>Managed Database</b> fell to <b>zero</b> on June 25 and 26, but its rows stayed in the data with <code>ConsumedQuantity</code> 0: the database was stopped or idle, not a data gap. Missing rows point to a delivery gap; rows with zero quantity mean the provider metered nothing.</li>
+            <li><b>Content Delivery</b> stays within about 4% of its daily average all month, with no trend or step. That is <b>noise</b>, and an alert threshold should sit above it.</li>
           </ul>
         </div>
         <div id="qlist"></div>
@@ -198,6 +208,8 @@ kbd{padding:1px 6px;border-radius:5px;background:var(--bf-code-bg);box-shadow:in
     </div>
   </div>
 </div>
+
+<nav class="lab-next" aria-label="Next lab"><div class="bf-wrap"><p class="lab-next__eyebrow">Lab 3 of 9 &middot; Next up</p><a class="lab-next__link" href="../allocation-lab/focus-allocation-lab.html"><b>Allocation lab</b><span>Split the month across teams and decide who pays for shared and untagged cost.</span></a><p class="lab-next__all"><a href="../#anomaly">All labs</a> &middot; <a href="https://beau-finopsorg.github.io/focus-explainers/intro/focus-30-day-path.html">From zero to FOCUS in 30 days</a></p></div></nav>
 
 </main>
 
@@ -513,7 +525,7 @@ function runQuery(){
   try{ res=db.exec(q); }
   catch(e){ meta.className="lab-meta err"; meta.textContent="SQL error: "+e.message; return; }
   if(!res.length){ meta.textContent="Query ran. No rows returned."; return; }
-  const {columns,values}=res[0];
+  const {columns,values}=res[res.length-1];
   const shown=values.slice(0,MAXROWS);
   let html='<table class="bf-table bf-table--compact bf-table--sticky"><thead><tr>'+columns.map(c=>`<th scope="col">${esc(c)}</th>`).join("")+"</tr></thead><tbody>";
   html+=shown.map(row=>"<tr>"+row.map(v=>{const f=fmt(v);return `<td class="${f.cls}">${f.txt}</td>`;}).join("")+"</tr>").join("");
@@ -560,7 +572,11 @@ const QUERIES=[
   // Q4
   "SELECT substr(ChargePeriodStart,1,10) AS day,\n       ConsumedQuantity AS core_hours,\n       ListCost, EffectiveCost, BilledCost,\n       CommitmentDiscountId\nFROM focus\nWHERE ResourceId='vm-prod-fleet'\nORDER BY day;",
   // Q5
-  "SELECT substr(ChargePeriodStart,1,10) AS day, ResourceId,\n       ROUND(SUM(EffectiveCost),2) AS cost,\n       ROUND(SUM(PricingQuantity),1) AS qty,\n       ROUND(SUM(EffectiveCost)/NULLIF(SUM(PricingQuantity),0),3) AS unit_cost\nFROM focus\nWHERE ServiceName='AI Model Inference'\nGROUP BY day, ResourceId\nORDER BY day, ResourceId;"
+  "SELECT substr(ChargePeriodStart,1,10) AS day, ResourceId,\n       ROUND(SUM(EffectiveCost),2) AS cost,\n       ROUND(SUM(PricingQuantity),1) AS qty,\n       ROUND(SUM(EffectiveCost)/NULLIF(SUM(PricingQuantity),0),3) AS unit_cost\nFROM focus\nWHERE ServiceName='AI Model Inference'\nGROUP BY day, ResourceId\nORDER BY day, ResourceId;",
+  // Q6
+  "WITH daily AS (\n  SELECT ServiceName,\n         substr(ChargePeriodStart,1,10) AS day,\n         COUNT(*) AS row_count,\n         SUM(EffectiveCost) AS cost\n  FROM focus\n  WHERE ChargeCategory='Usage'\n  GROUP BY ServiceName, day\n),\nchange AS (\n  SELECT ServiceName, day, row_count, cost,\n         cost - LAG(cost) OVER (PARTITION BY ServiceName ORDER BY day) AS day_over_day\n  FROM daily\n)\nSELECT ServiceName, day, row_count,\n       ROUND(cost,2) AS cost,\n       ROUND(day_over_day,2) AS day_over_day\nFROM change\nWHERE day_over_day IS NOT NULL\nORDER BY day_over_day ASC\nLIMIT 10;",
+  // Q7
+  "WITH daily AS (\n  SELECT substr(ChargePeriodStart,1,10) AS day,\n         SUM(EffectiveCost) AS cost\n  FROM focus\n  WHERE ServiceName='Content Delivery'\n  GROUP BY day\n)\nSELECT ROUND(AVG(cost),2) AS avg_cost,\n       ROUND(MIN(cost),2) AS min_cost,\n       ROUND(MAX(cost),2) AS max_cost,\n       ROUND(100.0*(MIN(cost)-AVG(cost))/AVG(cost),1) AS low_pct,\n       ROUND(100.0*(MAX(cost)-AVG(cost))/AVG(cost),1) AS high_pct\nFROM daily;"
 ];
 
 const M=t=>`<code>${t}</code>`;
@@ -599,62 +615,99 @@ const STEPS=[
     `Sum ${M("EffectiveCost")} and ${M("PricingQuantity")}, then divide them for an implied unit cost. Use PricingQuantity, not ConsumedQuantity: the endpoint is priced per 1000 Tokens but measured in Tokens. Guard the divide with ${M("NULLIF(SUM(PricingQuantity),0)")}.`,
     `Order by day and resource, and note when a brand-new ${M("ResourceId")} first appears.`,
     "If cost and quantity rise together while unit cost stays flat, that is real consumption, not a broken discount."
+  ],
+  [ // Q6
+    `Reuse the Q3 shape: usage only, one total per service per day, and ${M("LAG")} for the day-over-day change.`,
+    `Add ${M("COUNT(*) AS row_count")} so you can tell a day with no rows from a day whose rows cost nothing.`,
+    `Drop each service's first day, where the change is NULL, then ${M("ORDER BY day_over_day ASC")} so the biggest drop comes first.`,
+    `Confirm it: filter to ${M("ResourceId='sql-primary'")} for June 24 to 27 and read ${M("ConsumedQuantity")} and ${M("ListUnitPrice")}.`
+  ],
+  [ // Q7
+    `Filter to ${M("ServiceName='Content Delivery'")} and build one total per day in a CTE.`,
+    `Over those days, take ${M("AVG")}, ${M("MIN")}, and ${M("MAX")} of the daily cost.`,
+    "Express the lowest and highest day as a percent away from the average.",
+    "Ask whether the band holds all month, or whether any day breaks out of it."
   ]
 ];
 
-// correct is the index of the correct option. Section numbers refer to FOCUS 1.5.
+// Options list the correct answer first. shuffled() reorders them with a fixed seed per
+// question, so the answer's position varies but is the same on every load.
+// Section numbers refer to FOCUS 1.5.
+function shuffled(opts,seed){
+  let s=seed; const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};
+  const idx=opts.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  return {opts:idx.map(i=>opts[i]),correct:idx.indexOf(0)};
+}
 const QUESTIONS=[
-  { id:"q1", tag:"Q1 · warm-up", title:"What does the month look like?",
+  { id:"q1", tag:"Question 1 &middot; Warm-up", title:"What does the month look like?", seed:17,
     desc:`Get the shape of the data first: total ${M("EffectiveCost")} (section 3.1.37) by day.`,
     options:[
-      "Every day is essentially flat, so there is nothing to investigate.",
       "The daily total is mostly stable but has a huge one-day peak plus a clear step up in the back half of the month.",
-      "Spend declines steadily all month."
+      "Mostly flat, with one peak day that accounts for all of the volatility.",
+      "Spend climbs steadily all month, with no single standout day."
     ],
-    correct:1,
     reveal:"Right. One day (June 10) spikes far above the rest, and from roughly the third week the baseline steps up. That is the volatility the alert flagged. Now you have to explain each piece."
   },
-  { id:"q2", tag:"Q2", title:"The biggest day is not what it looks like",
-    desc:`One day towers over the rest. The query shows each day's total next to the total of only its ${M("Usage")} charges. ${M("ChargeCategory")} is defined in section 3.1.17, and section 2.5 covers charge categorization. What is going on with the peak?`,
+  { id:"q2", tag:"Question 2 &middot; Purchases", title:"The biggest day is not what it looks like", seed:8,
+    desc:`One day towers over the rest. Write a query that shows each day's total next to the total of only its ${M("Usage")} charges. ${M("ChargeCategory")} is defined in section 3.1.17, and section 2.5 covers charge categorization. What is going on with the peak?`,
     options:[
-      "June 10 is a real runaway: usage exploded and needs to be shut down.",
       "June 10 is a one-time Purchase (a prepaid support plan). Strip out non-Usage charges before judging run-rate.",
-      "June 10 is a billing error and should be deleted from the data."
+      "June 10 is a usage spike: a batch job ran for one day and then stopped.",
+      "June 10 carries a correction for May that the provider restated into June."
     ],
-    correct:1,
-    reveal:`Correct. Compare ${M("all_charges")} with ${M("usage_only")} for June 10: the peak vanishes once you keep only ${M("ChargeCategory='Usage'")}. The $5,000 is a <b>Purchase</b> (an annual support plan), which is expected, non-recurring, and not part of run-rate. Filtering ${M("ChargeCategory")} is the first move in almost every FOCUS anomaly workflow.`
+    reveal:`Correct. Compare ${M("all_charges")} with ${M("usage_only")} for June 10: the peak vanishes once you keep only ${M("ChargeCategory='Usage'")}. The $5,000 is a <b>Purchase</b> (an annual support plan), which is expected, non-recurring, and not part of run-rate. A correction would carry ${M("ChargeClass")} 'Correction'. Filtering ${M("ChargeCategory")} is the first move in almost every FOCUS anomaly workflow.`
   },
-  { id:"q3", tag:"Q3", title:"Find the step-change",
-    desc:"Ignore purchases and look at usage only. A window function computes day-over-day change per service, sorted by biggest jump. Which service stepped up, and when?",
+  { id:"q3", tag:"Question 3 &middot; Step-change", title:"Find the step-change", seed:9,
+    desc:"Ignore purchases and look at usage only. Write a query that computes day-over-day change per service with a window function, sorted by biggest jump. Which service stepped up, and when?",
     options:[
-      "Object Storage, because it grows every single day.",
       "Virtual Machines, with a large jump on June 18 that then stays elevated.",
+      "Object Storage: its steady daily growth is the anomaly.",
+      "AI Model Inference on June 22, when the GPU cluster first appears.",
       "Content Delivery, because it swings up and down all month."
     ],
-    correct:1,
-    reveal:`Correct. The largest day-over-day jump is <b>Virtual Machines on June 18</b> (+$230), and it holds at the new level. Object Storage does creep upward, but slowly: a trend, not a step-change. Content Delivery's wiggle is baseline noise.`
+    reveal:`Correct. The largest day-over-day jump is <b>Virtual Machines on June 18</b> (+$230), and it holds at the new level. AI Model Inference rises on June 22 too, by less, and keeps climbing: that is question 5. Object Storage does creep upward, but slowly: a trend, not a step-change. Content Delivery's wiggle is baseline noise.`
   },
-  { id:"q4", tag:"Q4", title:"Usage growth, or a rate change?",
-    desc:`Zoom in on the resource behind the spike. The query lines up ${M("ConsumedQuantity")} (section 3.1.31), ${M("ListCost")} (3.1.42), ${M("EffectiveCost")} (3.1.37), ${M("BilledCost")} (3.1.8), and ${M("CommitmentDiscountId")} (3.1.24) per day.`,
+  { id:"q4", tag:"Question 4 &middot; Rate change", title:"Usage growth, or a rate change?", seed:19,
+    desc:`Zoom in on the resource behind the spike. Write a query that lines up ${M("ConsumedQuantity")} (section 3.1.31), ${M("ListCost")} (3.1.42), ${M("EffectiveCost")} (3.1.37), ${M("BilledCost")} (3.1.8), and ${M("CommitmentDiscountId")} (3.1.24) per day.`,
     options:[
-      "Usage grew, so more Core-Hours were consumed.",
       "A rate change: usage stayed flat at 500 Core-Hours while EffectiveCost jumped to meet ListCost and CommitmentDiscountId went NULL. A commitment discount lapsed.",
-      "A new region was added, doubling the footprint."
+      "Usage grew, so more Core-Hours were consumed.",
+      "A price increase: the provider raised the VM's list price on June 18."
     ],
-    correct:1,
-    reveal:`Correct. ${M("ConsumedQuantity")} is a flat 500 the whole month, yet ${M("EffectiveCost")} jumps from $200 to $430 on June 18, exactly where ${M("CommitmentDiscountId")} becomes NULL and EffectiveCost meets ListCost. Under 1.5, ${M("BilledCost")} was 0 on the covered days because the recurring purchase row carried the cash, so the invoice moved from $200 to $430 a day as well. Cost rose with no change in usage: the <b>commitment expired</b>. The fix is to renew coverage, not to shut anything down.`
+    reveal:`Correct. ${M("ConsumedQuantity")} is a flat 500 the whole month, and so is ${M("ListCost")}, yet ${M("EffectiveCost")} jumps from $200 to $430 on June 18, exactly where ${M("CommitmentDiscountId")} becomes NULL and EffectiveCost meets ListCost. ${M("BilledCost")} was 0 on the covered days because the recurring purchase row carried the cash, so the invoice moved from $200 to $430 a day as well. Cost rose with no change in usage: the <b>commitment expired</b>. The fix is to renew coverage, not to shut anything down.`
   },
-  { id:"q5", tag:"Q5", title:"A second riser: same story?",
+  { id:"q5", tag:"Question 5 &middot; New resource", title:"A second riser: same story?", seed:12,
     desc:`AI Model Inference also climbs late in the month. Break it down by ${M("ResourceId")} and watch cost, quantity, and unit cost together. Same anomaly as the VMs?`,
     options:[
-      "Yes, identical to the VMs: a lapsed discount with flat usage.",
       "No. A brand-new resource (gpu-cluster-07) appears on June 22 and ramps. Cost and quantity grow together, so its unit_cost stays at $3. This is genuine new consumption.",
-      "No. It is the same June 10 support-plan purchase showing up again."
+      "Yes, identical to the VMs: a lapsed discount with flat usage.",
+      "No. The inference endpoint's token price rose late in the month."
     ],
-    correct:1,
-    reveal:`Correct. Split by ${M("ResourceId")} and the steady ${M("inf-endpoint-01")} is unchanged. The rise comes entirely from <b>gpu-cluster-07</b>, which first appears June 22 and ramps. Because ${M("cost")} and ${M("qty")} climb in lockstep, ${M("unit_cost")} holds at $3, the opposite signature of the VM case. This is <b>real consumption growth</b>, a new GPU cluster to review for ownership and budget.`
+    reveal:`Correct. Split by ${M("ResourceId")} and the steady ${M("inf-endpoint-01")} is unchanged, at $0.002 per 1000 Tokens. The rise comes entirely from <b>gpu-cluster-07</b>, which first appears June 22 and ramps. Because ${M("cost")} and ${M("qty")} climb in lockstep, ${M("unit_cost")} holds at $3, the opposite signature of the VM case. This is <b>real consumption growth</b>, a new GPU cluster to review for ownership and budget.`
+  },
+  { id:"q6", tag:"Question 6 &middot; Drop to zero", title:"The anomaly the totals hide", seed:2,
+    desc:`The GPU ramp lifts the daily totals, which hides a fall elsewhere. Write a query that orders each service's day-over-day change ascending, so the biggest drop comes first, with a ${M("row_count")} per day. What happened?`,
+    options:[
+      "Managed Database fell to $0 on June 25 and 26. Its rows are still there with ConsumedQuantity 0, so the database was stopped or idle, not missing from the data.",
+      "Managed Database rows are missing on June 25 and 26: a data gap the provider will backfill.",
+      "AI Model Inference fell on June 25 as traffic moved to gpu-cluster-07.",
+      "Nothing fell: every service is flat or rising in the back half of the month."
+    ],
+    reveal:`Correct. The biggest drop is <b>Managed Database on June 25</b> (&minus;$90.47), and June 26 stays at $0 before usage returns on June 27. ${M("row_count")} is still 1 on those days: the row is there with ${M("ConsumedQuantity")} 0 and its ${M("ListUnitPrice")} intact (section 3.1.43), so the database was <b>stopped or idle</b>. A data gap looks different: the rows are missing. Zero-quantity rows need an explanation from the owner; missing rows need one from the provider.`
+  },
+  { id:"q7", tag:"Question 7 &middot; Noise", title:"Is this swing an anomaly?", seed:11,
+    desc:`Content Delivery moves up and down every day. Write a query that compares its lowest and highest daily ${M("EffectiveCost")} with its average. Is the swing an anomaly?`,
+    options:[
+      "No. Every day stays within about 4% of its $24.85 average, with no trend or step. That is noise, and an alert threshold should sit above it.",
+      "Yes. It changes direction almost every day, a sign of an unstable service.",
+      "Yes. Any day-over-day change of more than a few percent should trigger an alert.",
+      "Cannot tell without hourly data."
+    ],
+    reveal:`Correct. Daily cost runs from $24.05 to $25.75 around a $24.85 average: 3.2% below to 3.6% above, all month, with no trend and no step. Set the alert threshold above that band, or it will fire on ordinary days. The anomalies worth chasing broke out of their band: the purchase on June 10, the rate change on June 18, the GPU ramp from June 22, and the database at zero on June 25 and 26.`
   }
 ];
+QUESTIONS.forEach(qu=>Object.assign(qu,shuffled(qu.options,qu.seed)));
 const solved=new Array(QUESTIONS.length).fill(false);
 
 document.getElementById("qlist").innerHTML=QUESTIONS.map((qu,i)=>`
@@ -663,7 +716,7 @@ document.getElementById("qlist").innerHTML=QUESTIONS.map((qu,i)=>`
     <h3 id="${qu.id}-h">${qu.title}</h3>
     <p class="desc">${qu.desc}</p>
     <div class="lab-choices" role="group" aria-labelledby="${qu.id}-h">
-      ${qu.options.map((o,j)=>`<button type="button" class="lab-choice" data-q="${i}" data-j="${j}">${esc(o)}</button>`).join("")}
+      ${qu.opts.map((o,j)=>`<button type="button" class="lab-choice" data-q="${i}" data-j="${j}">${esc(o)}</button>`).join("")}
     </div>
     <p class="lab-fb" id="${qu.id}-fb" role="status"></p>
     <div class="lab-reveal" id="${qu.id}-reveal" hidden>${qu.reveal}</div>

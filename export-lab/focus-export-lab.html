@@ -1147,7 +1147,7 @@ const TASKS=[
       "Usage rows show BilledCost 0 until the billing period closes and the invoice is issued",
       "Purchase rows carry sales tax in BilledCost, which EffectiveCost leaves out"]; },
     why:"While the VM reservation lasts, the covered Usage rows show BilledCost 0 and an amortized EffectiveCost, and the daily reservation fee is a Purchase row with BilledCost and an EffectiveCost of 0 (sections 3.1.8 and 3.1.37). Tax would be its own Tax row, and the period here is already invoiced. Use BilledCost to match invoices, and EffectiveCost to see what consumption truly cost." },
-  { title:"Add a second provider. Who hosts your AI spend?", seed:2,
+  { title:"Add a second provider. Who hosts your AI spend?", seed:11,
     desc:"Your team also pays Fabrikam AI, a fictional AI SaaS. Load its FOCUS export into the same focus table, then split AI spend by the provider you pay (ServiceProviderName) and the provider whose infrastructure runs it (HostProviderName).",
     needsFab:true,
     sql:"SELECT ServiceProviderName,\n       HostProviderName,\n       ROUND(SUM(EffectiveCost),2) AS effective_cost\nFROM focus\nWHERE ServiceCategory = 'AI and Machine Learning'\nGROUP BY ServiceProviderName, HostProviderName\nORDER BY effective_cost DESC;",
