@@ -1,7 +1,7 @@
 ---
 title: "Tools | FOCUS community (unofficial)"
 url: "https://beau-finopsorg.github.io/focus-tools/"
-description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, reference architectures, a column graph, and nine hands-on labs."
+description: "Unofficial, open-source tools for the FinOps Open Cost and Usage Specification: interactive schema maps for versions 1.0 through 1.5, printable PDFs, a version diff, a change map, reference architectures, a column graph, and nine hands-on labs."
 ---
 
 # Every column. Every version. At a glance.
@@ -41,6 +41,12 @@ Print-ready PDFs, one page per version, printed from the interactive map so the 
 A word-level diff of any section of the published specification between two versions. It reads focus.finops.org live, so it shows the pages as they are today. Covers 0.5 through 1.5. Version 1.5 is bundled from the official release until focus.finops.org serves it.
 
 - [Compare two versions](https://beau-finopsorg.github.io/focus-tools/spec-compare/focus-spec-compare.html)
+
+## Change map
+
+Pick any two versions. Every column, feature, and use case is sorted by whether its data contract or rules changed, with the changelog's own words and links to the official migration guidance. A community reading of the specification and its changelogs, which are authoritative.
+
+- [Open the change map](https://beau-finopsorg.github.io/focus-tools/change-map/focus-change-map.html)
 
 ## Reference architectures
 
