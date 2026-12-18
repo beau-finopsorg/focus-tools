@@ -17,7 +17,7 @@ These tools are a personal and community project by Beau Nelford, FOCUS Technica
 
 ## Website
 
-The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare and column history tools, the reference architectures, the column graph, and nine hands-on labs (export, pipeline, anomaly, allocation, unit economics, commitment, forecasting, reconciliation, semantic layer), with the unofficial banner on the landing page.
+The tools are published at https://beau-finopsorg.github.io/focus-tools/. That site is the interactive schema maps (FOCUS 1.0 through 1.5), the version PDFs, the spec compare, column history, and change map tools, the reference architectures, the column graph, and nine hands-on labs (export, pipeline, anomaly, allocation, unit economics, commitment, forecasting, reconciliation, semantic layer), with the unofficial banner on the landing page.
 
 Version 1.5 was ratified on December 3, 2026.
 
@@ -29,6 +29,7 @@ The site is GitHub Pages from the `main` branch, root (`/`) folder. There is no 
 - [Reference architectures](reference-architectures/focus-reference-architectures.html).
 - [Spec compare](spec-compare/focus-spec-compare.html): word-level diff of any section between two published versions. It reads the specification live from focus.finops.org and covers 0.5 through 1.5. Version 1.5 is bundled in `spec-compare/data/` from the v1.5 release until that site serves it.
 - [Column history](column-history/focus-column-history.html): every column across 1.0 to 1.5, with a timeline of what changed in each version and a word-level diff of its definition. Its data is generated from the schema maps by `column-history/build-data.py`; rerun it after changing the map (`--check` reports drift). The schema maps open it in their side panel.
+- [Change map](change-map/focus-change-map.html): every column, feature, and use case between two versions, sorted by data contract and rules changes. Data is built from the FOCUS_Spec release tags by `change-map/build-data.py`; see [its README](change-map/README.md).
 - [Column graph](column-graph/focus-column-graph.html): interactive graph of the rules that connect columns, quoted from the specification. Covers 1.0 through 1.5, including the SKU Price preview dataset.
 - [Export lab](export-lab/focus-export-lab.html): hands-on companion to "From zero to FOCUS in 30 days". Pick a delivery method (CSV, Parquet, API, or data share), open the export as raw text, a spreadsheet, and a database, load it into sql.js with and without types, run four graded queries, and add a second provider. It uses the anomaly lab's dataset and table name, so the two labs chain. It needs JavaScript and loads sql.js from a CDN.
 - [Pipeline lab](pipeline-lab/focus-pipeline-lab.html): no-SQL lab. Land four deliveries of one month, validate them against FOCUS rules, conform a FOCUS 1.2 file to 1.5, handle restated billing periods, and publish a table that ties out to the manifests. Runs offline.
