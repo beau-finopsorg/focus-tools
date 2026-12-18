@@ -1,6 +1,6 @@
-# Upgrade planner
+# FOCUSed Change Map
 
-Interactive tool: [focus-upgrade-planner.html](focus-upgrade-planner.html). It answers one question: if you
+Interactive tool: [focus-change-map.html](focus-change-map.html). It answers one question: if you
 built on FOCUS version X, or are moving from X to Y, what can you rely on and what do you have to revisit?
 Pick two versions and a dataset to see, for every column, whether its rules stayed the same, changed only in
 wording, or changed in substance, with the reasons; which columns are new, deprecated, or removed; how the
@@ -12,13 +12,13 @@ State lives in the URL hash: `#from=v1-0&to=v1-5&ds=cost-and-usage&tab=columns&f
 
 ## Data
 
-`data/planner.js` is generated from the FOCUS specification source, the
+`data/changes.js` is generated from the FOCUS specification source, the
 [FOCUS_Spec](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec) repository at tags `v1.0`
 through `v1.5`, plus `data/use-cases.json`. Rebuild it with a local clone:
 
-    python3 upgrade-planner/build-data.py --spec ../FOCUS_Spec      # or set FOCUS_SPEC_REPO
-    python3 upgrade-planner/build-data.py --check                   # exit 1 if planner.js is stale
-    python3 upgrade-planner/build-data.py --review                  # also list the unconfirmed cases
+    python3 change-map/build-data.py --spec ../FOCUS_Spec      # or set FOCUS_SPEC_REPO
+    python3 change-map/build-data.py --check                   # exit 1 if changes.js is stale
+    python3 change-map/build-data.py --review                  # also list the unconfirmed cases
 
 The clone is read with `git show TAG:path`; nothing is checked out. Without a clone, `--check` prints a note
 and exits 0, so CI runners without one pass. The build also compares column presence per version and
