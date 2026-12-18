@@ -60,38 +60,80 @@ KW_MAP = {"REQUIRED": "MUST", "SHALL": "MUST", "SHALL NOT": "MUST NOT", "RECOMME
 SPLIT_RE = re.compile(r"(?:,\s*and|,|;|\s+and)\s+(?=(?:MUST|SHOULD|MAY|is RECOMMENDED|is REQUIRED|is OPTIONAL)\b)")
 IGNORED_CONSTRAINTS = {"dataset", "operating model conditions"}
 CONTRACT_KEYS = ("column type", "data type", "feature level", "allows nulls", "value format")
-CHANGELOG_12 = ("Normative requirements guidelines have been applied to all columns. While the formatting has "
-                "changed significantly, the vast majority of such changes are not material unless specifically "
-                "called out in the below list.")
-REASON_12 = ("1.2 restructured all columns into requirement lists; the 1.2 changelog says these changes are "
-             "not material unless listed")
-# Manual decisions after human review: {"<ds>/<ColumnId>@<to version>": {"c": class, "why": text}}.
-def _o(c: str, why: str) -> dict:
-    return {"c": c, "why": why}
+REASON_12 = ("1.2 rewrote every column as a requirement list. Its changelog says \"the vast majority\" of those "
+             "changes are not material unless it lists them. This column is not listed, so its differences count "
+             "as reworded.")
+REASON_12_ADD = ("1.2 rewrote every column as a requirement list, and its changelog does not list this column, but "
+                 "1.2 adds a requirement. A reviewer should confirm it only restates 1.1.")
+REVIEWED = "2026-12-17"  # date of the review that settled the decisions below
+
+
+# Reviewed decisions: {"<ds>/<ColumnId>@<to version>": decision}. "editorial" shows as Reworded, "normative" as
+# Rules changed, and "review" as Needs review (counted as a rules change). Each is published on the page.
+def _o(c: str, why: str, date: str = REVIEWED) -> dict:
+    return {"c": c, "why": why, "date": date}
 
 
 OVERRIDES: dict[str, dict] = {
-    "cost-and-usage/BillingAccountId@1.2": _o("normative", "'globally unique' became 'unique within a provider', a weaker guarantee"),
-    "cost-and-usage/ContractedUnitPrice@1.1": _o("editorial", "presence wording only: 'billing data' and 'concept' became 'FOCUS dataset' and 'concepts'"),
-    "cost-and-usage/ChargeClass@1.1": _o("editorial", "not in the 1.1 changelog; 'charges invoiced in a previous billing period' restated as 'a previously invoiced billing period'"),
-    "cost-and-usage/CommitmentDiscountStatus@1.1": _o("editorial", "drops a 1.0 sentence that wrongly named CommitmentDiscountCategory; values unchanged"),
-    "cost-and-usage/AvailabilityZone@1.3": _o("normative", "presence now depends on the host provider, not the provider"),
-    "cost-and-usage/RegionId@1.3": _o("normative", "presence now depends on the host provider, not the provider"),
-    "cost-and-usage/RegionName@1.3": _o("normative", "presence now depends on the host provider, not the provider"),
-    "cost-and-usage/BillingAccountType@1.3": _o("normative", "presence now depends on the invoice issuer, not the provider"),
-    "cost-and-usage/Tags@1.3": _o("normative", "tag duties move from the provider to the data generator"),
-    "cost-and-usage/InvoiceIssuerName@1.3": _o("editorial", "changelog: display name changed; 'the column ID and definition remains the same'"),
-    "cost-and-usage/AllocatedResourceId@1.4": _o("normative", "presence now depends on the data generator, not the service provider"),
-    "cost-and-usage/AllocatedResourceName@1.4": _o("normative", "presence now depends on the data generator, not the service provider"),
-    "cost-and-usage/AllocatedTags@1.4": _o("normative", "data generator tag requirements removed and rewritten"),
-    "cost-and-usage/ChargeClass@1.4": _o("normative", "corrections now keyed to a previously closed, not invoiced, billing period"),
-    "cost-and-usage/ContractedCost@1.4": _o("editorial", "'match' and 'be equal to' are the same requirement"),
-    "cost-and-usage/ListCost@1.4": _o("editorial", "'match' and 'be equal to' are the same requirement"),
-    "cost-and-usage/HostProviderName@1.4": _o("editorial", "'equal' became 'match'"),
-    "cost-and-usage/SkuId@1.4": _o("editorial", "'equal' became 'match'"),
-    "cost-and-usage/SkuPriceId@1.4": _o("normative", "'support the lookup' became 'be a valid reference to' ListUnitPrice and ContractedUnitPrice"),
-    "cost-and-usage/ServiceCategory@1.5": _o("editorial", "changelog: descriptions made technology-agnostic; 'Values are unchanged'"),
+    "cost-and-usage/BillingAccountId@1.2": _o("editorial", "1.1 already said \"globally unique identifier within a provider\"; 1.2 says \"unique identifier within a provider\". The scope did not change, as with CommitmentDiscountId and CapacityReservationId in 1.2."),
+    "cost-and-usage/SubAccountId@1.2": _o("review", "1.2 adds \"MUST NOT be null when a charge is related to a sub account\"; 1.1 said only when it must be null."),
+    "cost-and-usage/BillingCurrency@1.2": _o("editorial", "1.1 already required ISO 4217 three-letter codes through Currency Code Format; 1.2 states \"national currency\" directly."),
+    "cost-and-usage/BillingPeriodEnd@1.2": _o("editorial", "1.1 already said it \"MUST be an exclusive value\"."),
+    "cost-and-usage/BillingPeriodStart@1.2": _o("editorial", "1.1 already said it \"MUST be an inclusive value\"."),
+    "cost-and-usage/CapacityReservationStatus@1.2": _o("normative", "1.1 required the \"Used\" label only if the provider supported it; 1.2 requires it for every charge that is the used portion."),
+    "cost-and-usage/ChargeClass@1.2": _o("editorial", "The 1.1 rule (\"Correction\" for a correction to a previously invoiced billing period) was split into a MUST NOT be null rule and a value rule."),
+    "cost-and-usage/CommitmentDiscountId@1.2": _o("editorial", "The 1.1 null rules and \"global uniqueness within the provider\" were restated as requirement bullets."),
+    "cost-and-usage/CommitmentDiscountName@1.2": _o("editorial", "\"Null if the charge is not related to a commitment discount\" was restated as \"null when CommitmentDiscountId is null\", the same condition."),
+    "cost-and-usage/ContractedCost@1.2": _o("editorial", "The 1.1 formula and its exception for corrections were restated as \"MUST match\" plus a MAY for corrections."),
+    "cost-and-usage/ContractedUnitPrice@1.2": _o("editorial", "The 1.1 formula and its exception for corrections were restated as \"MUST match\" plus a MAY for corrections."),
+    "cost-and-usage/ListCost@1.2": _o("editorial", "The 1.1 formula and its exception for corrections were restated as \"MUST match\" plus a MAY for corrections."),
+    "cost-and-usage/ListUnitPrice@1.2": _o("editorial", "The 1.1 formula and its exception for corrections were restated as \"MUST match\" plus a MAY for corrections."),
+    "cost-and-usage/PricingQuantity@1.2": _o("editorial", "The 1.1 formula and its exception for corrections were restated as \"MUST match\" plus a MAY for corrections. The dropped \"MAY be negative\" for corrections loses nothing; 1.2 sets no non-negative rule."),
+    "cost-and-usage/ProviderName@1.2": _o("editorial", "Type String and \"MUST NOT contain null values\" were already in 1.1; 1.2 restates them as bullets."),
+    "cost-and-usage/ResourceName@1.2": _o("review", "1.2 adds \"MUST be null when ResourceId is null or when the resource does not have an assigned display name\"; 1.1 only allowed null."),
+    "cost-and-usage/ResourceType@1.2": _o("editorial", "The null rule and the presence condition were restated without changing their conditions."),
+    "cost-and-usage/ContractedUnitPrice@1.1": _o("editorial", "Presence wording only: \"billing data\" and \"concept\" became \"FOCUS dataset\" and \"concepts\"."),
+    "cost-and-usage/ChargeClass@1.1": _o("editorial", "Not in the 1.1 changelog; \"charges invoiced in a previous billing period\" was restated as \"a previously invoiced billing period\"."),
+    "cost-and-usage/CommitmentDiscountStatus@1.1": _o("editorial", "Drops a 1.0 sentence that wrongly named CommitmentDiscountCategory; the values are unchanged."),
+    "cost-and-usage/AvailabilityZone@1.3": _o("normative", "Presence now depends on the host provider, not the provider."),
+    "cost-and-usage/RegionId@1.3": _o("normative", "Presence now depends on the host provider, not the provider."),
+    "cost-and-usage/RegionName@1.3": _o("normative", "Presence now depends on the host provider, not the provider."),
+    "cost-and-usage/BillingAccountType@1.3": _o("normative", "Presence now depends on the invoice issuer, not the provider."),
+    "cost-and-usage/Tags@1.3": _o("normative", "Tag duties moved from the provider to the data generator."),
+    "cost-and-usage/InvoiceIssuerName@1.3": _o("editorial", "Listed in the 1.3 changelog, but the entry is a display name change only and says \"The column ID and definition remains the same.\" So it stays Reworded, against the rule that a listed column counts as Rules changed."),
+    "cost-and-usage/AllocatedResourceId@1.4": _o("normative", "Presence now depends on the data generator, not the service provider."),
+    "cost-and-usage/AllocatedResourceName@1.4": _o("normative", "Presence now depends on the data generator, not the service provider."),
+    "cost-and-usage/AllocatedTags@1.4": _o("normative", "Data generator tag requirements were removed and rewritten."),
+    "cost-and-usage/ChargeClass@1.4": _o("normative", "Corrections are now keyed to a previously closed billing period, not a previously invoiced one."),
+    "cost-and-usage/ContractedCost@1.4": _o("editorial", "\"Match\" and \"be equal to\" are the same requirement."),
+    "cost-and-usage/ListCost@1.4": _o("editorial", "\"Match\" and \"be equal to\" are the same requirement."),
+    "cost-and-usage/HostProviderName@1.4": _o("editorial", "\"Equal\" became \"match\"."),
+    "cost-and-usage/SkuId@1.4": _o("editorial", "\"Equal\" became \"match\"."),
+    "cost-and-usage/SkuPriceId@1.4": _o("normative", "\"Support the lookup\" became \"be a valid reference to\" ListUnitPrice and ContractedUnitPrice."),
+    "cost-and-usage/ConsumedQuantity@1.4": _o("editorial", "Dropped the duplicate \"MUST be a valid decimal value\" text; the constraint table is unchanged, and the 1.4 changelog does not list the column."),
+    "cost-and-usage/PricingQuantity@1.4": _o("editorial", "Dropped the duplicate \"MUST be a valid decimal value\" text; the constraint table is unchanged, and the 1.4 changelog does not list the column."),
+    "cost-and-usage/CommitmentDiscountQuantity@1.4": _o("editorial", "Dropped the duplicate \"MUST be a valid decimal value\" text; the constraint table is unchanged, and the 1.4 changelog does not list the column."),
+    "cost-and-usage/ListUnitPrice@1.4": _o("editorial", "The ListCost formula was removed from the price column; it is still a requirement on ListCost."),
+    "cost-and-usage/ContractedUnitPrice@1.4": _o("editorial", "The ContractedCost formula was removed from the price column; it is still a requirement on ContractedCost."),
+    "cost-and-usage/CommitmentDiscountStatus@1.4": _o("editorial", "The allowed value descriptions were recast as MUST statements; the values and their meanings are the same."),
+    "cost-and-usage/ChargeCategory@1.4": _o("review", "The allowed value descriptions were recast as MUST statements, and the Credit description was edited. Whether the edit narrows Credit needs a closer reading."),
+    "cost-and-usage/ServiceCategory@1.5": _o("normative", "The 1.5 changelog lists it. The values are unchanged, but their meanings broaden: Compute includes physical infrastructure, and Migration covers moves between any environments."),
 }
+
+# Value domain changes the data contract lens counts although no constraint cell changed. Narrow on purpose:
+# each entry is named in that release's changelog. An "attr" rule applies to every column whose value format
+# is that attribute in both releases, except columns whose own requirements already restrict them to national
+# currency (BillingCurrency, PaymentCurrency). A "col" rule applies to that column ID in every dataset.
+DOMAIN_RULES = [
+    {"v": "1.4", "attr": "Currency Format", "exempt": r"\bnational currency\b",
+     "why": "Value domain: CurrencyFormat dropped the virtual currency allowance, so values must be ISO 4217 codes (1.4 changelog, changed attributes)"},
+    {"v": "1.5", "col": "PricingCurrency",
+     "why": "Value domain: must be a national or consumption currency; consumption currency replaced virtual currency in CurrencyFormat (1.5 changelog)"},
+]
+# Use case titles that name the same scenario. 1.5 replaced "virtual currency" with "consumption currency".
+UC_FOLD = [(r"\bvirtual currency\b", "consumption currency"),
+           (r"^calculate consumption of consumption currency within", "calculate consumption currency usage within")]
+UC_FOLD_WHY = "Virtual currency was replaced by consumption currency in 1.5."
 
 
 # ----------------------------------------------------------------------------- spec access
@@ -277,7 +319,7 @@ def norm_req(atom: str, col: dict) -> str:
     s = re.sub(r"\b(?:The|the|This|this) COL column\b|\b(?:This|this) column\b|\bCOL column\b", "COL", s)
     s = s.lower()
     for a, b in ((r"\bbilling data\b", "focus dataset"), (r"\bcost data\b", "focus dataset"), (r"\bis of type\b", "must be of type"),
-                 (r"\bmay contain null values\b", "may be null"), (r"\bis recommended to\b", "should"),
+                 (r"\bmay contain null values\b", "may be null"), (r"\bmust not contain null values\b", "must not be null"), (r"\bis recommended to\b", "should"),
                  (r"\bis required to\b", "must"), (r"\bnot recommended\b", "should not"),
                  (r"\badheres to\b", "must adhere to"), (r"\be\.g\.,?", "e.g."), (r"\bi\.e\.,?", "i.e.")):
         s = re.sub(a, b, s)
@@ -456,44 +498,73 @@ def is_restatement(key: str, ca: dict, cb: dict) -> bool:
     return False
 
 
-def compare_columns(a: dict, b: dict, step: str, log: dict) -> dict:
-    """Classify one column between consecutive releases a -> b."""
-    reasons: list[str] = []   # normative
-    notes: list[str] = []     # editorial
-    unsure: list[str] = []
+def quote(s: str, n: int = 200) -> str:
+    return '"' + short(strip_md(s), n) + '"'
+
+
+def cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def moved_values(gone: set[str], b: dict, attrs: dict[str, str]) -> tuple[str, list[str]] | None:
+    """When a column's allowed value table disappears because a requirement now points at an attribute's
+    list ('one of the ... names defined by UnitFormat'), return (attribute, values not in that list)."""
+    for atom in b["atoms"]:
+        m = re.search(r"defined by \[?(\w+)\]?", atom)
+        if m and m.group(1) in attrs:
+            text = attrs[m.group(1)]
+            return m.group(1), sorted(v for v in gone if not re.search(r"\|\s*" + re.escape(v) + r"\s*\|", text))
+    return None
+
+
+def diff_columns(a: dict, b: dict, attrs: dict[str, str] | None = None, step: str | None = None) -> dict:
+    """Differences between two versions of one column, normalized. `step` is the later release of a single
+    step (it enables the 1.5 operating model restatement check); None for a direct From-To comparison."""
+    d = {"cons": [], "allowed": [], "req": [], "pres": [], "notes": [], "unsure": [], "contract": [], "reworded": 0}
     # Constraints.
-    keys = (set(a["cons"]) | set(b["cons"])) - IGNORED_CONSTRAINTS
-    for k in sorted(keys):
+    for k in sorted((set(a["cons"]) | set(b["cons"])) - IGNORED_CONSTRAINTS):
         va, vb = a["cons"].get(k), b["cons"].get(k)
         if va is None:
-            reasons.append(f"constraint added: {k} = {vb}")
+            line = f"{cap(k)} added: {vb}"
         elif vb is None:
-            reasons.append(f"constraint removed: {k} (was {va})")
+            line = f"{cap(k)} removed (was {va})"
         elif constraint_value(va) != constraint_value(vb):
-            reasons.append(f"{k} {va} -> {vb}")
-    # Data contract: constraints and listed values only, no judgment involved.
-    contract = [r for r in reasons if r.split(" ")[0] in ("constraint",) and any(
-        r.split(": ", 1)[-1].startswith(k) or f" {k} " in r for k in CONTRACT_KEYS)
-                or any(r.startswith(k + " ") for k in CONTRACT_KEYS)]
+            line = f"{cap(k)}: {va} → {vb}"
+        else:
+            continue
+        d["cons"].append((k, line))
+        if k in CONTRACT_KEYS:
+            d["contract"].append((k, line))
     # Allowed values.
     ka, kb = set(a["allowed"]), set(b["allowed"])
     if kb - ka:
-        reasons.append("allowed values added: " + ", ".join(sorted(kb - ka)))
+        line = "Allowed values added: " + ", ".join(sorted(kb - ka))
+        d["allowed"].append(line)
+        d["contract"].append(("allowed", line))
     if ka - kb:
-        reasons.append("allowed values removed: " + ", ".join(sorted(ka - kb)))
-    contract += [r for r in reasons if r.startswith("allowed values ")]
+        mv = moved_values(ka - kb, b, attrs or {}) if not kb else None
+        if mv:
+            attr, gone = mv
+            line = (f"Allowed values moved to {attr}; " +
+                    ("no longer allowed: " + ", ".join(gone) if gone else "none were dropped"))
+            d["allowed"].append(line)
+            if gone:
+                d["contract"].append(("allowed", f"Allowed values removed: {', '.join(gone)} (the list moved to {attr})"))
+        else:
+            line = "Allowed values removed: " + ", ".join(sorted(ka - kb))
+            d["allowed"].append(line)
+            d["contract"].append(("allowed", line))
+    reworded_desc = False
     for k in sorted(ka & kb):
         da, db = norm_ws(a["allowed"][k]), norm_ws(b["allowed"][k])
         if da != db:
             ratio, ch = word_change(" ".join(words(da)), " ".join(words(db)))
-            if ch - GLUE:
-                notes.append(f"allowed value description reworded: {k}")
-            else:
-                notes.append(f"allowed value description edited: {k}")
-    if any(n.startswith("allowed value description reworded") for n in notes) and not (kb - ka or ka - kb):
-        unsure.append("allowed value descriptions reworded; values unchanged")
-    # Requirements (presence handled separately).
-    # Match on the compact form so 'String Handling' and 'StringHandling' are the same reference.
+            d["notes"].append(f"Allowed value description {'reworded' if ch - GLUE else 'edited'}: {k}")
+            reworded_desc = reworded_desc or bool(ch - GLUE)
+    if reworded_desc and not (kb - ka or ka - kb):
+        d["unsure"].append("Allowed value descriptions were reworded; the values are unchanged")
+    # Requirements (presence handled separately). Match on the compact form so 'String Handling' and
+    # 'StringHandling' are the same reference.
     na = {norm_req(x, a).replace(" ", ""): norm_req(x, a) for x in a["atoms"]}
     nb = {norm_req(x, b).replace(" ", ""): norm_req(x, b) for x in b["atoms"]}
     ra = Counter(norm_req(x, a).replace(" ", "") for x in a["atoms"])
@@ -504,7 +575,6 @@ def compare_columns(a: dict, b: dict, step: str, log: dict) -> dict:
     ub = [x for x in ub if not is_restatement(x, a["cons"], b["cons"])]
     raw_a = {norm_req(x, a): x for x in a["atoms"]}
     raw_b = {norm_req(x, b): x for x in b["atoms"]}
-    reworded = 0
     for x in list(ua):
         best, best_r, best_ch = None, 0.0, set()
         for y in ub:
@@ -517,81 +587,143 @@ def compare_columns(a: dict, b: dict, step: str, log: dict) -> dict:
             ua.remove(x)
             ub.remove(best)
             sig = best_ch - GLUE
+            if step is None and Counter(w for w in x.split() if w not in GLUE | {"it"}) == Counter(w for w in best.split() if w not in GLUE | {"it"}):
+                sig = set()  # direct comparisons: the same words in another order
             if not sig:
-                reworded += 1
+                d["reworded"] += 1
                 continue
-            reasons.append(f"requirement changed: \"{short(strip_md(raw_a[x]))}\" -> \"{short(strip_md(raw_b[best]))}\"")
+            d["req"].append(("changed", f"Requirement changed: {quote(raw_a[x])} → {quote(raw_b[best])}"))
             if len(sig) <= 2 and best_r >= 0.75:
-                unsure.append(f"small wording change may be editorial ({', '.join(sorted(sig))})")
+                d["unsure"].append(f"A small wording change may not change the requirement ({', '.join(sorted(sig))})")
     for x in ua:
-        reasons.append(f"requirement removed: \"{short(strip_md(raw_a[x]))}\"")
+        d["req"].append(("removed", f"Requirement removed: {quote(raw_a[x])}"))
     for y in ub:
-        reasons.append(f"requirement added: \"{short(strip_md(raw_b[y]))}\"")
-    if reworded:
-        notes.append(f"{reworded} requirement(s) reworded without changing what they ask")
+        d["req"].append(("added", f"Requirement added: {quote(raw_b[y])}"))
+    if d["reworded"]:
+        n = d["reworded"]
+        d["notes"].append(f"{n} requirement{'s' if n > 1 else ''} reworded; {'each asks' if n > 1 else 'it asks'} the same thing")
     # Presence.
     pa = sorted(presence_key(x) for x in a["presence"])
     pb = sorted(presence_key(x) for x in b["presence"])
     if pa != pb:
         kwa, kwb = sorted(k for k, _ in pa), sorted(k for k, _ in pb)
-        ta = "; ".join(short(strip_md(x), 160) for x in a["presence"]) or "none stated"
-        tb = "; ".join(short(strip_md(x), 160) for x in b["presence"]) or "none stated"
+        ta = "; ".join(short(strip_md(x), 160) for x in a["presence"])
+        tb = "; ".join(short(strip_md(x), 160) for x in b["presence"])
         if step == "1.5" and kwa == kwb and all("operating model" in c for _, c in pb if c):
-            notes.append("presence condition re-expressed as an operating model condition (" + (b["omc"] or "none") + ")")
+            d["notes"].append("Presence condition restated as an operating model condition: " + (b["omc"] or "none"))
         elif kwa == kwb and all(ca == "" for _, ca in pa) and all(cb == "" for _, cb in pb):
-            notes.append("presence rule moved or reworded")
+            d["notes"].append("Presence rule moved or reworded")
         else:
-            reasons.append(f"presence: {ta} -> {tb}")
+            d["pres"].append("Presence rule changed: " + (f'"{ta}"' if ta else "none stated") + " → " +
+                             (f'"{tb}"' if tb else "none stated"))
             if kwa == kwb:
-                unsure.append("presence condition reworded; keywords unchanged")
+                d["unsure"].append("The presence condition was reworded; the keywords are unchanged")
     # Text and names.
     if norm_ws(a["text"]) != norm_ws(b["text"]) or norm_ws(a["desc"]) != norm_ws(b["desc"]):
-        notes.append("definition text reworded")
+        d["notes"].append("Definition text reworded")
     if a["name"] != b["name"]:
-        notes.append(f"display name {a['name']} -> {b['name']}")
-    # Changelog cross-check.
-    logged = log.get((step, b["ds"], b["id"]), []) or log.get((step, None, b["id"]), [])
-    identical = (not reasons and not notes and
-                 [norm_ws(x) for x in a["atoms"] + a["presence"]] == [norm_ws(x) for x in b["atoms"] + b["presence"]])
-    cls = "normative" if reasons else ("identical" if identical else "editorial")
+        d["notes"].append(f"Display name changed: {a['name']} → {b['name']}")
+    d["identical"] = (not d["cons"] and not d["allowed"] and not d["req"] and not d["pres"] and not d["notes"] and
+                      [norm_ws(x) for x in a["atoms"] + a["presence"]] == [norm_ws(x) for x in b["atoms"] + b["presence"]])
+    return d
+
+
+def added_requirement(line: str) -> bool:
+    """An added requirement that is more than a restated type or attribute conformance."""
+    return line.startswith("Requirement added") and not re.search(r"\bconform to\b|\bof type\b", line)
+
+
+def compare_columns(a: dict, b: dict, step: str, ctx: dict) -> dict:
+    """Classify one column between consecutive releases a -> b."""
+    d = diff_columns(a, b, ctx["attrs"].get(step), step)
+    key = f"{DATASETS[b['ds']][0]}/{b['id']}@{step}"
+    notes, unsure, errata = list(d["notes"]), list(d["unsure"]), []
+    cons, contract = list(d["cons"]), list(d["contract"])
+    # Errata: a constraint the errata list as wrong in the earlier release is a correction, not a change.
+    other = []
+    for er in ctx["errata"].get((step, b["ds"], b["id"]), []):
+        hit = [line for k, line in cons if er["field"] and k == er["field"]]
+        if not hit:
+            other.append(er)
+            continue
+        cons = [(k, line) for k, line in cons if k != er["field"]]
+        contract = [(k, line) for k, line in contract if k != er["field"]]
+        errata.append(f"Errata correction, not a change: {hit[0]} ({er['ver']} errata {er['n']})")
+    if other:
+        # Errata that fix text rather than a constraint cannot be matched to one difference; name them.
+        errata.append(f"Errata corrections, not changes: {other[0]['ver']} errata " + ", ".join(e["n"] for e in other) +
+                      " fixed this column's " + other[0]["ver"] + " text. The differences above may include them.")
+    reasons = [line for _, line in cons] + d["allowed"] + [line for _, line in d["req"]] + d["pres"]
+    # Value domain rules (see DOMAIN_RULES).
+    domain = []
+    for rule in DOMAIN_RULES:
+        if rule["v"] != step:
+            continue
+        if rule.get("col") == b["id"] or (rule.get("attr") and rule["attr"] == strip_md(a["cons"].get("value format", ""))
+                                          and rule["attr"] == strip_md(b["cons"].get("value format", ""))
+                                          and not any(re.search(rule["exempt"], x, re.I) for x in a["atoms"])):
+            domain.append(rule["why"])
+    logged = ctx["log"].get((step, b["ds"], b["id"]), []) or ctx["log"].get((step, None, b["id"]), [])
+    cls = "normative" if reasons else ("identical" if d["identical"] and not errata else "editorial")
     if step == "1.2" and cls == "normative" and not logged:
-        # CHANGELOG 1.2 (quoted in CHANGELOG_12): differences in columns it does not list are not material.
-        cls = "editorial"
-        notes = [REASON_12] + ["detected: " + r for r in reasons] + notes
-        reasons, unsure = [], []
+        # The 1.2 changelog: differences in columns it does not list are not material, so they count as
+        # reworded, unless 1.2 adds a requirement, which a reviewer confirms.
+        if any(added_requirement(r) for r in reasons):
+            unsure = [REASON_12_ADD]
+        else:
+            notes = [REASON_12] + ["Found, not counted: " + r for r in reasons] + notes
+            reasons, unsure = [], []
+            cls = "editorial"
+    elif step == "1.2" and cls == "normative":
+        unsure = []
     if cls != "normative" and logged:
         cls = "normative"
-        reasons.append("listed as changed in the CHANGELOG for " + step)
-        if not any(n.startswith("presence condition re-expressed") for n in notes):
-            unsure.append("CHANGELOG lists this column but only editorial differences were detected"
-                          if notes else "CHANGELOG lists this column but no difference was detected")
+        reasons.append("Listed as changed in the " + step + " changelog")
+        if not any(n.startswith("Presence condition restated") for n in notes):
+            unsure.append("The changelog lists this column, but only reworded text was found"
+                          if notes else "The changelog lists this column, but no difference was found")
     elif cls == "normative" and logged:
-        # The CHANGELOG confirms a change; wording doubts about the detected differences no longer matter.
-        unsure = [x for x in unsure if x.startswith("allowed value")] if reasons and not any(
-            r.startswith(("requirement", "presence", "allowed values", "constraint")) or " -> " in r for r in reasons) else []
+        # The changelog confirms a change; wording doubts about the differences found no longer matter.
+        unsure = []
     if not a["deprecated"] and b["deprecated"]:
         cls = "deprecated"
-        reasons.insert(0, "deprecated" + (f": {b['depnote']}" if b["depnote"] else ""))
-    key = f"{DATASETS[b['ds']][0]}/{b['id']}@{step}"
+        rep = re.search(r"Replaced by (\w+)", b["depnote"])
+        reasons.insert(0, f"Deprecated in {step}; " + (f"replaced by {rep.group(1)}" if rep else
+                                                     "the specification names no replacement"))
     out = {"c": cls}
-    if contract:
-        out["k"] = contract
     if key in OVERRIDES:
-        out["c"] = OVERRIDES[key]["c"]
+        o = OVERRIDES[key]
+        out["c"] = "normative" if o["c"] == "review" else o["c"]
         if out["c"] in ("editorial", "identical") and reasons:
-            notes = ["detected: " + r for r in reasons] + notes
+            notes = ["Found, not counted: " + r for r in reasons if not r.startswith("Listed as changed")] + notes
             reasons = []
-        notes.insert(0, "reviewed: " + OVERRIDES[key]["why"])
-        unsure = []
+        unsure = [o["why"]] if o["c"] == "review" else []
+        out["m"] = o["why"]
+    contract_lines = [line for _, line in contract] + domain
+    if contract_lines:
+        out["k"] = contract_lines
     if reasons:
         out["r"] = reasons
     if notes:
         out["e"] = notes
+    if errata:
+        out["x"] = errata
     if unsure and out["c"] == "normative":
         out["u"] = "; ".join(dict.fromkeys(unsure))
     if logged:
-        out["log"] = [short(x, 400) for x in logged]
+        out["log"] = [unv(short(x, 400)) for x in logged]
+    oc = ctx["official"].get((step, b["id"]))
+    if oc:
+        out["oc"] = oc
+    # Constraint keys this step counts, so a direct From-To comparison can leave out errata corrections.
+    out["_ck"] = sorted({k for k, _ in cons})
+    out["_pres"] = bool(d["pres"])
     return out
+
+
+def unv(s: str) -> str:
+    """Versions are written without a leading v ('1.3', not 'v1.3')."""
+    return re.sub(r"\bv(\d+\.\d+)\b", r"\1", s)
 
 
 # ----------------------------------------------------------------------------- changelog
@@ -663,8 +795,83 @@ def run_mentions(text: str) -> list[tuple[str, str | None]]:
         items = [(a or c, re.search(r"/datasets/(\w+)/columns/", b or "")) for a, b, c in re.findall(MENTION, m.group(0))]
         linked = any(d for _, d in items)
         after = text[m.end():m.end() + 16]
-        if m.start() == 0 or linked or re.match(r"\s*(?:presence|identity|requirements|:)", after):
+        if m.start() == 0 or linked or re.match(r"\s*(?:presence|identity|requirements|format|:)", after):
             out += [(cid, d.group(1) if d else None) for cid, d in items]
+    return out
+
+
+OFFICIAL = ["Compatible", "Migration Compatible", "Incompatible"]
+
+
+def parse_official(text: str, known: dict[str, set[str]]) -> dict[tuple, list[str]]:
+    """(version, column ID) -> the change impact classes under which the changelog lists the column.
+
+    From 1.3 each release's changelog groups changes under "Changes to Supported Features by Change Impact
+    Classification" with Compatible, Migration Compatible, and Incompatible subsections. A column counts as
+    listed when a bullet is about it (the same rule as run_mentions)."""
+    out: dict[tuple, list[str]] = {}
+    ver, cls = None, None
+    for line in text.splitlines():
+        m = re.match(r"^## v(\d+\.\d+)", line)
+        if m:
+            ver, cls = m.group(1), None
+            continue
+        if line.startswith("### "):
+            cls = "" if "impact classification" in line.lower() else None
+            continue
+        if cls is not None and line.startswith("#### "):
+            h = line[5:].strip().lower()
+            cls = next((c for c in reversed(OFFICIAL) if h.startswith(c.lower())), "")
+            continue
+        if not cls or ver not in VERSIONS or not re.match(r"^\s*[*-]\s", line):
+            continue
+        for cid, _ in run_mentions(strip_bullet(line)):
+            if cid in known.get(ver, set()) and cls not in out.get((ver, cid), []):
+                out.setdefault((ver, cid), []).append(cls)
+    for k in out:
+        out[k].sort(key=OFFICIAL.index)
+    return out
+
+
+def parse_errata(text: str, paths: dict[str, dict[str, tuple[str, str]]]) -> dict[tuple, list[dict]]:
+    """(step, ds folder, column ID) -> errata for the release before that step.
+
+    ERRATA.md lists, per release, corrections to the specification text (sections A to C) and to the
+    requirements model (section D). Only rows that point at a column file count; their fix lands in the
+    next release. `field` names the constraint a row corrects when its title says so ("Allows nulls")."""
+    out: dict[tuple, list[dict]] = {}
+    ver = None
+    for line in text.splitlines():
+        m = re.match(r"^## Version (\d+\.\d+)", line)
+        if m:
+            ver = m.group(1)
+            continue
+        if not ver or ver not in VERSIONS[:-1] or not line.startswith("| **#"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        title = re.match(r"\*\*(#\d+):\s*(.+?)\*\*", cells[0])
+        files = set(re.findall(r"/(specification/[\w/]+/columns/\w+\.md)", cells[1]))
+        if not title or not files:
+            continue
+        field = next((k for k in CONTRACT_KEYS if k in title.group(2).lower()), None)
+        nxt = VERSIONS[VERSIONS.index(ver) + 1]
+        for f in files:
+            hit = paths.get(ver, {}).get(f)
+            if hit:
+                out.setdefault((nxt, hit[0], hit[1]), []).append(
+                    {"n": title.group(1), "title": strip_md(title.group(2)).replace("\"", ""), "ver": ver, "field": field})
+    return out
+
+
+def load_attributes(spec: Spec, tag: str) -> dict[str, str]:
+    """Attribute ID -> source text, for the attributes the release includes."""
+    out = {}
+    for f in spec.includes(tag):
+        if re.match(r"specification/attributes/\w+\.md$", f):
+            text = spec.show(tag, f) or ""
+            m = re.search(r"^## Attribute ID\s*\n+\s*(\w+)", text, re.M)
+            if m:
+                out[m.group(1)] = text
     return out
 
 
@@ -675,7 +882,9 @@ def parse_feature(text: str, slug: str, overview: str) -> dict:
     dep, sup, sql, desc = [], [], [], ""
     for h, body in secs:
         hl = h.lower()
-        items = [strip_md(m.group(1)) for m in re.finditer(r"^\s*[*-]\s+(.+)$", body, re.M)]
+        # Dataset headings (links to #datamodel.* or #datasets.*) group columns; they are not columns.
+        items = [strip_md(m.group(1)) for m in re.finditer(r"^\s*[*-]\s+(.+)$", body, re.M)
+                 if not re.search(r"\]\(#(?:datamodel|datasets)\.\w+\)", m.group(1))]
         if "column" in hl and "support" in hl:
             sup += items
         elif "column" in hl:
@@ -684,12 +893,13 @@ def parse_feature(text: str, slug: str, overview: str) -> dict:
             desc = body
         if "sql" in hl or "quer" in hl:
             sql += re.findall(r"```sql\s*\n(.*?)```", body, re.S)
-    norm = lambda xs: sorted({FEATURE_RENAMES.get(x.split()[0], x.split()[0]) for x in xs if x.strip()})
+    first = lambda xs: sorted({x.split()[0] for x in xs if x.strip()})
+    norm = lambda xs: sorted({FEATURE_RENAMES.get(x, x) for x in first(xs)})
     preview = bool(re.search(r"\(preview\)", title, re.I)) or bool(
         re.search(r"\[" + re.escape(title) + r"\]\([^)]*\)\s*\(preview\)", overview))
     return {"slug": slug, "name": re.sub(r"\s*\(preview\)\s*$", "", title, flags=re.I),
-            "desc": desc, "dep": norm(dep), "sup": norm(sup), "depRaw": sorted(set(dep)),
-            "supRaw": sorted(set(sup)), "sql": [" ".join(q.split()) for q in sql], "preview": preview}
+            "desc": desc, "dep": norm(dep), "sup": norm(sup), "depRaw": first(dep), "supRaw": first(sup),
+            "sql": [" ".join(q.split()) for q in sql], "preview": preview}
 
 
 def load_features(spec: Spec, tag: str) -> list[dict]:
@@ -705,8 +915,9 @@ def load_features(spec: Spec, tag: str) -> list[dict]:
 
 
 def compare_features(a: dict, b: dict) -> dict:
+    """Compare on the column lists, normalized for column replacements, and the example query count."""
     reasons, notes = [], []
-    for k, label in (("dep", "directly dependent columns"), ("sup", "supporting columns")):
+    for k, label in (("dep", "Directly dependent columns"), ("sup", "Supporting columns")):
         la, lb = {x.lower(): x for x in a[k]}, {x.lower(): x for x in b[k]}
         add = sorted(lb[x] for x in set(lb) - set(la))
         rem = sorted(la[x] for x in set(la) - set(lb))
@@ -714,18 +925,20 @@ def compare_features(a: dict, b: dict) -> dict:
             reasons.append(f"{label} added: " + ", ".join(add))
         if rem:
             reasons.append(f"{label} removed: " + ", ".join(rem))
-        if not add and not rem and a[k + "Raw"] != b[k + "Raw"]:
-            notes.append(f"{label} list follows a column rename")
+        swaps = [f"{x} → {FEATURE_RENAMES[x]}" for x in a[k + "Raw"] if x in FEATURE_RENAMES and x not in b[k + "Raw"]
+                 and FEATURE_RENAMES[x] in b[k + "Raw"]]
+        if swaps:
+            notes.append(f"{label} follow a column replacement: " + ", ".join(swaps))
     if len(b["sql"]) != len(a["sql"]):
-        reasons.append(f"example queries {len(a['sql'])} -> {len(b['sql'])}")
+        reasons.append(f"Example queries: {len(a['sql'])} → {len(b['sql'])}")
     elif a["sql"] != b["sql"]:
-        notes.append("example query edited")
+        notes.append("Example query edited")
     if norm_ws(a["desc"]) != norm_ws(b["desc"]):
-        notes.append("description reworded")
+        notes.append("Description reworded")
     if a["name"] != b["name"]:
-        notes.append(f"renamed from {a['name']}")
+        notes.append(f"Renamed from {a['name']}")
     if a["preview"] != b["preview"]:
-        reasons.append("preview " + ("added" if b["preview"] else "lifted"))
+        reasons.append("Marked as preview" if b["preview"] else "Preview label removed")
     identical = not reasons and not notes
     out = {"c": "normative" if reasons else ("identical" if identical else "editorial")}
     if reasons:
@@ -740,6 +953,8 @@ def uc_key(title: str) -> str:
     t = html.unescape(title).lower()
     t = re.sub(r"\(.*?\)", "", t)
     t = t.replace("service provider", "provider").replace("services charges", "service charges")
+    for pat, rep in UC_FOLD:
+        t = re.sub(pat, rep, t)
     t = re.sub(r"\b(a|an|the)\b", "", t)
     return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
 
@@ -752,10 +967,14 @@ def build_use_cases(snapshot: dict) -> list[dict]:
     for key, entries in groups.items():
         entries.sort(key=lambda e: (VERSIONS.index(e["versions"][0].lstrip("v")), e["slug"]))
         ents = []
-        for e in entries:
+        for i, e in enumerate(entries):
             note = next(iter((e.get("removed_columns") or {}).values()), "")
+            nxt = entries[i + 1] if i + 1 < len(entries) else None
+            if not note and nxt and re.search(r"virtual currency", e["title"], re.I) and not re.search(
+                    r"virtual currency", nxt["title"], re.I):
+                note = UC_FOLD_WHY
             ents.append({"t": html.unescape(e["title"]), "s": e["slug"], "u": e["url"],
-                         "v": [x.lstrip("v") for x in e["versions"]], **({"why": note} if note else {})})
+                         "v": [x.lstrip("v") for x in e["versions"]], **({"why": unv(note)} if note else {})})
         cover = {}
         for i, e in enumerate(ents):
             for v in e["v"]:
@@ -788,12 +1007,30 @@ def history_check(cols_by_v: dict[str, list[dict]]) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- build
+def net_lines(a: dict, b: dict, attrs: dict, steps: list[dict]) -> tuple[list[str], list[str]]:
+    """Direct From-To comparison: (rule differences, data contract differences). Constraint changes no step
+    counts (errata corrections) and presence differences no step counts (restatements) are left out."""
+    d = diff_columns(a, b, attrs)
+    counted = {k for s in steps for k in s.get("_ck", [])}
+    pres = any(s.get("_pres") for s in steps)
+    cons = [(k, line) for k, line in d["cons"] if k in counted]
+    lines = [line for _, line in cons] + d["allowed"] + [line for _, line in d["req"]] + (d["pres"] if pres else [])
+    contract = [line for k, line in d["contract"] if k == "allowed" or k in counted]
+    for s in steps:
+        contract += [x for x in s.get("k", []) if x.startswith("Value domain") and x not in contract]
+    return lines, contract
+
+
 def build(spec: Spec) -> tuple[str, dict]:
     cols_by_v = {v: load_columns(spec, "v" + v) for v in VERSIONS}
     feats_by_v = {v: load_features(spec, "v" + v) for v in VERSIONS}
-    changelog = spec.show("v" + VERSIONS[-1], "CHANGELOG.md") or ""
+    attrs = {v: load_attributes(spec, "v" + v) for v in VERSIONS}
+    latest = "v" + VERSIONS[-1]
+    changelog = spec.show(latest, "CHANGELOG.md") or ""
     known = {v: {c["id"] for c in cols_by_v[v]} for v in VERSIONS}
-    log = parse_changelog(changelog, known)
+    paths = {v: {c["path"]: (c["ds"], c["id"]) for c in cols_by_v[v]} for v in VERSIONS}
+    ctx = {"log": parse_changelog(changelog, known), "official": parse_official(changelog, known),
+           "errata": parse_errata(spec.show(latest, "ERRATA.md") or "", paths), "attrs": attrs}
     released = {}
     for m in re.finditer(r"^## v(\d+\.\d+)\s*\n+<sup>Announced ([^<]+)</sup>", changelog, re.M):
         released[m.group(1)] = m.group(2).strip()
@@ -815,7 +1052,16 @@ def build(spec: Spec) -> tuple[str, dict]:
             if k not in keys:
                 keys.append(k)
     index = {v: {(c["ds"], c["id"]): c for c in cols_by_v[v]} for v in VERSIONS}
-    columns = []
+    strings: list[str] = []
+    sidx: dict[str, int] = {}
+
+    def sid(x: str) -> int:
+        if x not in sidx:
+            sidx[x] = len(strings)
+            strings.append(x)
+        return sidx[x]
+
+    columns, decisions, used = [], [], set()
     for ds, cid in keys:
         rec = {"id": cid, "ds": DATASETS[ds][0], "v": {}, "steps": {}}
         last = None
@@ -831,20 +1077,48 @@ def build(spec: Spec) -> tuple[str, dict]:
                 continue
             p = index[VERSIONS[i - 1]].get((ds, cid))
             if p and c:
-                rec["steps"][v] = compare_columns(p, c, v, log)
+                rec["steps"][v] = compare_columns(p, c, v, ctx)
+                okey = f"{DATASETS[ds][0]}/{cid}@{v}"
+                if okey in OVERRIDES:
+                    used.add(okey)
+                    o = OVERRIDES[okey]
+                    decisions.append({"ds": DATASETS[ds][0], "id": cid, "v": v, "c": o["c"], "why": o["why"],
+                                      "date": o["date"], "log": bool(rec["steps"][v].get("log"))})
             elif c and not p:
                 rec["steps"][v] = {"c": "new"}
             elif p and not c:
                 st = {"c": "removed"}
-                if p["deprecated"] and p["depnote"]:
-                    st["r"] = [f"deprecated earlier: {p['depnote']}"]
+                if p["deprecated"]:
+                    rep = re.search(r"Replaced by (\w+)", p["depnote"])
+                    st["rep"] = rep.group(1) if rep else ""
                 rec["steps"][v] = st
+        if "1.2" in rec["steps"] and rec["steps"]["1.2"].get("c") == "deprecated":
+            pass
+        # Net differences for every From-To pair the column spans, as indexes into the string table.
+        net = {}
+        present = [v for v in VERSIONS if v in rec["v"]]
+        for i, va in enumerate(present):
+            for vb in present[i + 1:]:
+                if VERSIONS.index(vb) - VERSIONS.index(va) < 2 and False:
+                    continue
+                steps = [rec["steps"][v] for v in VERSIONS[VERSIONS.index(va) + 1:VERSIONS.index(vb) + 1]
+                         if v in rec["steps"]]
+                lines, contract = net_lines(index[va][(ds, cid)], index[vb][(ds, cid)], attrs[vb], steps)
+                if lines or contract:
+                    net[va + ">" + vb] = [[sid(x) for x in lines]] + ([[sid(x) for x in contract]] if contract else [])
+        if net:
+            rec["net"] = net
+        for st in rec["steps"].values():
+            st.pop("_ck", None)
+            st.pop("_pres", None)
         rec["name"] = last["name"]
         rec["desc"] = short(last["desc"], 260)
         rec["intro"] = last["introduced"]
         columns.append(rec)
+    stale = sorted(set(OVERRIDES) - used)
     order = list(DATASETS)
     columns.sort(key=lambda r: ([d[0] for d in DATASETS.values()].index(r["ds"]), r["id"].lower()))
+    decisions.sort(key=lambda x: (VERSIONS.index(x["v"]), x["id"], x["ds"]))
 
     # Features.
     fkeys: list[str] = []
@@ -874,8 +1148,9 @@ def build(spec: Spec) -> tuple[str, dict]:
         for i, v in enumerate(VERSIONS):
             f = next((findex[v][s] for s in chain if s in findex[v]), None)
             if f:
+                # The columns as that release lists them, not as later releases renamed them.
                 rec["v"][v] = {k: x for k, x in (("n", f["name"]), ("pv", 1 if f["preview"] else 0),
-                                                 ("dep", f["dep"]), ("sup", f["sup"])) if x}
+                                                 ("dep", f["depRaw"]), ("sup", f["supRaw"])) if x}
             if i == 0:
                 continue
             p = next((findex[VERSIONS[i - 1]][s] for s in chain if s in findex[VERSIONS[i - 1]]), None)
@@ -908,15 +1183,17 @@ def build(spec: Spec) -> tuple[str, dict]:
                       **({"preview": preview_ds[d]} if d in preview_ds else {})}
                      for d in order if d in datasets_seen],
         "columns": columns,
+        "strings": strings,
+        "decisions": decisions,
         "features": features,
         "useCases": use_cases,
         "uncertain": len(uncertain),
     }
     body = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    text = ("// Generated by change-map/build-data.py from the FOCUS_Spec release tags v1.0-v1.5\n"
+    text = (f"// Generated by change-map/build-data.py from the FOCUS_Spec release tags v{VERSIONS[0]}-v{VERSIONS[-1]}\n"
             "// and data/use-cases.json. Do not edit by hand: rebuild instead.\n"
             f"window.FOCUS_CHANGES = {body};\n")
-    return text, {"cols_by_v": cols_by_v, "uncertain": uncertain, "data": data}
+    return text, {"cols_by_v": cols_by_v, "uncertain": uncertain, "data": data, "stale": stale, "ctx": ctx}
 
 
 def main() -> int:
@@ -941,15 +1218,28 @@ def main() -> int:
     OUT.write_text(text, encoding="utf-8")
     d = info["data"]
     per_v = ", ".join(f"{v}: {len(info['cols_by_v'][v])}" for v in VERSIONS)
-    print(f"Wrote {OUT.relative_to(ROOT)}: {len(d['columns'])} columns ({per_v}), "
-          f"{len(d['features'])} features, {len(d['useCases'])} use cases, {d['uncertain']} uncertain steps.")
+    nfeat = sum(1 for f in d["features"] if VERSIONS[-1] in f["v"])
+    print(f"Wrote {OUT.relative_to(ROOT)}: {len(d['columns'])} columns ({per_v}), {len(d['features'])} features "
+          f"({nfeat} in {VERSIONS[-1]}), {len(d['useCases'])} use cases, {d['uncertain']} steps need review, "
+          f"{len(d['decisions'])} reviewed decisions.")
     for issue in history_check(info["cols_by_v"]):
         print("cross-check: " + issue)
+    for k in info["stale"]:
+        print(f"warning: OVERRIDES entry {k} matches no release step")
     if "--review" in argv:
         for r, v, s in info["uncertain"]:
-            print(f"uncertain {r['ds']}/{r['id']} {VERSIONS[VERSIONS.index(v) - 1]}->{v}: {s['u']}")
+            print(f"needs review {r['ds']}/{r['id']} {VERSIONS[VERSIONS.index(v) - 1]}->{v}: {s['u']}")
             for x in s.get("r", []):
                 print("    - " + x)
+        for x in d["decisions"]:
+            if x["log"] and x["c"] == "editorial":
+                print(f"departs from the changelog rule: {x['ds']}/{x['id']}@{x['v']}: {x['why']}")
+        print("errata applied: " + "; ".join(f"{k[2]}@{k[0]} ({e['ver']} {e['n']})" for k, es in
+                                              sorted(info["ctx"]["errata"].items()) for e in es))
+        dom = [(r["ds"], r["id"], v, x) for r in d["columns"] for v, s in r["steps"].items()
+               for x in s.get("k", []) if x.startswith("Value domain")]
+        for ds, cid, v, x in dom:
+            print(f"value domain rule: {ds}/{cid}@{v}")
     return 0
 
 
