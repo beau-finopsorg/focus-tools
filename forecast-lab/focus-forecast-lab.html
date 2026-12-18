@@ -273,7 +273,7 @@ html:not(.bf-js) .fc-live{display:none}
         </div>
       </div>
     </div>
-    <p class="fc-source" style="margin-top:28px">Contoso Cloud, its June, and the $15,000 budget are fictional; the budget is a lab assumption, since FOCUS carries actuals, not budgets or forecasts. Column names, allowed values, and section numbers follow the <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/releases/tag/v1.5" rel="noopener">FOCUS 1.5 release</a>. KPI names and formulas come from the FinOps KPI library entries for <a href="https://www.finops.org/kpi/forecast-accuracy-rate-spend/">forecast accuracy</a> and <a href="https://www.finops.org/kpi/percentage-variance-of-budgeted-vs-actual-csp-cloud-spend/">budget variance</a> and the Framework's <a href="https://www.finops.org/framework/capabilities/forecasting/">Forecasting</a> and <a href="https://www.finops.org/framework/capabilities/budgeting/">Budgeting</a> capabilities. Real forecasts use more history and more drivers. This lab is a teaching exercise and is not itself normative.</p>
+    <p class="fc-source" style="margin-top:28px">Contoso Cloud, its June, and the $20,000 budget are fictional; the budget is a lab assumption, since FOCUS carries actuals, not budgets or forecasts. Column names, allowed values, and section numbers follow the <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/releases/tag/v1.5" rel="noopener">FOCUS 1.5 release</a>. KPI names and formulas come from the FinOps KPI library entries for <a href="https://www.finops.org/kpi/forecast-accuracy-rate-spend/">forecast accuracy</a> and <a href="https://www.finops.org/kpi/percentage-variance-of-budgeted-vs-actual-csp-cloud-spend/">budget variance</a> and the Framework's <a href="https://www.finops.org/framework/capabilities/forecasting/">Forecasting</a> and <a href="https://www.finops.org/framework/capabilities/budgeting/">Budgeting</a> capabilities. Real forecasts use more history and more drivers. This lab is a teaching exercise and is not itself normative.</p>
   </div>
 </section>
 
@@ -474,7 +474,7 @@ const NUMERIC=[
    "Today" is the morning of June 21: June 1 to 20 are known.
    ============================================================ */
 const ROWS=buildData();
-const KNOWN=20, BUDGET=15000;
+const KNOWN=20, RUN_BUDGET=15000, PLANNED_ONE=5000, BUDGET=RUN_BUDGET+PLANNED_ONE;
 const dayOf=r=>+r.ChargePeriodStart.slice(8,10);
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const D=[];
@@ -695,11 +695,12 @@ GROUP BY 1, 2
 HAVING MIN(ChargePeriodStart) >= '2025-06-${KNOWN+1}';   -- sub-ml-01, gpu-cluster-07, ${usd(GPU,2)}`;
 }
 
-// Buckets in whole dollars; "everything else" is the remainder, so the four sum exactly.
+// Buckets in whole dollars, each actual minus what the budget planned for it; "everything else"
+// is the remainder, so the four sum exactly.
 function buckets(){
   const A=Math.round(ACTUAL);
   const rate=Math.round(sum(D.filter(x=>x.vmStd),x=>x.vm-COVERED));
-  const neu=Math.round(GPU), one=Math.round(sum(D,x=>x.one));
+  const neu=Math.round(GPU), one=Math.round(sum(D,x=>x.one))-PLANNED_ONE;
   const rest=A-BUDGET-rate-neu-one;
   return {A,rate,neu,one,rest,v:A-BUDGET};
 }
@@ -708,19 +709,19 @@ const BK=[
 function renderBudget(){
   const b=buckets(), dbDays=D.filter(x=>ROWS.some(r=>dayOf(r)===x.d&&r.ResourceId==="sql-primary"&&r.EffectiveCost===0)).map(x=>x.d);
   const fc=total(driver());
-  $("b-intro").innerHTML=`Finance set June's budget in May at ${usd(BUDGET)} of EffectiveCost: May's run rate of about ${usd(BUDGET/30)} a day, assuming the reservation would renew, with no one-time purchases or new workloads. The budget lives in a finance system, not in FOCUS. On June 21 your forecast of ${usd(fc)} already put June ${pct((BUDGET-fc)/BUDGET)} against budget (<a href="https://www.finops.org/kpi/percentage-variance-of-budgeted-vs-forecasted-csp-cloud-spend/">Percentage Variance of Budgeted vs. Forecasted CSP Cloud Spend</a>); the Budgeting capability suggests at most 20% budget variance at Crawl maturity, 15% at Walk, and 12% at Run. The lab computes each bucket from the rows; you say where each piece of evidence belongs.`;
+  $("b-intro").innerHTML=`Finance set June's budget in May at ${usd(BUDGET)} of EffectiveCost: May's run rate of about ${usd(RUN_BUDGET/30)} a day, assuming the reservation would renew, plus the ${usd(PLANNED_ONE)} annual support renewal it knew was due. No new workloads were planned. The budget lives in a finance system, not in FOCUS. On June 21 your forecast of ${usd(fc)} already put June ${pct((BUDGET-fc)/BUDGET)} against budget (<a href="https://www.finops.org/kpi/percentage-variance-of-budgeted-vs-forecasted-csp-cloud-spend/">Percentage Variance of Budgeted vs. Forecasted CSP Cloud Spend</a>); the Budgeting capability suggests at most 20% budget variance at Crawl maturity, 15% at Walk, and 12% at Run. The lab computes each bucket from the rows; you say where each piece of evidence belongs.`;
   $("b-wait").hidden=S.revealed; $("b-body").hidden=!S.revealed;
   if(!S.revealed) return;
   const fbFor=(right,why)=>BK.map(o=>({v:o.v,label:o.label,ok:o.v===right,fb:o.v===right?why:`This belongs in "${BK.find(k=>k.v===right).label}". ${why}`}));
   const items=[
-    ["b1",`Enterprise Support, June ${dayOf(ONE_ROW)}`,`ChargeCategory "Purchase", ChargeFrequency "One-Time", ${usd(ONE)}.`,"one",`Charged once and not part of the run rate: ${sgn(b.one)}.`],
+    ["b1",`Enterprise Support, June ${dayOf(ONE_ROW)}`,`ChargeCategory "Purchase", ChargeFrequency "One-Time", ${usd(ONE)}.`,"one",`Charged once and not part of the run rate. Finance planned it, so it adds ${sgn(b.one)} to the variance. Planned one-time purchases belong in the budget, not in the overrun.`],
     ["b2","gpu-cluster-07 from June 22",`New ResourceId in new SubAccount sub-ml-01, ${usd(FIRST_GPU.gpu)} a day rising to ${usd(D[29].gpu)}.`,"new",`Nothing in the budget or the data before June ${FIRST_GPU.d} covered it: ${sgn(b.neu)}.`],
-    ["b3","Storage and database drift",`Object storage up about ${((G-1)*100).toFixed(1)}% a day; managed database at $0 on June ${dbDays.join(" and ")}.`,"rest",`Small moves in both directions that net to ${sgn(b.rest)} against a flat ${usd(BUDGET/30)} a day.`],
+    ["b3","Storage and database drift",`Object storage up about ${((G-1)*100).toFixed(1)}% a day; managed database at $0 on June ${dbDays.join(" and ")}.`,"rest",`Small moves in both directions that net to ${sgn(b.rest)} against a flat ${usd(RUN_BUDGET/30)} a day.`],
     ["b4","vm-prod-fleet from June 18",`Same ${ROWS.find(r=>r.ResourceId==="vm-prod-fleet").PricingQuantity} core-hours a day, PricingCategory "Standard" and no CommitmentDiscountId.`,"rate",`Same usage, higher price: ${D.filter(x=>x.vmStd).length} days at ${usd(ONDEMAND-COVERED)} more, ${sgn(b.rate)}.`]];
   const host=$("b-qs");
   if(!host.children.length) host.innerHTML=items.map(i=>`<div class="fc-q" id="q-${i[0]}"></div>`).join("");
   items.forEach(i=>question($("q-"+i[0]),i[0],i[1],i[2],fbFor(i[3],i[4])));
-  const lines=[["Budget",BUDGET],["Rate change: reservation lapsed",b.rate],["New workload: GPU cluster",b.neu],["One-time purchase: support plan",b.one],["Everything else, net",b.rest]];
+  const lines=[["Budget",BUDGET],["Rate change: reservation lapsed",b.rate],["New workload: GPU cluster",b.neu],["One-time purchase: support plan (budgeted)",b.one],["Everything else, net",b.rest]];
   $("b-table").innerHTML=`<caption class="bf-sr">Budget to actual bridge, June 2025</caption><thead><tr><th scope="col">Step</th><th scope="col" class="bf-num">Amount</th></tr></thead><tbody>`+
     lines.map((l,i)=>`<tr><td>${l[0]}</td><td class="bf-num">${i?sgn(l[1]):usd(l[1])}</td></tr>`).join("")+
     `</tbody><tfoot><tr><td>Actual June EffectiveCost</td><td class="bf-num">${usd(BUDGET+b.rate+b.neu+b.one+b.rest)}</td></tr></tfoot>`;
@@ -736,17 +737,18 @@ Budget variance: ${pct((BUDGET-b.A)/BUDGET)} (Percentage Variance of Budgeted vs
 What drove it:
 1. Reservation lapsed: the VM reservation ended June ${LAPSE-1} and was not renewed. Same usage at on-demand rates: ${sgn(b.rate)}.
 2. New workload: the ML research GPU cluster started June ${FIRST_GPU.d} and ramped daily: ${sgn(b.neu)}. Not in the budget.
-3. One-time purchase: annual support plan, June ${dayOf(ONE_ROW)}: ${sgn(b.one)}.
+3. One-time purchase: annual support plan, June ${dayOf(ONE_ROW)}: ${sgn(b.one)}. It was in the budget.
 4. Everything else, net: ${sgn(b.rest)} (storage growth, a two-day database outage, noise).
 
 Our June 21 forecast was ${usd(fc)}, already ${pct((BUDGET-fc)/BUDGET)} against budget. Forecast accuracy: ${pct(acc(fc,b.A))}, or ${pct(acc(fc,ACT_X))} without the GPU cluster.
 
 Asks: decide on renewing the VM reservation, and get the GPU team's July plan.`;
-  $("sql-budget").textContent=`SELECT ${BUDGET} AS budget,
+  $("sql-budget").textContent=`SELECT ${BUDGET} AS budget,                                         -- ${usd(RUN_BUDGET)} run rate + ${usd(PLANNED_ONE)} planned renewal
   SUM(CASE WHEN ResourceId = 'vm-prod-fleet' AND PricingCategory = 'Standard'
            THEN EffectiveCost - ${COVERED.toFixed(2)} ELSE 0 END)          AS rate_change,   -- ${usd(b.rate)}
   SUM(CASE WHEN SubAccountId = 'sub-ml-01' THEN EffectiveCost ELSE 0 END) AS new_workload,  -- ${usd(b.neu)}
-  SUM(CASE WHEN ChargeFrequency = 'One-Time' THEN EffectiveCost ELSE 0 END) AS one_time,    -- ${usd(b.one)}
+  SUM(CASE WHEN ChargeFrequency = 'One-Time' THEN EffectiveCost ELSE 0 END)
+    - ${PLANNED_ONE}                                                      AS one_time,       -- ${sgn(b.one)}, net of the planned renewal
   SUM(EffectiveCost)                                                      AS actual         -- ${usd(ACTUAL,2)}
 FROM focus_cost_and_usage
 WHERE ChargePeriodStart >= '2025-06-01' AND ChargePeriodStart < '2025-07-01';
