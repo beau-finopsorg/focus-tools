@@ -4,10 +4,12 @@
 The specification repository (FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec) is the source of truth.
 For each release tag from v1.0 to v1.5 this script follows the !INCLUDE tree from
 specification/spec.mdpp, reads every column, dataset presence rule, and supported feature that
-the release actually includes, and classifies each change between consecutive releases as
-identical, editorial, normative, new, removed, or deprecated. The use case snapshot in
-data/use-cases.json (taken from the FOCUS site's use case library) is grouped into one history
-per use case. The method and its limits are described in README.md.
+the release includes, and classifies each change between consecutive releases as identical,
+reworded ("editorial"), rules changed ("normative"), new, removed, or deprecated. It reads CHANGELOG.md
+(listed columns and the official change impact classes) and ERRATA.md (corrections, not changes),
+applies the reviewed decisions in OVERRIDES, and stores the direct difference for every version pair.
+The use case snapshot in data/use-cases.json is grouped into one history per use case. The method
+and its limits are described in README.md.
 
 Usage:
     python3 change-map/build-data.py                  # rewrite data/changes.js
@@ -121,12 +123,15 @@ OVERRIDES: dict[str, dict] = {
 }
 
 # Value domain changes the data contract lens counts although no constraint cell changed. Narrow on purpose:
-# each entry is named in that release's changelog. An "attr" rule applies to every column whose value format
+# each entry is named in that release's changelog, and together they affect four column steps: PricingCurrency
+# in Cost and Usage (1.4 and 1.5), PricingCurrency in Contract Commitment (1.5), and ContractApplied (1.4). An "attr" rule applies to every column whose value format
 # is that attribute in both releases, except columns whose own requirements already restrict them to national
 # currency (BillingCurrency, PaymentCurrency). A "col" rule applies to that column ID in every dataset.
 DOMAIN_RULES = [
     {"v": "1.4", "attr": "Currency Format", "exempt": r"\bnational currency\b",
      "why": "Value domain: CurrencyFormat dropped the virtual currency allowance, so values must be ISO 4217 codes (1.4 changelog, changed attributes)"},
+    {"v": "1.4", "col": "ContractApplied",
+     "why": "Value domain: the JSON structure moved to the JSON Object Schema format, so parsers need updating (1.4 changelog)"},
     {"v": "1.5", "col": "PricingCurrency",
      "why": "Value domain: must be a national or consumption currency; consumption currency replaced virtual currency in CurrencyFormat (1.5 changelog)"},
 ]
@@ -455,9 +460,17 @@ def load_columns(spec: Spec, tag: str) -> list[dict]:
     return cols
 
 
+# Attributes the changelog lists as renamed, with no change to the values they allow for these columns.
+ATTR_RENAMES = [(r"\bCurrency Code Format\b", "Currency Format")]  # 1.2 changelog: CurrencyCodeFormat renamed
+
+
 def constraint_value(v: str) -> str:
-    """Compact form: 'Key-Value Format' and 'KeyValueFormat' compare equal."""
+    """Compact form: 'Key-Value Format' and 'KeyValueFormat' compare equal, as do 'Dimension and Metric' and
+    'Dimension / Metric', and an attribute under its old and new name."""
     v = strip_md(v).replace("\\", "")
+    for pat, rep in ATTR_RENAMES:
+        v = re.sub(pat, rep, v)
+    v = re.sub(r"\s+and\s+", " / ", v)
     return "".join(words(v))
 
 
