@@ -449,17 +449,19 @@ function renderSummary(rows){
     head = "The " + dsName + " dataset did not exist in FOCUS " + a + ". It arrived in " + DS[state.ds].since +
       ", so all <b>" + c.new + "</b> of its columns in " + b + " are new.";
   } else {
-    const parts = ["<b>" + c.identical + "</b> identical", "<b>" + c.editorial + "</b> editorial only",
-      "<b>" + c.normative + "</b> with changed rules"];
-    if(c.deprecated) parts.push("<b>" + c.deprecated + "</b> deprecated");
-    if(c.removed) parts.push("<b>" + c.removed + "</b> removed");
-    head = "Of the " + base + " " + scope + "columns in FOCUS " + a + ": " + parts.slice(0, -1).join(", ") +
-      (parts.length > 2 ? "," : "") + " and " + parts[parts.length - 1] + "; plus <b>" + c.new + "</b> new " +
-      (c.new === 1 ? "column" : "columns") + " by " + b + ".";
+    // Lead with what held: the data contract is the mechanical answer to "what didn't change".
+    const both = rows.filter(x => x.x.contract);
+    const ku = both.filter(x => x.x.contract === "unchanged").length;
+    const gone = c.removed + c.deprecated;
+    head = "Of the " + plural(both.length, scope + "column") + " in both FOCUS " + a + " and " + b + ", <b>" + ku +
+      "</b> keep the same data contract and <b>" + (c.identical + c.editorial) + "</b> keep the same rules. " +
+      (gone ? "<b>" + gone + "</b> " + (gone === 1 ? "was" : "were") + " removed or deprecated, and " : "") +
+      "<b>" + c.new + "</b> " + (c.new === 1 ? "column is" : "columns are") + " new by " + b + ".";
   }
   $("#headline").innerHTML = head;
+  const kept = rows.filter(x => x.x.contract === "unchanged").length;
   const tiles = a === b ? [] : [
-    ["stable", "k-same", c.identical, "Identical"], ["stable", "k-ed", c.editorial, "Editorial only"],
+    ["contract-same", "k-same", kept, "Same data contract"], ["stable", "k-same", c.identical, "Identical"], ["stable", "k-ed", c.editorial, "Editorial only"],
     ["normative", "k-chg", c.normative, "Rules changed"], ["new", "k-new", c.new, "New"],
     ["gone", "k-dep", c.deprecated + c.removed + c.transient, "Removed or deprecated"]];
   $("#kpis").innerHTML = tiles.map(t => '<li class="' + t[1] + '"><button type="button" data-f="' + t[0] + '"><b>' + t[2] +
@@ -722,7 +724,7 @@ function init(){
   $("#q").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
   $("#clsFilter").addEventListener("click", e => { const btn = e.target.closest("button[data-f]"); if(btn){ state.f = btn.dataset.f; render(); } });
   $("#kFilter").addEventListener("click", e => { const btn = e.target.closest("button[data-k]"); if(btn){ state.k = btn.dataset.k; render(); } });
-  $("#kpis").addEventListener("click", e => { const btn = e.target.closest("button[data-f]"); if(btn){ state.f = btn.dataset.f; selectTab("columns"); $("#colOut").scrollIntoView({block: "start"}); } });
+  $("#kpis").addEventListener("click", e => { const btn = e.target.closest("button[data-f]"); if(btn){ if(btn.dataset.f === "contract-same"){ state.f = "all"; state.k = "unchanged"; } else { state.f = btn.dataset.f; state.k = "all"; } selectTab("columns"); $("#colOut").scrollIntoView({block: "start"}); } });
   $$("#tabs [role=tab]").forEach(tab => {
     tab.addEventListener("click", () => selectTab(tab.id.replace("tab-", "")));
     tab.addEventListener("keydown", e => {
