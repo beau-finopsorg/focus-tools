@@ -330,7 +330,8 @@ html:not(.bf-js) .controls,html:not(.bf-js) #app{display:none}
       <h2 id="methodTitle">How changes are classified</h2>
       <p>Each column is compared release by release, from the specification source at each release tag. The verdict
       for a range takes the most significant step inside it, so a rule that changed and later changed back still
-      counts. The What changed column compares From and To directly; History lists each release.</p>
+      counts. The What changed column lists the reviewed reason for each release that changed the rules; History
+      lists every release, and the full text comparison shows a raw From and To comparison.</p>
       <p>A data contract change can break a pipeline or schema. A rules change can break report logic even when the
       data still loads.</p>
       <dl class="defs">
@@ -607,29 +608,43 @@ function srMarks(x){
 }
 function colLink(id, ds){ return '<a href="' + esc(CH + "#col=" + encodeURIComponent(id) + "&ds=" + ds) + '">' + esc(id) + "</a>"; }
 const decId = (ds, id, v) => "d-" + ds + "-" + id + "-" + v.replace(".", "-");
-// Attributed notes for one step: reviewed decision, review flag, errata, official changelog class.
-function attributions(r, x){
-  const out = [];
-  x.steps.forEach(({v, s}) => {
-    if(s.u) out.push('<p class="att"><b class="rv">Needs review (' + v + "):</b> " + esc(s.u) + "</p>");
-    if(s.m && !s.u) out.push('<p class="att"><b><a href="#' + decId(r.ds, r.id, v) + '">Maintainer judgment</a> (' + v + "):</b> " + esc(s.m) + "</p>");
-    (s.x || []).forEach(t => out.push('<p class="att"><b>' + v + ":</b> " + esc(t) + "</p>"));
-    if(s.oc) out.push('<p class="att"><b>Official changelog (' + v + "):</b> " + esc(s.oc.join(" and ")) + "</p>");
-  });
-  return out.join("");
+const li = t => "<li>" + esc(t) + "</li>";
+function capped(items, n){
+  const shown = items.slice(0, n), more = items.slice(n);
+  return "<ul>" + shown.join("") + "</ul>" + (more.length ? "<details><summary>" + plural(more.length, "more reason") + "</summary><ul>" + more.join("") + "</ul></details>" : "");
 }
-function historyList(x){
+// History: every release step in the range, with its reasons, notes, and changelog entries.
+function historyList(r, x, reworded){
   const items = [];
   x.steps.forEach(({v, s}) => {
     const bits = [];
-    if(s.c === "removed") bits.push("Removed" + (s.rep ? "; replaced by " + s.rep : ""));
-    (s.r || []).forEach(t => bits.push(t));
-    (s.e || []).forEach(t => bits.push(t));
-    (s.k || []).filter(t => /^Value domain/.test(t)).forEach(t => bits.push(t));
-    (s.log || []).forEach(t => bits.push("Changelog: " + t));
-    items.push('<li><span class="v">' + v + "</span><b>" + esc(stepLabel(s)) + "</b>" + (bits.length ? "<ul>" + bits.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul>" : "") + "</li>");
+    if(s.c === "removed") bits.push("Removed" + (s.rep ? "; replaced by " + esc(s.rep) : ""));
+    (s.r || []).forEach(t => bits.push(esc(t)));
+    if(s.m && !s.u) bits.push('<a href="#' + decId(r.ds, r.id, v) + '">Maintainer judgment</a>: ' + esc(s.m));
+    (s.e || []).forEach(t => bits.push(esc(t)));
+    (s.log || []).forEach(t => bits.push("Changelog: " + esc(t)));
+    items.push('<li><span class="v">' + v + "</span><b>" + esc(stepLabel(s)) + "</b>" + (bits.length ? "<ul>" + bits.map(t => "<li>" + t + "</li>").join("") + "</ul>" : "") + "</li>");
   });
-  return items.length ? '<details><summary>History</summary><ul class="hist">' + items.join("") + "</ul></details>" : "";
+  if(!items.length) return "";
+  return "<details><summary>History" + (reworded ? " (" + plural(reworded, "reworded release") + ")" : "") + '</summary><ul class="hist">' + items.join("") + "</ul></details>";
+}
+// The reviewed reading, release by release: Rules changed and Needs review steps only, reasons deduplicated.
+function releaseLines(r, x){
+  const seen = new Set(x.kc || []), out = [];   // data contract lines are already shown above
+  x.steps.forEach(({v, s}) => {
+    const errata = (s.x || []).map(t => '<p class="att"><b>' + v + ":</b> " + esc(t) + "</p>").join("");
+    if(s.c !== "normative" && s.c !== "deprecated"){ out.push(errata); return; }
+    // The changelog's own words lead; the classified differences follow.
+    let reasons = (s.m ? [] : (s.log || []).map(t => "Changelog (" + v + "): " + t))
+      .concat((s.r || []).filter(t => !/^Listed as changed/.test(t) && !/^Deprecated in/.test(t)));
+    reasons = reasons.filter(t => !seen.has(t));
+    reasons.forEach(t => seen.add(t));
+    const head = '<p class="att"><b>' + v + ": " + esc(stepLabel(s)) + "</b>" +
+      (s.u ? '. <span class="rv">' + esc(s.u.replace(/\.$/, "")) + "</span>" : s.m ? '. <a href="#' + decId(r.ds, r.id, v) + '">Maintainer judgment</a>: ' + esc(s.m.replace(/\.$/, "")) : "") +
+      (s.oc ? ". Official changelog: " + esc(s.oc.join(" and ")) : "") + (s.u || s.m || s.oc ? "." : "") + "</p>";
+    out.push(head + (reasons.length ? capped(reasons.map(li), 4) : "") + errata);
+  });
+  return out.join("");
 }
 function changeCell(o){
   const r = o.r, x = o.x, a = state.from, b = state.to, out = [];
@@ -640,16 +655,17 @@ function changeCell(o){
     out.push("<p>" + (x.cls === "removed" ? "Removed in " + x.at + ". " : "") + (dep ? "Deprecated in " + dep + "; " : "") +
       (x.rep ? "replaced by " + colLink(x.rep, r.ds) + "." : (dep ? "the specification names no replacement." : "")) + "</p>");
   }
-  if(x.lines && x.lines.length && (x.cls === "normative" || x.cls === "deprecated" || x.contract === "changed")){
-    const shown = x.lines.slice(0, 6), more = x.lines.slice(6);
-    out.push('<p class="lbl">Compared mechanically: ' + arrow(a, b) + "</p><ul>" + shown.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul>" +
-      (more.length ? "<details><summary>" + plural(more.length, "more difference") + "</summary><ul>" + more.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul></details>" : ""));
-  } else if(x.cls === "normative"){
-    out.push("<p>No net requirement difference between " + a + " and " + b + " was found; the reasons are below and in History.</p>");
-  }
   if(x.cls === "removed" && !x.rep && !x.dep) out.push("<p>Its last version is " + V[vi(x.at) - 1] + ".</p>");
-  if(["identical", "editorial", "normative", "deprecated"].includes(x.cls)) out.push(attributions(r, x));
-  out.push(historyList(x));
+  const inBoth = ["identical", "editorial", "normative", "deprecated"].includes(x.cls);
+  if(inBoth && x.kc && x.kc.length) out.push('<p class="lbl">Data contract</p><ul>' + x.kc.map(li).join("") + "</ul>");
+  if(inBoth) out.push(releaseLines(r, x));
+  const reworded = x.steps.filter(s => s.s.c === "editorial").length;
+  out.push(historyList(r, x, inBoth ? reworded : 0));
+  if(inBoth && x.lines && x.lines.length){
+    out.push("<details><summary>Full text comparison, " + arrow(a, b) + '</summary><p class="att">A raw comparison of the two texts. ' +
+      "A rule that was restated or moved shows here as removed and added; the release notes above are the reviewed reading.</p><ul>" +
+      x.lines.map(li).join("") + "</ul></details>");
+  }
   return out.join("");
 }
 function contractCell(x){

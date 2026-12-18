@@ -74,8 +74,10 @@ on the page as a table. `--review` lists the steps that still need review and an
 the changelog rule.
 
 A range takes the most significant step inside it, so a rule that changed and later changed back still
-counts. The What changed column shows the net difference, a direct comparison of From and To (constraint and
-presence differences that no step counts, such as errata corrections, are left out); History lists each step.
+counts. The What changed column leads with data contract changes, then the reviewed reasons for each release
+that changed the rules (Reworded releases are counted and kept in History). A "Full text comparison" disclosure
+holds a raw From-To comparison (constraint and presence differences that no step counts, such as errata
+corrections, are left out); a rule that was restated or moved shows there as removed and added.
 
 ## Data contract
 
