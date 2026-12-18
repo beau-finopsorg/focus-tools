@@ -59,8 +59,39 @@ KW_MAP = {"REQUIRED": "MUST", "SHALL": "MUST", "SHALL NOT": "MUST NOT", "RECOMME
           "NOT RECOMMENDED": "SHOULD NOT", "OPTIONAL": "MAY"}
 SPLIT_RE = re.compile(r"(?:,\s*and|,|;|\s+and)\s+(?=(?:MUST|SHOULD|MAY|is RECOMMENDED|is REQUIRED|is OPTIONAL)\b)")
 IGNORED_CONSTRAINTS = {"dataset", "operating model conditions"}
+CONTRACT_KEYS = ("column type", "data type", "feature level", "allows nulls", "value format")
+CHANGELOG_12 = ("Normative requirements guidelines have been applied to all columns. While the formatting has "
+                "changed significantly, the vast majority of such changes are not material unless specifically "
+                "called out in the below list.")
+REASON_12 = ("1.2 restructured all columns into requirement lists; the 1.2 changelog says these changes are "
+             "not material unless listed")
 # Manual decisions after human review: {"<ds>/<ColumnId>@<to version>": {"c": class, "why": text}}.
-OVERRIDES: dict[str, dict] = {}
+def _o(c: str, why: str) -> dict:
+    return {"c": c, "why": why}
+
+
+OVERRIDES: dict[str, dict] = {
+    "cost-and-usage/BillingAccountId@1.2": _o("normative", "'globally unique' became 'unique within a provider', a weaker guarantee"),
+    "cost-and-usage/ContractedUnitPrice@1.1": _o("editorial", "presence wording only: 'billing data' and 'concept' became 'FOCUS dataset' and 'concepts'"),
+    "cost-and-usage/ChargeClass@1.1": _o("editorial", "not in the 1.1 changelog; 'charges invoiced in a previous billing period' restated as 'a previously invoiced billing period'"),
+    "cost-and-usage/CommitmentDiscountStatus@1.1": _o("editorial", "drops a 1.0 sentence that wrongly named CommitmentDiscountCategory; values unchanged"),
+    "cost-and-usage/AvailabilityZone@1.3": _o("normative", "presence now depends on the host provider, not the provider"),
+    "cost-and-usage/RegionId@1.3": _o("normative", "presence now depends on the host provider, not the provider"),
+    "cost-and-usage/RegionName@1.3": _o("normative", "presence now depends on the host provider, not the provider"),
+    "cost-and-usage/BillingAccountType@1.3": _o("normative", "presence now depends on the invoice issuer, not the provider"),
+    "cost-and-usage/Tags@1.3": _o("normative", "tag duties move from the provider to the data generator"),
+    "cost-and-usage/InvoiceIssuerName@1.3": _o("editorial", "changelog: display name changed; 'the column ID and definition remains the same'"),
+    "cost-and-usage/AllocatedResourceId@1.4": _o("normative", "presence now depends on the data generator, not the service provider"),
+    "cost-and-usage/AllocatedResourceName@1.4": _o("normative", "presence now depends on the data generator, not the service provider"),
+    "cost-and-usage/AllocatedTags@1.4": _o("normative", "data generator tag requirements removed and rewritten"),
+    "cost-and-usage/ChargeClass@1.4": _o("normative", "corrections now keyed to a previously closed, not invoiced, billing period"),
+    "cost-and-usage/ContractedCost@1.4": _o("editorial", "'match' and 'be equal to' are the same requirement"),
+    "cost-and-usage/ListCost@1.4": _o("editorial", "'match' and 'be equal to' are the same requirement"),
+    "cost-and-usage/HostProviderName@1.4": _o("editorial", "'equal' became 'match'"),
+    "cost-and-usage/SkuId@1.4": _o("editorial", "'equal' became 'match'"),
+    "cost-and-usage/SkuPriceId@1.4": _o("normative", "'support the lookup' became 'be a valid reference to' ListUnitPrice and ContractedUnitPrice"),
+    "cost-and-usage/ServiceCategory@1.5": _o("editorial", "changelog: descriptions made technology-agnostic; 'Values are unchanged'"),
+}
 
 
 # ----------------------------------------------------------------------------- spec access
@@ -245,7 +276,7 @@ def norm_req(atom: str, col: dict) -> str:
         s = re.sub(r"(?<![A-Za-z])" + re.escape(n) + r"(?![A-Za-z])", "COL", s)
     s = re.sub(r"\b(?:The|the|This|this) COL column\b|\b(?:This|this) column\b|\bCOL column\b", "COL", s)
     s = s.lower()
-    for a, b in ((r"\bbilling data\b", "focus dataset"), (r"\bis of type\b", "must be of type"),
+    for a, b in ((r"\bbilling data\b", "focus dataset"), (r"\bcost data\b", "focus dataset"), (r"\bis of type\b", "must be of type"),
                  (r"\bmay contain null values\b", "may be null"), (r"\bis recommended to\b", "should"),
                  (r"\bis required to\b", "must"), (r"\bnot recommended\b", "should not"),
                  (r"\badheres to\b", "must adhere to"), (r"\be\.g\.,?", "e.g."), (r"\bi\.e\.,?", "i.e.")):
@@ -287,7 +318,7 @@ def presence_key(atom: str) -> tuple[str, str]:
         s = re.sub(pat, rep, s)
     k = kws(s)
     kw = k[0] if k else "?"
-    m = re.search(r"present(?:\s+in\s+(?:an?\s+|the\s+)?.*?(?:dataset|billing data))?|\binclude\s+\w+", s, re.I)
+    m = re.search(r"present(?:\s+in\s+(?:an?\s+|the\s+)?.*?(?:dataset|billing data|cost data))?|\binclude\s+\w+", s, re.I)
     cond = s[m.end():] if m else s
     cond = re.sub(r"\.$", "", cond.strip())
     cond = re.sub(r"^(?:in a [a-z ]*?focus dataset)\s*", "", cond, flags=re.I)
@@ -323,8 +354,10 @@ def parse_column(text: str, path: str, ds_folder: str) -> dict:
                     else:
                         cons[k.lower()] = strip_md(r[1])
                 continue
-            desc_idx = [i for i, x in enumerate(header) if re.search(r"description|example|note", x, re.I)]
-            key_idx = [i for i in range(len(header)) if i not in desc_idx] or [0]
+            # Key on the value itself (or category and subcategory); other cells are its description,
+            # so a new descriptive table column does not look like every value being replaced.
+            key_idx = [0, 1] if len(header) > 1 and "subcategory" in header[1].lower() else [0]
+            desc_idx = [i for i in range(len(header)) if i not in key_idx]
             for r in rows:
                 if len(r) >= len(header):
                     allowed[" / ".join(strip_md(r[i]) for i in key_idx)] = " ".join(strip_md(r[i]) for i in desc_idx)
@@ -438,12 +471,17 @@ def compare_columns(a: dict, b: dict, step: str, log: dict) -> dict:
             reasons.append(f"constraint removed: {k} (was {va})")
         elif constraint_value(va) != constraint_value(vb):
             reasons.append(f"{k} {va} -> {vb}")
+    # Data contract: constraints and listed values only, no judgment involved.
+    contract = [r for r in reasons if r.split(" ")[0] in ("constraint",) and any(
+        r.split(": ", 1)[-1].startswith(k) or f" {k} " in r for k in CONTRACT_KEYS)
+                or any(r.startswith(k + " ") for k in CONTRACT_KEYS)]
     # Allowed values.
     ka, kb = set(a["allowed"]), set(b["allowed"])
     if kb - ka:
         reasons.append("allowed values added: " + ", ".join(sorted(kb - ka)))
     if ka - kb:
         reasons.append("allowed values removed: " + ", ".join(sorted(ka - kb)))
+    contract += [r for r in reasons if r.startswith("allowed values ")]
     for k in sorted(ka & kb):
         da, db = norm_ws(a["allowed"][k]), norm_ws(b["allowed"][k])
         if da != db:
@@ -517,10 +555,10 @@ def compare_columns(a: dict, b: dict, step: str, log: dict) -> dict:
                  [norm_ws(x) for x in a["atoms"] + a["presence"]] == [norm_ws(x) for x in b["atoms"] + b["presence"]])
     cls = "normative" if reasons else ("identical" if identical else "editorial")
     if step == "1.2" and cls == "normative" and not logged:
-        # CHANGELOG 1.2: "Normative requirements guidelines have been applied to all columns. While the
-        # formatting has changed significantly, the vast majority of such changes are not material
-        # unless specifically called out." This column is not called out; keep it normative but flag it.
-        unsure.append("1.2 reformatted every column and its CHANGELOG lists material changes; this column is not listed")
+        # CHANGELOG 1.2 (quoted in CHANGELOG_12): differences in columns it does not list are not material.
+        cls = "editorial"
+        notes = [REASON_12] + ["detected: " + r for r in reasons] + notes
+        reasons, unsure = [], []
     if cls != "normative" and logged:
         cls = "normative"
         reasons.append("listed as changed in the CHANGELOG for " + step)
@@ -536,9 +574,14 @@ def compare_columns(a: dict, b: dict, step: str, log: dict) -> dict:
         reasons.insert(0, "deprecated" + (f": {b['depnote']}" if b["depnote"] else ""))
     key = f"{DATASETS[b['ds']][0]}/{b['id']}@{step}"
     out = {"c": cls}
+    if contract:
+        out["k"] = contract
     if key in OVERRIDES:
         out["c"] = OVERRIDES[key]["c"]
-        notes.append("reviewed: " + OVERRIDES[key]["why"])
+        if out["c"] in ("editorial", "identical") and reasons:
+            notes = ["detected: " + r for r in reasons] + notes
+            reasons = []
+        notes.insert(0, "reviewed: " + OVERRIDES[key]["why"])
         unsure = []
     if reasons:
         out["r"] = reasons
@@ -588,7 +631,8 @@ def parse_changelog(text: str, known: dict[str, set[str]]) -> dict[tuple, list[s
         mentions = []
         lm = re.match(r"^\s*[*-]\s+\[?`(\w+)`\]?(\(([^)]*)\))?", line)
         if primary:
-            if lm:
+            # Only the bullet that names a column (top level, or linked to its file), not its sub-bullets.
+            if lm and (indent == 0 or "/columns/" in (lm.group(3) or "")):
                 dsm = re.search(r"/datasets/(\w+)/columns/", lm.group(3) or "")
                 mentions.append((lm.group(1), dsm.group(1) if dsm else None))
         else:

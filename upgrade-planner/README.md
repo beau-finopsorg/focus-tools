@@ -8,7 +8,7 @@ supported features changed; and which use case queries still work, were rewritte
 retired.
 
 State lives in the URL hash: `#from=v1-0&to=v1-5&ds=cost-and-usage&tab=columns&f=normative&q=cost`
-(`ds=all` for every dataset; `f` is `all`, `stable`, `normative`, `new`, `gone`, or `unconfirmed`).
+(`ds=all` for every dataset; `f` is `all`, `stable`, `normative`, `new`, `gone`, or `unconfirmed`; `k` is `all`, `unchanged`, or `changed` for the data contract).
 
 ## Data
 
@@ -61,19 +61,43 @@ False) are ignored.
 - **New, Removed, Deprecated**: from the includes and from the spec's own deprecation markers.
 
 Each release's CHANGELOG.md is used as a cross-check. A column the changelog lists as changed is normative
-even if no difference was detected. A step is marked **unconfirmed** (normative, with the reason in `u`)
-when the evidence is weak: a short wording change, a presence condition reworded with the same keyword,
-reworded allowed value descriptions, a changelog listing with only editorial differences found, or a 1.2
-column the changelog does not list. The 1.2 case is the largest: 1.2 rewrote every column into bullet
-form and its changelog says most of that rewrite is not material unless listed. The conservative default
-keeps these normative until a person reviews them. Record a decision in `OVERRIDES` in `build-data.py`.
+even if no difference was detected. FOCUS 1.2 rewrote every column into requirement lists, and its
+changelog says:
+
+> Normative requirements guidelines have been applied to all columns. While the formatting has changed
+> significantly, the vast majority of such changes are not material unless specifically called out in the
+> below list.
+
+So a 1.1 to 1.2 step for a column that list does not name is editorial, with the detected differences kept
+as notes. Likewise, the 1.5 restatement of presence rules as operating model conditions is editorial
+unless the 1.5 changelog names the column.
+
+A step the comparison cannot settle (a short wording change, a presence condition reworded with the same
+keyword, reworded allowed value descriptions, a changelog listing with only editorial differences found) is
+marked **unconfirmed** and kept normative until a person reviews it. Reviewed decisions live in
+`OVERRIDES` in `build-data.py`, one line of reasoning each, judged on the same evidence: the changelog and
+the diff. For example, "equal" to "match" is editorial; "globally unique" to "unique" is normative because
+it weakens the guarantee; a presence rule that now depends on the host provider, invoice issuer, or data
+generator instead of the provider is normative. `--review` lists anything still unconfirmed.
 
 A range such as 1.0 to 1.5 takes the most significant step inside it, so a rule that changed and later
 changed back still counts as changed.
 
+## Data contract
+
+A second, fully mechanical lens compares only the constraints: column type, data type, feature level,
+allows nulls, value format, and the list of allowed values (and other listed values, such as FOCUS-defined
+SKU price properties). A range is "contract unchanged" or "contract changed", with what changed. The data
+contract answers "will my pipeline or schema break?"; the rules answer "do my reports' assumptions still
+hold?". The Columns view filters on either.
+
+## Features
+
 Supported features (from 1.2) are compared on their column lists and example query count; a feature that
 disappears while a similar one appears is a rename (Provider Services to Service Provider Services).
-Features are informative, so the page calls a substantive change "changed scope".
+Features are informative, so the page calls a substantive change "changed scope". Feature links use
+`https://focus.finops.org/docs/specification/vX-Y/features/<slug of that version's feature name>/`; all 86
+version and feature pairs resolved (HTTP 200) when checked on 2026-12-17.
 
 ## Limits
 

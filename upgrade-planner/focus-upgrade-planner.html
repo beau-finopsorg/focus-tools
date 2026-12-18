@@ -49,6 +49,10 @@ main.site-content{padding:0 0 64px}
 .kpis button{all:unset;cursor:pointer;display:block;width:100%}
 .kpis button:focus-visible{outline:2px solid var(--bf-accent-fg);outline-offset:4px;border-radius:4px}
 .summary .sub{color:var(--bf-fg-2);font-size:.875rem;margin:0}
+.lenses{margin:0 0 10px;font-size:.9375rem;color:var(--bf-fg-2)}
+.lenses b{color:var(--bf-fg)}
+.kc{margin:4px 0 0;padding-left:16px;font-size:.75rem;color:var(--bf-fg-2)}
+.kc li{overflow-wrap:anywhere}
 .k-same{--bf-st-fg:var(--bf-neutral-fg);--bf-st-bg:var(--bf-neutral-bg)}
 .k-ed{--bf-st-fg:var(--bf-info-fg);--bf-st-bg:var(--bf-info-bg)}
 .k-chg{--bf-st-fg:var(--bf-warn-fg);--bf-st-bg:var(--bf-warn-bg)}
@@ -214,6 +218,7 @@ html:not(.bf-js) .controls,html:not(.bf-js) #app{display:none}
       <h2 class="ttl" id="sumTitle">Summary</h2>
       <p class="headline" id="headline"></p>
       <ul class="kpis" id="kpis"></ul>
+      <p class="lenses" id="lenses"></p>
       <p class="sub" id="subline"></p>
     </section>
 
@@ -235,6 +240,11 @@ html:not(.bf-js) .controls,html:not(.bf-js) #app{display:none}
           <button type="button" data-f="new" aria-pressed="false">New</button>
           <button type="button" data-f="gone" aria-pressed="false">Removed or deprecated</button>
           <button type="button" data-f="unconfirmed" aria-pressed="false">Unconfirmed</button>
+        </div>
+        <div class="bf-seg" role="group" aria-label="Data contract" id="kFilter">
+          <button type="button" data-k="all" aria-pressed="true">Any contract</button>
+          <button type="button" data-k="unchanged" aria-pressed="false">Contract unchanged</button>
+          <button type="button" data-k="changed" aria-pressed="false">Contract changed</button>
         </div>
       </div>
       <div class="legend" aria-hidden="true">
@@ -274,12 +284,21 @@ html:not(.bf-js) .controls,html:not(.bf-js) #app{display:none}
         <dd>A constraint changed (type, feature level, nullability, format, allowed values), or a requirement was
         added, removed, or materially reworded. Each comes with the reasons found.</dd>
         <dt><span class="badge b-chg">Unconfirmed</span></dt>
-        <dd>Counted as a rules change because the comparison could not rule one out, for example a short wording
-        change, or a 1.2 column the 1.2 changelog does not list even though 1.2 rewrote every column into
-        bullet form. These await human review.</dd>
+        <dd>Counted as a rules change because the comparison could not rule one out. Such cases are reviewed by
+        a person against the changelog and the diff, and each decision is recorded with a one-line reason.</dd>
+        <dt><span class="badge b-same">Data contract</span></dt>
+        <dd>A second, fully mechanical lens: only column type, data type, feature level, nullability, value
+        format, and the list of allowed values. The data contract answers &ldquo;will my pipeline or schema
+        break?&rdquo;; the rules answer &ldquo;do my reports&rsquo; assumptions still hold?&rdquo;</dd>
         <dt><span class="badge b-new">New</span>, <span class="badge b-dep">Deprecated</span>, <span class="badge b-dep">Removed</span></dt>
         <dd>As the specification marks them. A deprecated column still exists until it is removed.</dd>
       </dl>
+      <p>FOCUS 1.2 rewrote every column into requirement lists. Its changelog says: &ldquo;Normative
+      requirements guidelines have been applied to all columns. While the formatting has changed significantly,
+      the vast majority of such changes are not material unless specifically called out in the below
+      list.&rdquo; The planner follows that: a 1.1 to 1.2 step for a column the list does not name is editorial,
+      and the differences found are shown as notes. Likewise, 1.5 restated presence rules as operating model
+      conditions; that is editorial unless the 1.5 changelog names the column.</p>
       <p>Supported features are informative and begin in 1.2. For them, &ldquo;changed&rdquo; means the columns a
       feature lists or the number of its example queries changed. Use cases come from the
       <a href="https://focus.finops.org/docs/use-cases/">FOCUS use case library</a>; a use case is
@@ -345,7 +364,7 @@ const LABEL = {identical: "Identical", editorial: "Editorial", normative: "Rules
 const BADGE = {identical: "b-same", editorial: "b-ed", normative: "b-chg", new: "b-new", removed: "b-dep",
   deprecated: "b-dep", transient: "b-dep", same: "b-same"};
 
-const state = {from: "1.0", to: V[V.length - 1] || "1.5", ds: "cost-and-usage", tab: "columns", f: "all", q: ""};
+const state = {from: "1.0", to: V[V.length - 1] || "1.5", ds: "cost-and-usage", tab: "columns", f: "all", k: "all", q: ""};
 
 /* ------------------------------------------------------------ composition */
 // One column over a range: class, the version it happened in, and the steps inside the range.
@@ -360,12 +379,17 @@ function colRange(r, a, b){
   }
   if(!inA) return {cls: "new", since: V.slice(ia + 1, ib + 1).find(v => v in r.v), steps};
   if(!inB) return {cls: "removed", at: steps.find(x => x.s.c === "removed").v, steps};
-  if(r.v[b].d && !r.v[a].d) return {cls: "deprecated", at: steps.find(x => x.s.c === "deprecated").v, steps};
+  if(r.v[b].d && !r.v[a].d){
+    const kc = steps.flatMap(x => (x.s.k || []).map(t => ({v: x.v, t})));
+    return {cls: "deprecated", at: steps.find(x => x.s.c === "deprecated").v, steps, kc, contract: kc.length ? "changed" : "unchanged"};
+  }
   let w = 0;
   steps.forEach(x => { w = Math.max(w, SEV[x.s.c] || 0); });
   const cls = ["identical", "editorial", "normative"][w];
   const norm = steps.filter(x => x.s.c === "normative");
-  return {cls, steps, unconfirmed: cls === "normative" && norm.length > 0 && norm.every(x => x.s.u)};
+  const kc = steps.flatMap(x => (x.s.k || []).map(t => ({v: x.v, t})));
+  return {cls, steps, kc, contract: kc.length ? "changed" : "unchanged",
+    unconfirmed: cls === "normative" && norm.length > 0 && norm.every(x => x.s.u)};
 }
 const groupOf = x => x.cls === "identical" || x.cls === "editorial" || x.cls === "same" ? "stable"
   : x.cls === "normative" ? "normative" : x.cls === "new" ? "new" : "gone";
@@ -441,6 +465,13 @@ function renderSummary(rows){
   $("#kpis").innerHTML = tiles.map(t => '<li class="' + t[1] + '"><button type="button" data-f="' + t[0] + '"><b>' + t[2] +
     "</b><span>" + t[3] + "</span></button></li>").join("");
   const sub = [];
+  if(a !== b && !(state.ds && vi(DS[state.ds].since) > vi(a))){
+    const both = rows.filter(x => x.x.contract);
+    const ku = both.filter(x => x.x.contract === "unchanged").length;
+    $("#lenses").innerHTML = "<b>Rules:</b> " + (c.identical + c.editorial) + " stable (identical or editorial), " +
+      c.normative + " changed" + (c.deprecated ? ", " + c.deprecated + " deprecated" : "") + ". <b>Data contract:</b> " + ku + " unchanged, " + (both.length - ku) +
+      " changed. The data contract answers &ldquo;will my pipeline or schema break?&rdquo;; the rules answer &ldquo;do my reports&rsquo; assumptions still hold?&rdquo;";
+  } else $("#lenses").innerHTML = "";
   if(c.unconfirmed) sub.push(plural(c.unconfirmed, "rules change") + " rest only on unconfirmed steps; use the Unconfirmed filter to see them.");
   if(state.ds && DS[state.ds].preview && DS[state.ds].preview.includes(b)) sub.push(dsName + " is a preview dataset in " + b + ".");
   if(a !== b) sub.push("Stable means identical or editorial. Editorial changes do not change what a column requires, but read them.");
@@ -501,17 +532,25 @@ function colRow(o){
   return "<tr><td class=\"nm\"><a href=\"" + esc(chHref) + "\">" + esc(nm) + '</a><span class="mono">' + esc(r.id) + "</span></td>" +
     '<td class="ds">' + esc(ds.name) + (r.v[b] && r.v[b].pv ? ' <span class="badge b-pv">preview</span>' : "") + "</td>" +
     "<td>" + badge + (note ? '<div class="links">' + esc(note) + "</div>" : "") + "</td>" +
+    "<td>" + contractCell(x) + "</td>" +
     '<td><span class="tl">' + marks(r, a, b) + "</span>" + srMarks(r, x) + "</td>" +
     '<td class="why">' + whyList(x) + links + "</td></tr>";
+}
+function contractCell(x){
+  if(!x.contract) return '<span class="badge b-pv">' + (x.cls === "new" ? "New" : x.cls === "same" ? "As defined" : "None") + "</span>";
+  if(x.contract === "unchanged") return '<span class="badge b-same">Unchanged</span>';
+  return '<span class="badge b-chg">Changed</span><ul class="kc">' +
+    x.kc.map(k => "<li>" + k.v + ": " + esc(k.t) + "</li>").join("") + "</ul>";
 }
 function renderColumns(rows){
   const f = state.f;
   const shown = rows.filter(o => matches(o.r.id, o.r.name, o.r.desc) &&
-    (f === "all" || (f === "unconfirmed" ? o.x.unconfirmed : groupOf(o.x) === f)));
+    (f === "all" || (f === "unconfirmed" ? o.x.unconfirmed : groupOf(o.x) === f)) &&
+    (state.k === "all" || o.x.contract === state.k));
   const groups = [["normative", "Changed rules", "Requirements or constraints changed; revisit what you built."],
     ["gone", "Removed or deprecated", "Plan a replacement."], ["new", "New", "Available if you need them."],
     ["stable", "Stable", "Identical or editorial only; you can rely on these."]];
-  const head = '<thead><tr><th scope="col">Column</th><th scope="col">Dataset</th><th scope="col">Class</th>' +
+  const head = '<thead><tr><th scope="col">Column</th><th scope="col">Dataset</th><th scope="col">Rules</th><th scope="col">Data contract</th>' +
     '<th scope="col" class="tlh">' + V.map(v => "<span>" + v + "</span>").join("") + '</th><th scope="col">What changed</th></tr></thead>';
   let out = "";
   groups.forEach(([g, title, hint]) => {
@@ -612,6 +651,7 @@ function render(){
   renderSummary(rows);
   const nc = renderColumns(rows), nf = renderFeatures(), nu = renderUseCases();
   $$("#clsFilter button").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.f === state.f ? "true" : "false"));
+  $$("#kFilter button").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.k === state.k ? "true" : "false"));
   const msg = {columns: plural(nc, "column") + " shown", features: plural(nf, "feature") + " shown",
     usecases: plural(nu, "use case") + " shown"}[state.tab];
   $("#live").textContent = rangeText(a, b) + ": " + msg + ".";
@@ -644,6 +684,7 @@ function readHash(){
   else if(ds && DS[ds]) state.ds = ds;
   if(TABS.includes(p.get("tab"))) state.tab = p.get("tab");
   if(["all", "stable", "normative", "new", "gone", "unconfirmed"].includes(p.get("f"))) state.f = p.get("f");
+  if(["all", "unchanged", "changed"].includes(p.get("k"))) state.k = p.get("k");
   state.q = p.get("q") || "";
 }
 function writeHash(){
@@ -652,6 +693,7 @@ function writeHash(){
   if(state.ds !== "cost-and-usage") p.set("ds", state.ds || "all");
   if(state.tab !== "columns") p.set("tab", state.tab);
   if(state.f !== "all") p.set("f", state.f);
+  if(state.k !== "all") p.set("k", state.k);
   if(state.q) p.set("q", state.q);
   try { history.replaceState(null, "", "#" + p.toString()); } catch(e){ /* file:// in some browsers */ }
 }
@@ -671,7 +713,7 @@ function init(){
   $("#fromV").value = state.from; $("#toV").value = state.to; $("#dsSel").value = state.ds; $("#q").value = state.q;
   const t = D.source.tags;
   $("#provenance").textContent = "Built from FOCUS_Spec tags " + V.map(v => "v" + v + " (" + t[v].slice(0, 7) + ")").join(", ") +
-    "; use cases as of " + D.source.useCases.retrieved + ". " + plural(D.uncertain, "release step") + " are unconfirmed and await review.";
+    "; use cases as of " + D.source.useCases.retrieved + ". " + (D.uncertain ? plural(D.uncertain, "release step") + " are unconfirmed and await review." : "Every doubtful step has been reviewed.");
 
   $("#fromV").addEventListener("change", e => { state.from = e.target.value; if(vi(state.from) > vi(state.to)){ state.to = state.from; $("#toV").value = state.to; } render(); });
   $("#toV").addEventListener("change", e => { state.to = e.target.value; if(vi(state.to) < vi(state.from)){ state.from = state.to; $("#fromV").value = state.from; } render(); });
@@ -679,6 +721,7 @@ function init(){
   let tmr;
   $("#q").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
   $("#clsFilter").addEventListener("click", e => { const btn = e.target.closest("button[data-f]"); if(btn){ state.f = btn.dataset.f; render(); } });
+  $("#kFilter").addEventListener("click", e => { const btn = e.target.closest("button[data-k]"); if(btn){ state.k = btn.dataset.k; render(); } });
   $("#kpis").addEventListener("click", e => { const btn = e.target.closest("button[data-f]"); if(btn){ state.f = btn.dataset.f; selectTab("columns"); $("#colOut").scrollIntoView({block: "start"}); } });
   $$("#tabs [role=tab]").forEach(tab => {
     tab.addEventListener("click", () => selectTab(tab.id.replace("tab-", "")));
