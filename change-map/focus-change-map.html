@@ -634,15 +634,21 @@ function releaseLines(r, x){
   x.steps.forEach(({v, s}) => {
     const errata = (s.x || []).map(t => '<p class="att"><b>' + v + ":</b> " + esc(t) + "</p>").join("");
     if(s.c !== "normative" && s.c !== "deprecated"){ out.push(errata); return; }
-    // The changelog's own words lead; the classified differences follow.
-    let reasons = (s.m ? [] : (s.log || []).map(t => "Changelog (" + v + "): " + t))
-      .concat((s.r || []).filter(t => !/^Listed as changed/.test(t) && !/^Deprecated in/.test(t)));
+    // Official words (changelog entries, its impact class, a maintainer judgment) lead. When a step has any,
+    // its mechanical differences go behind a closed disclosure; otherwise up to four are shown.
+    const official = s.m ? [] : (s.log || []).map(t => "Changelog (" + v + "): " + t);
+    let reasons = (s.r || []).filter(t => !/^Listed as changed/.test(t) && !/^Deprecated in/.test(t));
     reasons = reasons.filter(t => !seen.has(t));
     reasons.forEach(t => seen.add(t));
     const head = '<p class="att"><b>' + v + ": " + esc(stepLabel(s)) + "</b>" +
       (s.u ? '. <span class="rv">' + esc(s.u.replace(/\.$/, "")) + "</span>" : s.m ? '. <a href="#' + decId(r.ds, r.id, v) + '">Maintainer judgment</a>: ' + esc(s.m.replace(/\.$/, "")) : "") +
       (s.oc ? ". Official changelog: " + esc(s.oc.join(" and ")) : "") + (s.u || s.m || s.oc ? "." : "") + "</p>";
-    out.push(head + (reasons.length ? capped(reasons.map(li), 4) : "") + errata);
+    const hasOfficial = official.length || s.oc || s.m;
+    const body = hasOfficial
+      ? (official.length ? "<ul>" + official.map(li).join("") + "</ul>" : "") +
+        (reasons.length ? "<details><summary>Text differences (" + reasons.length + ")</summary><ul>" + reasons.map(li).join("") + "</ul></details>" : "")
+      : (reasons.length ? capped(reasons.map(li), 4) : "");
+    out.push(head + body + errata);
   });
   return out.join("");
 }
